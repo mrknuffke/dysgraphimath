@@ -13,7 +13,7 @@
 }
 
 .library-panel {
-    background: white;
+    background: var(--bg-secondary);
     width: 90%;
     max-width: 1000px;
     height: 85vh;
@@ -27,16 +27,16 @@
 
 .library-header {
     padding: 1.5rem;
-    border-bottom: 1px solid #dee2e6;
+    border-bottom: 1px solid var(--border-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #f8f9fa;
+    background: var(--bg-primary);
 }
 
 .library-header h2 {
     margin: 0;
-    color: #343a40;
+    color: var(--text-primary);
 }
 
 .library-content {
@@ -47,9 +47,9 @@
 
 .sidebar {
     width: 250px;
-    background: #f1f3f5;
+    background: var(--bg-tertiary);
     padding: 1.5rem;
-    border-right: 1px solid #dee2e6;
+    border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
 }
@@ -57,7 +57,7 @@
 .sidebar h3 {
     margin-top: 0;
     margin-bottom: 1rem;
-    color: #495057;
+    color: var(--text-secondary);
     font-size: 1rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -76,19 +76,19 @@
     background: transparent;
     border-radius: 8px;
     cursor: pointer;
-    color: #495057;
+    color: var(--text-secondary);
     font-weight: 500;
     transition: all 0.2s;
 }
 
 .topic-btn:hover {
-    background: #e9ecef;
-    color: #212529;
+    background: var(--bg-primary);
+    color: var(--text-primary);
 }
 
 .topic-btn.active {
-    background: #e7f5ff;
-    color: #1971c2;
+    background: var(--accent-light);
+    color: var(--accent-primary);
     font-weight: 600;
 }
 
@@ -96,7 +96,7 @@
     flex: 1;
     padding: 2rem;
     overflow-y: auto;
-    background: white;
+    background: var(--bg-secondary);
 }
 
 .filters {
@@ -108,16 +108,16 @@
 
 .filter-label {
     font-weight: 600;
-    color: #495057;
+    color: var(--text-secondary);
 }
 
 .difficulty-selector {
     display: flex;
     gap: 0.5rem;
-    background: #f8f9fa;
+    background: var(--bg-primary);
     padding: 0.25rem;
     border-radius: 8px;
-    border: 1px solid #dee2e6;
+    border: 1px solid var(--border-color);
 }
 
 .difficulty-btn {
@@ -127,13 +127,13 @@
     border-radius: 6px;
     cursor: pointer;
     font-size: 0.9rem;
-    color: #6c757d;
+    color: var(--text-tertiary);
 }
 
 .difficulty-btn.active {
-    background: white;
-    color: #343a40;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
     font-weight: 600;
 }
 
@@ -144,12 +144,12 @@
 }
 
 .problem-card {
-    border: 1px solid #dee2e6;
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     padding: 1.5rem;
     cursor: pointer;
     transition: all 0.2s;
-    background: white;
+    background: var(--bg-secondary);
     display: flex;
     flex-direction: column;
     gap: 1rem;
@@ -157,13 +157,13 @@
 
 .problem-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
-    border-color: #339af0;
+    box-shadow: var(--shadow-md);
+    border-color: var(--accent-primary);
 }
 
 .problem-subtopic {
     font-size: 0.85rem;
-    color: #868e96;
+    color: var(--text-tertiary);
     text-transform: uppercase;
     font-weight: 600;
     letter-spacing: 0.05em;
@@ -173,7 +173,7 @@
     font-size: 1.2rem;
     font-family: 'Courier New', monospace;
     font-weight: bold;
-    color: #343a40;
+    color: var(--text-primary);
     margin: 0.5rem 0;
 }
 
@@ -193,24 +193,24 @@
 }
 
 .difficulty-badge.intro {
-    background: #d3f9d8;
-    color: #2b8a3e;
+    background: rgba(64, 192, 87, 0.15);
+    color: var(--success);
 }
 
 .difficulty-badge.practice {
-    background: #e7f5ff;
-    color: #1971c2;
+    background: var(--accent-light);
+    color: var(--accent-primary);
 }
 
 .difficulty-badge.challenge {
-    background: #fff3bf;
-    color: #f08c00;
+    background: rgba(250, 176, 5, 0.15);
+    color: var(--warning);
 }
 
 .select-btn {
     background: transparent;
     border: none;
-    color: #339af0;
+    color: var(--accent-primary);
     font-weight: 600;
     cursor: pointer;
 }
@@ -229,4 +229,108 @@
         opacity: 1;
         transform: scale(1);
     }
+}
+
+.generator-section {
+    background: var(--accent-light);
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    border: 1px solid var(--accent-hover);
+}
+
+.generator-section h3 {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    color: var(--accent-primary);
+}
+
+.generator-section p {
+    margin: 0 0 1rem 0;
+    color: var(--text-secondary);
+}
+
+.generator-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.gen-btn {
+    padding: 0.75rem 1.25rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--accent-primary);
+    color: var(--accent-primary);
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.gen-btn:hover {
+    background: var(--accent-primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.gen-btn.random {
+    background: var(--bg-secondary);
+    border-color: var(--warning);
+    color: var(--warning);
+}
+
+.gen-btn.random:hover {
+    background: var(--warning);
+    color: white;
+}
+
+.separator {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    color: var(--text-tertiary);
+    font-weight: bold;
+    font-size: 0.9rem;
+    margin: 2rem 0;
+}
+
+.separator::before,
+.separator::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.separator span {
+    padding: 0 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.course-selector {
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.course-selector:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px rgba(51, 154, 240, 0.25);
 }

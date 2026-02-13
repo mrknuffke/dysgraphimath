@@ -4,16 +4,16 @@
     flex-direction: column;
     padding: 1rem 2rem;
     overflow-y: auto;
-    background: white;
+    background: var(--bg-secondary);
     min-height: 400px;
 }
 
 .steps-label {
     font-size: 1.2rem;
-    color: #495057;
+    color: var(--text-secondary);
     margin-bottom: 1rem;
     font-weight: 600;
-    border-bottom: 1px solid #dee2e6;
+    border-bottom: 1px solid var(--border-color);
     padding-bottom: 0.5rem;
 }
 
@@ -25,7 +25,7 @@
 
 .empty-state {
     text-align: center;
-    color: #adb5bd;
+    color: var(--text-tertiary);
     margin-top: 3rem;
     font-size: 1.2rem;
 }
@@ -43,7 +43,7 @@
 
 .step-number {
     font-size: 1rem;
-    color: #adb5bd;
+    color: var(--text-tertiary);
     width: 30px;
     padding-top: 0.5rem;
     text-align: right;
@@ -51,44 +51,45 @@
 
 .step-content {
     flex: 1;
-    background: #f8f9fa;
+    background: var(--bg-primary);
     padding: 1rem;
     border-radius: 8px;
-    border-left: 4px solid #ced4da;
+    border-left: 4px solid var(--border-color);
 }
 
 .step-row.current-step .step-content {
-    background: #e7f5ff;
-    border-left-color: #339af0;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    background: var(--accent-light);
+    border-left-color: var(--accent-primary);
+    box-shadow: var(--shadow-md);
 }
 
 .step-equation {
     font-size: 1.8rem;
     font-family: 'Courier New', Courier, monospace;
     font-weight: bold;
-    color: #343a40;
+    color: var(--text-primary);
 }
 
 .step-equation.active {
-    color: #1c7ed6;
+    color: var(--accent-hover);
 }
 
 .step-description {
     margin-top: 0.5rem;
-    color: #6c757d;
+    color: var(--text-secondary);
     font-style: italic;
     font-size: 0.95rem;
 }
 
 .solution-indicator {
     margin-top: 2rem;
-    background: #d3f9d8;
-    color: #2b8a3e;
+    background: rgba(64, 192, 87, 0.1);
+    /* transparent success */
+    color: var(--success);
     padding: 2rem;
     border-radius: 12px;
     text-align: center;
-    border: 2px solid #b2f2bb;
+    border: 2px solid var(--success);
     animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
@@ -138,10 +139,11 @@
         transform: translateY(0);
     }
 }
+
 .processing-indicator {
     padding: 1rem;
-    background: #e7f5ff;
-    color: #004085;
+    background: var(--accent-light);
+    color: var(--accent-primary);
     text-align: center;
     border-radius: 8px;
     margin: 1rem 2rem;

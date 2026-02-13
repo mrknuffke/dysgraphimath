@@ -1,50 +1,115 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './ProblemLibrary.css';
 import problemBank from '../../data/problemBank.json';
+import { generateProblem, imCurriculum } from '../../services/problemGenerator';
 
 const ProblemLibrary = ({ onSelectProblem, onClose }) => {
-    const [selectedTopic, setSelectedTopic] = useState("Linear Equations"); // Default topic
+    const [selectedCourse, setSelectedCourse] = useState("Algebra 1");
+    const [selectedUnit, setSelectedUnit] = useState("");
     const [selectedDifficulty, setSelectedDifficulty] = useState("all");
 
-    const topics = Object.keys(problemBank);
+    const courses = Object.keys(imCurriculum);
     const difficulties = ["all", "intro", "practice", "challenge"];
 
+    // Update selected unit when course changes
+    useEffect(() => {
+        if (imCurriculum[selectedCourse]) {
+            const units = Object.keys(imCurriculum[selectedCourse]);
+            if (units.length > 0) {
+                // eslint-disable-next-line react-hooks/set-state-in-effect
+                setSelectedUnit(units[0]);
+            } else {
+                setSelectedUnit("");
+            }
+        }
+    }, [selectedCourse]);
+
     function getFilteredProblems() {
-        let problems = problemBank[selectedTopic] || [];
+        // Current static bank is structure differnetly, mainly for Alg 1.
+        // If we select Algebra 1, we might show some static problems if they match.
+        // Ideally we'd restructuring problemBank.json too, but for now we'll just check if static topics match the unit name
+        let problems = problemBank[selectedUnit] || [];
         if (selectedDifficulty !== "all") {
             problems = problems.filter(p => p.difficulty === selectedDifficulty);
         }
         return problems;
     }
 
+    function handleGenerate(subtopic) {
+        const problem = generateProblem(selectedCourse, selectedUnit, subtopic);
+        onSelectProblem(problem);
+    }
+
+    const currentUnits = imCurriculum[selectedCourse] ? Object.keys(imCurriculum[selectedCourse]) : [];
+
     return (
         <div className="library-overlay">
             <div className="library-panel">
                 <div className="library-header">
-                    <h2>Problem Library</h2>
-                    <button className="close-btn" onClick={onClose}>×</button>
+                    <h2>Problem Library ({selectedCourse})</h2>
+                    <div className="header-actions">
+                        <select
+                            className="course-selector"
+                            value={selectedCourse}
+                            onChange={(e) => setSelectedCourse(e.target.value)}
+                        >
+                            {courses.map(course => (
+                                <option key={course} value={course}>{course}</option>
+                            ))}
+                        </select>
+                        <button className="close-btn" onClick={onClose}>×</button>
+                    </div>
                 </div>
 
                 <div className="library-content">
                     <div className="sidebar">
-                        <h3>Topics</h3>
+                        <h3>Units</h3>
                         <div className="topic-list">
-                            {topics.map(topic => (
+                            {currentUnits.map(unit => (
                                 <button
-                                    key={topic}
-                                    className={`topic-btn ${selectedTopic === topic ? 'active' : ''}`}
+                                    key={unit}
+                                    className={`topic-btn ${selectedUnit === unit ? 'active' : ''}`}
                                     onClick={() => {
-                                        setSelectedTopic(topic);
+                                        setSelectedUnit(unit);
                                         setSelectedDifficulty("all");
                                     }}
                                 >
-                                    {topic}
+                                    {unit}
                                 </button>
                             ))}
                         </div>
                     </div>
 
                     <div className="main-area">
+                        {/* Generator Section */}
+                        {selectedUnit && imCurriculum[selectedCourse][selectedUnit] && (
+                            <div className="generator-section">
+                                <h3>Unlimited Practice</h3>
+                                <p>Generate problems for <strong>{selectedUnit}</strong>:</p>
+                                <div className="generator-buttons">
+                                    {imCurriculum[selectedCourse][selectedUnit].map(sub => (
+                                        <button
+                                            key={sub}
+                                            className="gen-btn"
+                                            onClick={() => handleGenerate(sub)}
+                                        >
+                                            🎲 {sub}
+                                        </button>
+                                    ))}
+                                    <button
+                                        className="gen-btn random"
+                                        onClick={() => handleGenerate(imCurriculum[selectedCourse][selectedUnit][0])}
+                                    >
+                                        ⚡ Surprise Me
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="separator">
+                            <span>OR Select from Bank (Static)</span>
+                        </div>
+
                         <div className="filters">
                             <span className="filter-label">Difficulty:</span>
                             <div className="difficulty-selector">
@@ -75,7 +140,7 @@ const ProblemLibrary = ({ onSelectProblem, onClose }) => {
                                     </div>
                                 ))
                             ) : (
-                                <div className="no-problems">No problems found for this filter.</div>
+                                <div className="no-problems">No static problems found. Try the generator above!</div>
                             )}
                         </div>
                     </div>

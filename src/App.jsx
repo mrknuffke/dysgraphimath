@@ -6,11 +6,15 @@ import OperationPanel from './components/OperationPanel/OperationPanel'
 import ProblemLibrary from './components/ProblemLibrary/ProblemLibrary'
 import TutorModal from './components/Tutor/TutorModal'
 import CustomProblemModal from './components/CustomProblem/CustomProblemModal'
+import VoiceConfirmationModal from './components/VoiceConfirmation/VoiceConfirmationModal'
+import SessionSetupModal from './components/SessionSetup/SessionSetupModal' // New
 import { executeOperation, checkSolved } from './services/equationSolver'
 import { parseVoiceCommand } from './services/operationParser'
+import { generateProblem } from './services/problemGenerator' // New
 import { useAudioRecorder } from './utils/useAudioRecorder'
 import { updateProgress } from './utils/progressTracker'
 import problemBank from './data/problemBank.json'
+import { useDarkMode } from './utils/useDarkMode'
 import './App.css'
 
 function App() {
@@ -23,7 +27,11 @@ function App() {
   const [showLibrary, setShowLibrary] = useState(false);
   const [showTutor, setShowTutor] = useState(false);
   const [showCustomProblem, setShowCustomProblem] = useState(false);
+  const [showSessionSetup, setShowSessionSetup] = useState(true); // Show on start
   const [isSolved, setIsSolved] = useState(false);
+
+  // Theme
+  const { isDarkMode, toggleDarkMode } = useDarkMode();
 
   // Voice Confirmation State
   const [pendingVoiceCommand, setPendingVoiceCommand] = useState(null);
@@ -41,8 +49,27 @@ function App() {
     setPendingVoiceCommand(null);
   }
 
+  function handleSetupComplete(intent) {
+    setShowSessionSetup(false);
+    if (intent && intent.action === "cancel") return;
+
+    if (intent) {
+      if (intent.action === "custom") {
+        setShowCustomProblem(true);
+      } else if (intent.course) {
+        // Generate based on intent
+        const problem = generateProblem(intent.course, intent.unit, intent.subtopic);
+        loadProblem(problem);
+      }
+    }
+  }
+
   // Load initial problem
+  // Load initial problem (only if setup is bypassed or falls back)
   useEffect(() => {
+    // We let the SessionSetupModal handle the first problem. 
+    // But if we want a default background, we can keep this.
+    // For now, let's keep it but the modal will overlay it.
     const initialProblem = problemBank["Linear Equations"][0];
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadProblem(initialProblem);
@@ -81,11 +108,11 @@ function App() {
     }
   }
 
-  function confirmVoiceCommand() {
-    if (pendingVoiceCommand) {
-      handleManualOperation(pendingVoiceCommand.operation, pendingVoiceCommand.value);
-      setPendingVoiceCommand(null);
+  function confirmVoiceCommand(confirmedCommand) {
+    if (confirmedCommand) {
+      handleManualOperation(confirmedCommand.operation, confirmedCommand.value);
     }
+    setPendingVoiceCommand(null);
   }
 
   function handleManualOperation(operationType, value) {
@@ -144,9 +171,16 @@ function App() {
   return (
     <div className="app-container">
       <header className="app-header">
-        <h1>DysgraphiMath</h1>
+        <div className="logo-section">
+          <span className="logo-icon">✏️</span>
+          <h1>DysgraphiMath</h1>
+        </div>
         <div className="header-controls">
+          <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
+            {isDarkMode ? '☀️' : '🌙'}
+          </button>
           <button className="nav-btn" onClick={() => setShowCustomProblem(true)}>➕ New Problem</button>
+          <button className="nav-btn" onClick={() => setShowSessionSetup(true)}>✨ Magic Start</button>
           <button className="nav-btn" onClick={() => setShowLibrary(true)}>📚 Library</button>
           <button className="nav-btn tutor-btn" onClick={() => setShowTutor(true)}>🤖 Ask Tutor</button>
         </div>
@@ -165,15 +199,11 @@ function App() {
             {isProcessing && <div className="processing-indicator">Processing...</div>}
 
             {pendingVoiceCommand && (
-              <div className="voice-confirmation">
-                <div className="voice-text">
-                  Did you mean: <strong>{pendingVoiceCommand.description}</strong>?
-                </div>
-                <div className="voice-actions">
-                  <button className="confirm-btn" onClick={confirmVoiceCommand}>✅ Yes, Perform Step</button>
-                  <button className="cancel-btn" onClick={() => setPendingVoiceCommand(null)}>❌ No, Cancel</button>
-                </div>
-              </div>
+              <VoiceConfirmationModal
+                command={pendingVoiceCommand}
+                onConfirm={confirmVoiceCommand}
+                onCancel={() => setPendingVoiceCommand(null)}
+              />
             )}
 
             <ControlPanel
@@ -220,6 +250,13 @@ function App() {
           steps={steps}
           currentEquation={currentEquation}
           onClose={() => setShowTutor(false)}
+        />
+      )}
+
+      {showSessionSetup && (
+        <SessionSetupModal
+          onSetupComplete={handleSetupComplete}
+          onClose={() => setShowSessionSetup(false)}
         />
       )}
     </div>

@@ -34,7 +34,7 @@ const TutorModal = ({ problem, steps, currentEquation, onClose }) => {
                 input
             );
             setMessages(prev => [...prev, { role: "assistant", content: response }]);
-        } catch (error) {
+        } catch {
             setMessages(prev => [...prev, { role: "assistant", content: "Sorry, I'm having trouble connecting right now." }]);
         }
 

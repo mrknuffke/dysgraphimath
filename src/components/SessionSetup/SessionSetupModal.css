@@ -1,0 +1,134 @@
+.setup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 3000;
+}
+
+.setup-modal {
+    background: var(--bg-secondary);
+    padding: 2.5rem;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.4s ease-out;
+}
+
+.setup-modal h2 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+}
+
+.setup-modal p {
+    color: var(--text-tertiary);
+    margin-bottom: 2rem;
+}
+
+.setup-input-container {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.setup-input-container textarea {
+    width: 100%;
+    padding: 1rem;
+    padding-right: 3rem;
+    /* Space for mic */
+    border: 2px solid var(--border-color);
+    /* Soft accent */
+    border-radius: 12px;
+    font-size: 1.2rem;
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.setup-input-container textarea:focus {
+    border-color: var(--accent-primary);
+}
+
+.mic-btn {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+    color: var(--text-secondary);
+}
+
+.mic-btn:hover {
+    opacity: 1;
+}
+
+.setup-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.start-btn {
+    background: linear-gradient(135deg, #ff6b6b 0%, #f03e3e 100%);
+    color: white;
+    padding: 1rem;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(240, 62, 62, 0.3);
+    transition: transform 0.1s;
+}
+
+.start-btn:hover {
+    transform: translateY(-2px);
+}
+
+.skip-btn {
+    background: none;
+    border: none;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    font-size: 0.9rem;
+    text-decoration: underline;
+}
+
+.close-btn-corner {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: var(--text-tertiary);
+    cursor: pointer;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

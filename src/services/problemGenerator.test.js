@@ -1,0 +1,64 @@
+import { describe, it, expect } from 'vitest';
+import { generateProblem } from './problemGenerator';
+
+describe('Problem Generator', () => {
+    describe('Algebra 1', () => {
+        it('generates One-Step Equations', () => {
+            const problem = generateProblem('Algebra 1', 'Unit 2: Linear Equations', 'One-Step Equations');
+            expect(problem).toBeDefined();
+            expect(problem.topic).toBe('Algebra 1');
+            expect(problem.subtopic).toBe('One-Step Equations');
+            expect(problem.initialEquation).toContain('x');
+            expect(typeof problem.solution).toBe('number');
+        });
+
+        it('generates Two-Step Equations', () => {
+            const problem = generateProblem('Algebra 1', 'Unit 2: Linear Equations', 'Two-Step Equations');
+            expect(problem.subtopic).toBe('Two-Step Equations');
+            // e.g. 2x + 5 = 15
+            expect(problem.initialEquation).toMatch(/[0-9]+x\s[+-]\s[0-9]+\s=\s-?[0-9]+/);
+        });
+
+        it('generates Distribution problems', () => {
+            const problem = generateProblem('Algebra 1', 'Unit 2: Linear Equations', 'Multi-Step (Distribution)');
+            expect(problem.initialEquation).toContain('(');
+            expect(problem.initialEquation).toContain(')');
+        });
+    });
+
+    describe('Grade 6', () => {
+        it('generates Arithmetic Operations', () => {
+            const problem = generateProblem('Grade 6', 'Unit 5', 'Arithmetic Operations');
+            expect(problem.topic).toBe('Grade 6');
+            // Validates basic structure
+            expect(problem.initialEquation).toContain('= x');
+        });
+    });
+
+    describe('Grade 7', () => {
+        it('generates Integer Operations', () => {
+            const problem = generateProblem('Grade 7', 'Unit 5', 'Integer Operations');
+            expect(problem.initialEquation).toMatch(/-?[0-9]+\s[+-]\s\(-?[0-9]+\)/);
+        });
+    });
+
+    describe('Grade 8', () => {
+        it('generates Exponents', () => {
+            const problem = generateProblem('Grade 8', 'Unit 7', 'Properties of Exponents');
+            expect(problem.initialEquation).toContain('^');
+        });
+
+        it('generates Systems', () => {
+            const problem = generateProblem('Grade 8', 'Unit 4', 'Systems (Substitution)');
+            expect(problem.initialEquation).toContain('x');
+            expect(problem.initialEquation).toContain('=');
+        });
+    });
+
+    describe('Geometry', () => {
+        it('generates Distance Formula', () => {
+            const problem = generateProblem('Geometry', 'Unit 1', 'Distance Formula');
+            expect(problem.initialEquation).toContain('d^2');
+        });
+    });
+});

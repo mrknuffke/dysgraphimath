@@ -13,7 +13,7 @@
 }
 
 .tutor-modal {
-    background: white;
+    background: var(--bg-secondary);
     width: 90%;
     max-width: 450px;
     height: 600px;
@@ -28,7 +28,7 @@
 
 .tutor-header {
     padding: 1rem 1.5rem;
-    background: #4dabf7;
+    background: var(--accent-primary);
     color: white;
     display: flex;
     justify-content: space-between;
@@ -45,6 +45,9 @@
     font-size: 2rem;
     padding: 0;
     margin: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
 }
 
 .messages-area {
@@ -54,7 +57,7 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    background: #f8f9fa;
+    background: var(--bg-primary);
 }
 
 .message {
@@ -80,28 +83,28 @@
 }
 
 .message.user .bubble {
-    background: #339af0;
+    background: var(--accent-primary);
     color: white;
     border-bottom-right-radius: 2px;
 }
 
 .message.assistant .bubble {
-    background: white;
-    color: #343a40;
-    border: 1px solid #dee2e6;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
     border-bottom-left-radius: 2px;
 }
 
 .typing {
-    color: #adb5bd;
+    color: var(--text-tertiary);
     font-weight: bold;
     letter-spacing: 2px;
 }
 
 .input-area {
     padding: 1rem;
-    background: white;
-    border-top: 1px solid #e9ecef;
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
     display: flex;
     gap: 0.5rem;
 }
@@ -109,19 +112,21 @@
 .input-area input {
     flex: 1;
     padding: 0.75rem;
-    border: 2px solid #e9ecef;
+    border: 2px solid var(--border-color);
     border-radius: 25px;
     outline: none;
     font-size: 1rem;
     transition: border-color 0.2s;
+    background: var(--bg-primary);
+    color: var(--text-primary);
 }
 
 .input-area input:focus {
-    border-color: #4dabf7;
+    border-color: var(--accent-primary);
 }
 
 .input-area button {
-    background: #339af0;
+    background: var(--accent-primary);
     color: white;
     border: none;
     padding: 0 1.2rem;
@@ -131,6 +136,6 @@
 }
 
 .input-area button:disabled {
-    background: #adb5bd;
+    background: var(--text-tertiary);
     cursor: not-allowed;
 }
