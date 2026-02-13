@@ -7,9 +7,23 @@ import jsPDF from 'jspdf';
 const DEFAULT_ROWS = 20;
 const DEFAULT_COLS = 20;
 
-const Grid = ({ incomingData, onGridChange }) => {
+const Grid = ({ incomingData, externalInput, onGridChange }) => {
     // Grid state: Map of "row,col" -> value
     const [gridData, setGridData] = useState({});
+    const [activeCell, setActiveCell] = useState({ row: 0, col: 0 }); // Track active cell
+    const [inputValue, setInputValue] = useState(''); // State for the global input box
+
+    // Handle external input (e.g. from Calculator)
+    useEffect(() => {
+        if (externalInput !== null) {
+            const key = getCellKey(activeCell.row, activeCell.col);
+            setGridData(prev => ({
+                ...prev,
+                [key]: externalInput
+            }));
+            // Optionally move to next cell?
+        }
+    }, [externalInput]);
 
     // Notify parent of changes
     useEffect(() => {
@@ -27,6 +41,42 @@ const Grid = ({ incomingData, onGridChange }) => {
     // Focus management
     const cellRefs = useRef({});
     const gridRef = useRef(null);
+    const mainInputRef = useRef(null); // Ref for global input
+
+    // Focus active cell when it changes
+    useEffect(() => {
+        const key = getCellKey(activeCell.row, activeCell.col);
+        if (cellRefs.current[key]) {
+            cellRefs.current[key].focus();
+        }
+    }, [activeCell]);
+
+    const handleGlobalInputKeyDown = (e) => {
+        if (e.key === 'Enter') {
+            // Distribute input starting from active cell
+            const chars = inputValue.split('');
+            const updates = {};
+            let currentRow = activeCell.row;
+            let currentCol = activeCell.col;
+
+            chars.forEach((char, index) => {
+                // If we hit edge of col, maybe wrap? For now, just stop or keep going right.
+                // Math usually goes right. 
+                if (currentCol + index < DEFAULT_COLS) {
+                    updates[getCellKey(currentRow, currentCol + index)] = char;
+                }
+            });
+
+            setGridData(prev => ({ ...prev, ...updates }));
+            setInputValue(''); // Clear input
+
+            // Move active cell to end of insertion
+            setActiveCell({ row: currentRow, col: Math.min(DEFAULT_COLS - 1, currentCol + chars.length) });
+            // Refocus grid after entry (optional, or keep focus in input?)
+            // User said: "Active cell should clear/deselect on Enter" -> maybe just move focus to grid?
+            // "Active cell should have a clear way to cancel/escape"
+        }
+    };
 
     const exportToPDF = async () => {
         if (!gridRef.current) return;
@@ -58,6 +108,14 @@ const Grid = ({ incomingData, onGridChange }) => {
         let newCol = col;
         let moved = false;
 
+        // Allow arrow navigation even if text is present, unless modifier key is held? 
+        // Or specific condition. 
+        // User wants "Standard spreadsheet-like behavior".
+        // If editing (cursor inside), usually arrows move cursor. 
+        // But for single-digit math cells, arrows should move cell.
+        // Let's assume cells are mostly single char. If so, always move.
+        // If multi-char, check boundaries.
+
         switch (e.key) {
             case 'ArrowUp':
                 newRow = Math.max(0, row - 1);
@@ -68,15 +126,13 @@ const Grid = ({ incomingData, onGridChange }) => {
                 moved = true;
                 break;
             case 'ArrowLeft':
-                // Check if cursor is at start of input
-                if (e.target.selectionStart === 0 && e.target.selectionEnd === 0) {
+                if (e.target.selectionStart === 0) { // If at start, move left
                     newCol = Math.max(0, col - 1);
                     moved = true;
                 }
                 break;
             case 'ArrowRight':
-                // Check if cursor is at end of input
-                if (e.target.selectionStart === e.target.value.length) {
+                if (e.target.selectionStart === e.target.value.length) { // If at end, move right
                     newCol = Math.min(DEFAULT_COLS - 1, col + 1);
                     moved = true;
                 }
@@ -85,12 +141,13 @@ const Grid = ({ incomingData, onGridChange }) => {
                 newRow = Math.min(DEFAULT_ROWS - 1, row + 1);
                 moved = true;
                 break;
+            // Backspace/Delete functionality?
             default:
                 return;
         }
 
         if (moved) {
-            e.preventDefault();
+            e.preventDefault(); // Prevent default cursor move if we change cell
             setActiveCell({ row: newRow, col: newCol });
         }
     };
@@ -133,11 +190,23 @@ const Grid = ({ incomingData, onGridChange }) => {
     return (
         <div className={styles.container}>
             <div className={styles.toolbar}>
-                <button onClick={() => setGridData(generateAdditionProblem(123, 45))}>
-                    Load 123 + 45
-                </button>
-                <button onClick={() => setGridData({})}>Clear</button>
-                <button onClick={exportToPDF} style={{ backgroundColor: '#28a745' }}>Export PDF</button>
+                <div className={styles.inputBar}>
+                    <input
+                        ref={mainInputRef}
+                        className={styles.mainInput}
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        onKeyDown={handleGlobalInputKeyDown}
+                        placeholder="Type math here (e.g. 12 + 24)... Press Enter to insert"
+                    />
+                </div>
+                <div style={{ display: 'flex', gap: '10px' }}>
+                    <button onClick={() => setGridData(generateAdditionProblem(123, 45))}>
+                        Load Example
+                    </button>
+                    <button onClick={() => setGridData({})}>Clear Grid</button>
+                    <button onClick={exportToPDF} style={{ backgroundColor: '#28a745' }}>Export PDF</button>
+                </div>
             </div>
             <div
                 className={styles.gridContainer}

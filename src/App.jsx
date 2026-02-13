@@ -8,9 +8,14 @@ import './App.css'
 function App() {
   const [incomingGridData, setIncomingGridData] = useState({});
   const [currentGridState, setCurrentGridState] = useState({});
+  const [calculatorInput, setCalculatorInput] = useState(null);
 
   const handleAIUpdate = (data) => {
     setIncomingGridData(data);
+  };
+
+  const handleCalculatorPush = (value) => {
+    setCalculatorInput(value);
   };
 
   return (
@@ -20,16 +25,17 @@ function App() {
       </header>
       <main className="main-content">
         <aside className="sidebar-left">
-          <Calculator />
+          <Calculator onSendToGrid={handleCalculatorPush} />
+          <MagicPanel onGridUpdate={handleAIUpdate} />
         </aside>
         <section className="workspace">
           <Grid
             incomingData={incomingGridData}
+            externalInput={calculatorInput}
             onGridChange={setCurrentGridState}
           />
         </section>
         <aside className="sidebar-right">
-          <MagicPanel onGridUpdate={handleAIUpdate} />
           <TutorPanel gridContext={currentGridState} />
         </aside>
       </main>

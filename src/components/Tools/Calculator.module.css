@@ -61,6 +61,20 @@
     grid-column: span 2;
 }
 
+.zero {
+    grid-column: span 2;
+}
+
+.send {
+    grid-column: span 2;
+    background-color: #28a745;
+    color: white;
+}
+
+.send:hover {
+    background-color: #218838;
+}
+
 .equals:hover {
     background: #2ecc71;
 }

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import styles from './Calculator.module.css';
 
-const Calculator = () => {
+const Calculator = ({ onSendToGrid }) => {
     const [display, setDisplay] = useState('0');
     const [equation, setEquation] = useState('');
 
@@ -34,31 +34,38 @@ const Calculator = () => {
         setEquation('');
     };
 
+    const handleSendToGrid = () => {
+        if (onSendToGrid) {
+            onSendToGrid(display);
+        }
+    };
+
     return (
         <div className={styles.calculator}>
             <div className={styles.display}>{display}</div>
             <div className={styles.keypad}>
-                <button className={`${styles.button} ${styles.clear}`} onClick={clear}>C</button>
-                <button className={styles.button} onClick={() => handlePress('/')}>/</button>
-                <button className={styles.button} onClick={() => handlePress('*')}>×</button>
-                <button className={styles.button} onClick={() => handlePress('-')}>-</button>
+                <button onClick={clear} className={styles.clear}>C</button>
+                <button onClick={() => handleOperator('/')}>/</button>
+                <button onClick={() => handleOperator('*')}>×</button>
+                <button onClick={() => handleOperator('-')}>-</button>
 
-                <button className={styles.button} onClick={() => handlePress('7')}>7</button>
-                <button className={styles.button} onClick={() => handlePress('8')}>8</button>
-                <button className={styles.button} onClick={() => handlePress('9')}>9</button>
-                <button className={`${styles.button} ${styles.operator}`} onClick={() => handlePress('+')}>+</button>
+                <button onClick={() => handlePress('7')}>7</button>
+                <button onClick={() => handlePress('8')}>8</button>
+                <button onClick={() => handlePress('9')}>9</button>
+                <button onClick={() => handleOperator('+')} className={styles.plus}>+</button>
 
-                <button className={styles.button} onClick={() => handlePress('4')}>4</button>
-                <button className={styles.button} onClick={() => handlePress('5')}>5</button>
-                <button className={styles.button} onClick={() => handlePress('6')}>6</button>
-                <button className={styles.button} onClick={() => handlePress('.')}>.</button>
+                <button onClick={() => handlePress('4')}>4</button>
+                <button onClick={() => handlePress('5')}>5</button>
+                <button onClick={() => handlePress('6')}>6</button>
+                <button onClick={() => handlePress('.')}>.</button>
 
-                <button className={styles.button} onClick={() => handlePress('1')}>1</button>
-                <button className={styles.button} onClick={() => handlePress('2')}>2</button>
-                <button className={styles.button} onClick={() => handlePress('3')}>3</button>
-                <button className={`${styles.button} ${styles.equals}`} onClick={calculate}>=</button>
+                <button onClick={() => handlePress('1')}>1</button>
+                <button onClick={() => handlePress('2')}>2</button>
+                <button onClick={() => handlePress('3')}>3</button>
+                <button onClick={calculate} className={styles.equals}>=</button>
 
-                <button className={`${styles.button}`} style={{ gridColumn: 'span 2' }} onClick={() => handlePress('0')}>0</button>
+                <button onClick={() => handlePress('0')} className={styles.zero}>0</button>
+                <button onClick={handleSendToGrid} className={styles.send} title="Send to Grid">To Grid ➡</button>
             </div>
         </div>
     );
