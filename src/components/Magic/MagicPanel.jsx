@@ -50,10 +50,10 @@ const MagicPanel = ({ onGridUpdate }) => {
     };
 
     const processAudio = async (audioBlob, mimeType) => {
-        try {
-            const reader = new FileReader();
-            reader.readAsDataURL(audioBlob);
-            reader.onloadend = async () => {
+        const reader = new FileReader();
+
+        reader.onloadend = async () => {
+            try {
                 const base64Audio = reader.result.split(',')[1];
                 // Pass mimeType to service
                 const gridData = await parseVoiceToGrid(base64Audio, mimeType);
@@ -65,15 +65,23 @@ const MagicPanel = ({ onGridUpdate }) => {
                 } else {
                     throw new Error("Could not understand math.");
                 }
-
+            } catch (error) {
+                console.error("Processing Error:", error);
+                setStatus('error');
+                setMessage(error.message || "Error processing voice.");
+            } finally {
                 clearStatusAfterDelay();
-            };
-        } catch (error) {
-            console.error(error);
+            }
+        };
+
+        reader.onerror = () => {
+            console.error("FileReader Error");
             setStatus('error');
-            setMessage(error.message || "Error processing voice.");
+            setMessage("Failed to read audio file.");
             clearStatusAfterDelay();
-        }
+        };
+
+        reader.readAsDataURL(audioBlob);
     };
 
     const clearStatusAfterDelay = () => {
