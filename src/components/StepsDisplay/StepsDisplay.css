@@ -1,3 +1,24 @@
+.pdf-btn {
+    margin-top: 1rem;
+    padding: 0.8rem 1.5rem;
+    background: var(--success);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: transform 0.2s;
+    font-size: 1rem;
+}
+
+.pdf-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
 .steps-display {
     flex: 1;
     display: flex;

@@ -15,6 +15,7 @@ import { useAudioRecorder } from './utils/useAudioRecorder'
 import { updateProgress } from './utils/progressTracker'
 import problemBank from './data/problemBank.json'
 import { useDarkMode } from './utils/useDarkMode'
+import { generateBlankGridPDF, generateSolutionPDF } from './utils/pdfGenerator'
 import './App.css'
 
 function App() {
@@ -56,6 +57,8 @@ function App() {
     if (intent) {
       if (intent.action === "custom") {
         setShowCustomProblem(true);
+      } else if (intent.action === "library") {
+        setShowLibrary(true);
       } else if (intent.course) {
         // Generate based on intent
         const problem = generateProblem(intent.course, intent.unit, intent.subtopic);
@@ -182,6 +185,7 @@ function App() {
           <button className="nav-btn" onClick={() => setShowCustomProblem(true)}>➕ New Problem</button>
           <button className="nav-btn" onClick={() => setShowSessionSetup(true)}>✨ Magic Start</button>
           <button className="nav-btn" onClick={() => setShowLibrary(true)}>📚 Library</button>
+          <button className="nav-btn" onClick={generateBlankGridPDF} title="Print Blank Grid">🖨️ Grid</button>
           <button className="nav-btn tutor-btn" onClick={() => setShowTutor(true)}>🤖 Ask Tutor</button>
         </div>
       </header>
@@ -194,6 +198,7 @@ function App() {
               steps={steps}
               currentEquation={currentEquation}
               isSolved={isSolved}
+              problem={currentProblem}
             />
 
             {isProcessing && <div className="processing-indicator">Processing...</div>}
@@ -211,7 +216,7 @@ function App() {
               onUndo={undoLastStep}
               onReset={resetProblem}
               onShowOperations={() => setShowOperationPanel(true)}
-              onExportPDF={() => alert("PDF Export coming soon!")}
+              onExportPDF={() => generateSolutionPDF(currentProblem, steps, currentEquation)}
               isRecording={isRecording}
               isSolved={isSolved}
               canUndo={steps.length > 0}

@@ -1,8 +1,34 @@
 import React, { useState } from 'react';
+import { extractEquationFromImage } from '../../services/ocrService';
 import './CustomProblemModal.css';
 
 const CustomProblemModal = ({ onSubmit, onClose }) => {
     const [input, setInput] = useState("");
+    const [isProcessing, setIsProcessing] = useState(false);
+    // Use a counter or simple ref for key if needed, or just let React handle file input reset via logic
+    const [fileInputKey, setFileInputKey] = useState(0);
+
+    const handleImageUpload = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        setIsProcessing(true);
+        try {
+            const reader = new FileReader();
+            reader.onloadend = async () => {
+                const base64String = reader.result;
+                const equation = await extractEquationFromImage(base64String);
+                setInput(equation);
+                setIsProcessing(false);
+            };
+            reader.readAsDataURL(file);
+        } catch (error) {
+            console.error(error);
+            alert("Failed to scan image. Please try again.");
+            setIsProcessing(false);
+        }
+        setFileInputKey(prev => prev + 1);
+    };
 
     const handleSubmit = () => {
         if (!input.trim()) return;
@@ -44,13 +70,19 @@ const CustomProblemModal = ({ onSubmit, onClose }) => {
                     <div className="divider"><span>OR</span></div>
 
                     <div className="media-buttons">
-                        <button className="media-btn disabled" title="Coming in Phase 4">
-                            📷 Take Photo
-                        </button>
-                        <button className="media-btn disabled" title="Coming in Phase 4">
-                            📁 Upload Image
-                        </button>
+                        <label className="media-btn">
+                            📷 Scan / Upload
+                            <input
+                                key={fileInputKey}
+                                type="file"
+                                accept="image/*"
+                                capture="environment"
+                                onChange={handleImageUpload}
+                                style={{ display: 'none' }}
+                            />
+                        </label>
                     </div>
+                    {isProcessing && <p className="scanning-text">Scanning image... 🤖</p>}
                 </div>
 
                 <div className="modal-footer">

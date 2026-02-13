@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
+import { generateSolutionPDF } from '../../utils/pdfGenerator';
 import './StepsDisplay.css';
 
-const StepsDisplay = ({ steps, currentEquation, isSolved }) => {
+const StepsDisplay = ({ steps, currentEquation, isSolved, problem }) => {
     const bottomRef = useRef(null);
 
     useEffect(() => {
@@ -47,6 +48,12 @@ const StepsDisplay = ({ steps, currentEquation, isSolved }) => {
                         <span className="checkmark">✓</span>
                         <span className="solution-text">Solution found!</span>
                         <div className="final-answer">{currentEquation}</div>
+                        <button
+                            className="pdf-btn"
+                            onClick={() => generateSolutionPDF(problem, steps, currentEquation)}
+                        >
+                            📄 Download PDF Solution
+                        </button>
                     </div>
                 )}
                 <div ref={bottomRef} />

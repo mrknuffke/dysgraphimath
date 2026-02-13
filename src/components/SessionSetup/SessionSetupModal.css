@@ -4,8 +4,8 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -14,14 +14,30 @@
 
 .setup-modal {
     background: var(--bg-secondary);
-    padding: 2.5rem;
-    border-radius: 20px;
+    padding: 3rem 2rem;
+    border-radius: 24px;
     width: 90%;
     max-width: 500px;
     text-align: center;
     position: relative;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
     animation: slideUp 0.4s ease-out;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.logo-badge {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    background: var(--bg-primary);
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    box-shadow: var(--shadow-sm);
 }
 
 .setup-modal h2 {
@@ -32,93 +48,80 @@
 
 .setup-modal p {
     color: var(--text-tertiary);
-    margin-bottom: 2rem;
-}
-
-.setup-input-container {
-    position: relative;
-    margin-bottom: 2rem;
-}
-
-.setup-input-container textarea {
-    width: 100%;
-    padding: 1rem;
-    padding-right: 3rem;
-    /* Space for mic */
-    border: 2px solid var(--border-color);
-    /* Soft accent */
-    border-radius: 12px;
-    font-size: 1.2rem;
-    resize: none;
-    outline: none;
-    transition: border-color 0.2s;
-    font-family: inherit;
-    background: var(--bg-primary);
-    color: var(--text-primary);
-}
-
-.setup-input-container textarea:focus {
-    border-color: var(--accent-primary);
-}
-
-.mic-btn {
-    position: absolute;
-    bottom: 15px;
-    right: 15px;
-    background: none;
-    border: none;
-    font-size: 1.5rem;
-    cursor: pointer;
-    opacity: 0.6;
-    transition: opacity 0.2s;
-    color: var(--text-secondary);
-}
-
-.mic-btn:hover {
-    opacity: 1;
+    margin-bottom: 2.5rem;
+    font-size: 1.1rem;
 }
 
 .setup-actions {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.2rem;
+    width: 100%;
 }
 
-.start-btn {
-    background: linear-gradient(135deg, #ff6b6b 0%, #f03e3e 100%);
+.setup-option-btn {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    background: var(--bg-primary);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    text-align: left;
+    width: 100%;
+}
+
+.setup-option-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.setup-option-btn.primary {
+    border-color: var(--accent-primary);
+    background: var(--accent-light);
+}
+
+.setup-option-btn.primary:hover {
+    background: var(--accent-primary);
     color: white;
-    padding: 1rem;
-    border: none;
-    border-radius: 10px;
-    font-size: 1.2rem;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 4px 15px rgba(240, 62, 62, 0.3);
-    transition: transform 0.1s;
 }
 
-.start-btn:hover {
-    transform: translateY(-2px);
+/* Force text colors on hover for primary */
+.setup-option-btn.primary:hover .btn-text strong,
+.setup-option-btn.primary:hover .btn-text span {
+    color: white;
 }
 
-.skip-btn {
-    background: none;
-    border: none;
-    color: var(--text-tertiary);
-    cursor: pointer;
-    font-size: 0.9rem;
-    text-decoration: underline;
+
+.setup-option-btn.secondary {
+    border-color: var(--border-color);
 }
 
-.close-btn-corner {
-    position: absolute;
-    top: 15px;
-    right: 20px;
-    background: none;
-    border: none;
+.setup-option-btn.secondary:hover {
+    border-color: var(--text-secondary);
+    background: var(--bg-tertiary);
+}
+
+.btn-icon {
     font-size: 2rem;
-    color: var(--text-tertiary);
-    cursor: pointer;
+}
+
+.btn-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.btn-text strong {
+    font-size: 1.2rem;
+    color: var(--text-primary);
+}
+
+.btn-text span {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
 }
 
 @keyframes slideUp {
