@@ -167,8 +167,41 @@ const Grid = ({ incomingData, externalInput, onGridChange }) => {
                 }
                 break;
             case 'Enter':
-                newRow = Math.min(DEFAULT_ROWS - 1, row + 1);
-                moved = true;
+                // Smart Parsing for direct cell input
+                const currentVal = e.target.value;
+                const tokens = currentVal.match(/([a-zA-Z0-9.]+|[+\-*/=()])/g) || [];
+
+                if (tokens.length > 1) {
+                    // Distribute tokens
+                    const updates = {};
+                    let currentRow = row;
+                    let currentCol = col;
+
+                    tokens.forEach((token) => {
+                        if (currentCol < DEFAULT_COLS) {
+                            updates[getCellKey(currentRow, currentCol)] = token;
+                            currentCol++;
+                            if (doubleSpacing) currentCol++;
+                        }
+                    });
+
+                    setGridData(prev => ({ ...prev, ...updates }));
+
+                    // Move to cell after insertion
+                    newRow = row; // Stay on same row usually? Or move down? 
+                    // User probably wants to move right after distribution? 
+                    // Or standard Enter moves down.
+                    // If we just distributed horizontally, moving down feels right for "next step".
+                    // But let's stick to standard behavior (Down) but AFTER distribution.
+                    // Actually, if we distributed, the cursor should probably update to the start of the next line 
+                    // or just below the first cell.
+                    newRow = Math.min(DEFAULT_ROWS - 1, row + 1);
+                    moved = true;
+                } else {
+                    // Single token or empty: standard spreadsheet behavior (move down)
+                    newRow = Math.min(DEFAULT_ROWS - 1, row + 1);
+                    moved = true;
+                }
                 break;
             // Backspace/Delete functionality?
             default:
@@ -242,7 +275,17 @@ const Grid = ({ incomingData, externalInput, onGridChange }) => {
                         Double Space
                     </label>
                     <button onClick={() => setGridData({})}>Clear</button>
-                    <button onClick={() => exportToPDF(false)} style={{ backgroundColor: '#28a745' }}>Export PDF</button>
+                    <label style={{ display: 'flex', alignItems: 'center', fontSize: '0.9rem', gap: '5px', cursor: 'pointer' }}>
+                        <input
+                            type="checkbox"
+                            checked={doubleSpacing}
+                            onChange={(e) => setDoubleSpacing(e.target.checked)}
+                        />
+                        Double Space
+                    </label>
+                    <button onClick={() => setGridData({})}>Clear</button>
+                    <button onClick={() => exportToPDF(false)} style={{ backgroundColor: '#28a745' }}>Save PDF</button>
+                    <button onClick={() => exportToPDF(true)} style={{ backgroundColor: '#6c757d' }}>Print Blank</button>
                 </div>
             </div>
             <div
