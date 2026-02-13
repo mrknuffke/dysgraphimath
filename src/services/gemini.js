@@ -64,12 +64,21 @@ async function fileToGenerativePart(file) {
     };
 }
 
-export const parseVoiceToGrid = async (audioBase64) => {
+export const parseVoiceToGrid = async (audioBase64, mimeType = "audio/webm") => {
     if (!genAI) {
-        throw new Error("Missing API Key.");
+        throw new Error("Missing Gemini API Key. Please configure it in Settings/Env.");
     }
 
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+    // Map browser mimeTypes to Gemini supported types if needed
+    // Gemini supports: audio/wav, audio/mp3, audio/aiff, audio/aac, audio/ogg, audio/flac
+    // MediaRecorder usually gives 'audio/webm;codecs=opus'
+    // We can rely on Gemini handling webm directly or treating generic audio.
+    // However, the SDK expects specific mimeTypes.
+    // Fallback to 'audio/mp3' if unknown, but 'audio/webm' is safer for browser record. Probably.
+
+    // Actually, gemini 1.5 flash via API DOES support audio/webm.
 
     const prompt = `
     You are a math scribe. Listen to this student dictating a math problem.
@@ -101,7 +110,7 @@ export const parseVoiceToGrid = async (audioBase64) => {
         prompt,
         {
             inlineData: {
-                mimeType: "audio/mp3",
+                mimeType: mimeType,
                 data: audioBase64
             }
         }

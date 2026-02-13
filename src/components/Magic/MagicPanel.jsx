@@ -15,22 +15,29 @@ const MagicPanel = ({ onGridUpdate }) => {
 
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorderRef.current = new MediaRecorder(stream);
+            // Detect supported mime type
+            const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+            mediaRecorderRef.current = new MediaRecorder(stream, { mimeType });
 
             mediaRecorderRef.current.ondataavailable = (event) => {
-                audioChunksRef.current.push(event.data);
+                if (event.data.size > 0) {
+                    audioChunksRef.current.push(event.data);
+                }
             };
 
             mediaRecorderRef.current.onstop = async () => {
-                const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/mp3' });
-                await processAudio(audioBlob);
+                const audioBlob = new Blob(audioChunksRef.current, { type: mimeType });
+                await processAudio(audioBlob, mimeType);
+
+                // Stop all tracks to release mic
+                stream.getTracks().forEach(track => track.stop());
             };
 
             mediaRecorderRef.current.start();
         } catch (err) {
             console.error("Mic Error:", err);
             setStatus('error');
-            setMessage('Microphone access denied.');
+            setMessage('Microphone access denied or error.');
         }
     };
 
@@ -42,13 +49,14 @@ const MagicPanel = ({ onGridUpdate }) => {
         }
     };
 
-    const processAudio = async (audioBlob) => {
+    const processAudio = async (audioBlob, mimeType) => {
         try {
             const reader = new FileReader();
             reader.readAsDataURL(audioBlob);
             reader.onloadend = async () => {
                 const base64Audio = reader.result.split(',')[1];
-                const gridData = await parseVoiceToGrid(base64Audio);
+                // Pass mimeType to service
+                const gridData = await parseVoiceToGrid(base64Audio, mimeType);
 
                 if (gridData.problems && gridData.problems.length > 0) {
                     onGridUpdate(gridData.problems[0].cells);
@@ -58,23 +66,27 @@ const MagicPanel = ({ onGridUpdate }) => {
                     throw new Error("Could not understand math.");
                 }
 
-                resetStatus();
+                clearStatusAfterDelay();
             };
         } catch (error) {
             console.error(error);
             setStatus('error');
-            setMessage(error.message);
-            resetStatus();
+            setMessage(error.message || "Error processing voice.");
+            clearStatusAfterDelay();
         }
     };
 
-    const resetStatus = () => {
+    const clearStatusAfterDelay = () => {
         setTimeout(() => {
-            if (status !== 'recording') {
-                setStatus('idle');
-                setMessage('');
-            }
-        }, 3000);
+            setStatus(prev => {
+                // Only clear if we are in a 'finished' state, don't interrupt new recording
+                if (prev === 'success' || prev === 'error') {
+                    setMessage('');
+                    return 'idle';
+                }
+                return prev;
+            });
+        }, 5000);
     };
 
     const handleFileUpload = async (event) => {
