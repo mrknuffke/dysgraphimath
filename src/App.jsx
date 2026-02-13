@@ -3,10 +3,13 @@ import ProblemDisplay from './components/ProblemDisplay/ProblemDisplay'
 import StepsDisplay from './components/StepsDisplay/StepsDisplay'
 import ControlPanel from './components/ControlPanel/ControlPanel'
 import OperationPanel from './components/OperationPanel/OperationPanel'
-import TutorPanel from './components/Tutor/TutorPanel'
+import ProblemLibrary from './components/ProblemLibrary/ProblemLibrary'
+import TutorModal from './components/Tutor/TutorModal'
+import CustomProblemModal from './components/CustomProblem/CustomProblemModal'
 import { executeOperation, checkSolved } from './services/equationSolver'
 import { parseVoiceCommand } from './services/operationParser'
 import { useAudioRecorder } from './utils/useAudioRecorder'
+import { updateProgress } from './utils/progressTracker'
 import problemBank from './data/problemBank.json'
 import './App.css'
 
@@ -17,7 +20,13 @@ function App() {
   const [currentEquation, setCurrentEquation] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [showOperationPanel, setShowOperationPanel] = useState(false);
+  const [showLibrary, setShowLibrary] = useState(false);
+  const [showTutor, setShowTutor] = useState(false);
+  const [showCustomProblem, setShowCustomProblem] = useState(false);
   const [isSolved, setIsSolved] = useState(false);
+
+  // Voice Confirmation State
+  const [pendingVoiceCommand, setPendingVoiceCommand] = useState(null);
 
   // Custom hooks
   const { isRecording, startRecording, stopRecording } = useAudioRecorder();
@@ -27,11 +36,13 @@ function App() {
     setCurrentEquation(problem.initialEquation);
     setSteps([]);
     setIsSolved(false);
+    setShowLibrary(false);
+    setShowCustomProblem(false);
+    setPendingVoiceCommand(null);
   }
 
-  // Load initial problem (temporary for Phase 1 testing)
+  // Load initial problem
   useEffect(() => {
-    // Load the first linear equation problem
     const initialProblem = problemBank["Linear Equations"][0];
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadProblem(initialProblem);
@@ -39,7 +50,6 @@ function App() {
 
   async function handleVoiceStep() {
     if (isRecording) {
-      // Stop recording and process
       setIsProcessing(true);
       const audioBlob = await stopRecording();
 
@@ -48,7 +58,12 @@ function App() {
           const result = await parseVoiceCommand(audioBlob, currentEquation);
 
           if (result.isValid) {
-            handleManualOperation(result.operation, result.value);
+            // Show confirmation instead of executing immediately
+            setPendingVoiceCommand({
+              operation: result.operation,
+              value: result.value,
+              description: `Confirm: ${result.operation.replace(/_/g, " ")} ${result.value || ""}`
+            });
           } else {
             alert(`Could not understand: ${result.reason || "Please try again."}`);
           }
@@ -59,11 +74,17 @@ function App() {
       }
       setIsProcessing(false);
     } else {
-      // Start recording
       const started = await startRecording();
       if (!started) {
-        alert("Could not access microphone. Please allow microphone access.");
+        alert("Could not access microphone.");
       }
+    }
+  }
+
+  function confirmVoiceCommand() {
+    if (pendingVoiceCommand) {
+      handleManualOperation(pendingVoiceCommand.operation, pendingVoiceCommand.value);
+      setPendingVoiceCommand(null);
     }
   }
 
@@ -89,6 +110,7 @@ function App() {
 
       if (checkSolved(result.newEquation, currentProblem.solution)) {
         setIsSolved(true);
+        updateProgress(currentProblem.id, true, newSteps.length);
       }
 
     } catch (error) {
@@ -119,53 +141,54 @@ function App() {
     }
   }
 
-  function exportPDF() {
-    alert("PDF Export coming soon!");
-  }
-
   return (
     <div className="app-container">
       <header className="app-header">
         <h1>DysgraphiMath</h1>
         <div className="header-controls">
-          <button className="library-btn" disabled>📚 Library (Coming Soon)</button>
+          <button className="nav-btn" onClick={() => setShowCustomProblem(true)}>➕ New Problem</button>
+          <button className="nav-btn" onClick={() => setShowLibrary(true)}>📚 Library</button>
+          <button className="nav-btn tutor-btn" onClick={() => setShowTutor(true)}>🤖 Ask Tutor</button>
         </div>
       </header>
 
-      <main className="main-content-redesign">
+      <main className="main-content-centered">
         {currentProblem ? (
-          <>
-            <div className="left-panel">
-              <ProblemDisplay problem={currentProblem} />
-              <StepsDisplay
-                steps={steps}
-                currentEquation={currentEquation}
-                isSolved={isSolved}
-              />
-              {isProcessing && <div className="processing-indicator">Processing voice command...</div>}
-              <ControlPanel
-                onVoiceStep={handleVoiceStep}
-                onUndo={undoLastStep}
-                onReset={resetProblem}
-                onShowOperations={() => setShowOperationPanel(true)}
-                onExportPDF={exportPDF}
-                isRecording={isRecording}
-                isSolved={isSolved}
-                canUndo={steps.length > 0}
-              />
-            </div>
+          <div className="workspace">
+            <ProblemDisplay problem={currentProblem} />
+            <StepsDisplay
+              steps={steps}
+              currentEquation={currentEquation}
+              isSolved={isSolved}
+            />
 
-            <aside className="right-panel">
-              <TutorPanel
-                gridContext={{}}
-                problem={currentProblem}
-                steps={steps}
-                currentEquation={currentEquation}
-              />
-            </aside>
-          </>
+            {isProcessing && <div className="processing-indicator">Processing...</div>}
+
+            {pendingVoiceCommand && (
+              <div className="voice-confirmation">
+                <div className="voice-text">
+                  Did you mean: <strong>{pendingVoiceCommand.description}</strong>?
+                </div>
+                <div className="voice-actions">
+                  <button className="confirm-btn" onClick={confirmVoiceCommand}>✅ Yes, Perform Step</button>
+                  <button className="cancel-btn" onClick={() => setPendingVoiceCommand(null)}>❌ No, Cancel</button>
+                </div>
+              </div>
+            )}
+
+            <ControlPanel
+              onVoiceStep={handleVoiceStep}
+              onUndo={undoLastStep}
+              onReset={resetProblem}
+              onShowOperations={() => setShowOperationPanel(true)}
+              onExportPDF={() => alert("PDF Export coming soon!")}
+              isRecording={isRecording}
+              isSolved={isSolved}
+              canUndo={steps.length > 0}
+            />
+          </div>
         ) : (
-          <div className="loading">Loading problem...</div>
+          <div className="loading">Loading...</div>
         )}
       </main>
 
@@ -174,6 +197,29 @@ function App() {
           currentEquation={currentEquation}
           onExecute={handleManualOperation}
           onClose={() => setShowOperationPanel(false)}
+        />
+      )}
+
+      {showLibrary && (
+        <ProblemLibrary
+          onSelectProblem={loadProblem}
+          onClose={() => setShowLibrary(false)}
+        />
+      )}
+
+      {showCustomProblem && (
+        <CustomProblemModal
+          onSubmit={loadProblem}
+          onClose={() => setShowCustomProblem(false)}
+        />
+      )}
+
+      {showTutor && (
+        <TutorModal
+          problem={currentProblem}
+          steps={steps}
+          currentEquation={currentEquation}
+          onClose={() => setShowTutor(false)}
         />
       )}
     </div>
