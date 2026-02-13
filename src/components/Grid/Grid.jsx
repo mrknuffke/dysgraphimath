@@ -85,47 +85,69 @@ const Grid = ({ incomingData, externalInput, onGridChange }) => {
     };
 
     const exportToPDF = async (blank = false) => {
-        if (!gridRef.current) return;
-
-        // Temporarily hide data if blank export requested
-        const originalData = { ...gridData };
         if (blank) {
-            setGridData({}); // Clear for capture
-        }
-
-        // Wait for render cycle? setGridData is async. 
-        // Hack: We can't easily wait for state update here without effect.
-        // Alternative: Clone the node? 
-        // Easier: Just generate a new clean grid in memory? No that's hard.
-        // Let's just capture what we have for now, user can click "Clear" then "Export".
-        // Or I can force it.
-        // Actually, the user asked for "print dysgraphia friendly grids".
-        // Maybe just a "Print Blank" button that clears, prints, then restores?
-        // Let's stick to standard export for now but add the double spacing checkbox.
-
-        try {
-            // Short delay if we were clearing logic, but let's just export current state
-            const canvas = await html2canvas(gridRef.current);
-            const imgData = canvas.toDataURL('image/png');
-
-            const pdf = new jsPDF({
-                orientation: 'landscape',
+            // Vector-based generation for perfect A4 printing
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
             });
 
+            const pageWidth = 210;
+            const pageHeight = 297;
+            const margin = 15;
+
+            const contentWidth = pageWidth - (margin * 2);
+            const contentHeight = pageHeight - (margin * 2);
+
+            // Calculate cell size
+            const cols = 20; // Standardize for A4
+            const cellSize = contentWidth / cols;
+            const rows = Math.floor(contentHeight / cellSize);
+
+            doc.setLineWidth(0.1);
+            doc.setDrawColor(200, 200, 200); // Light grey lines
+
+            // Draw Grid
+            // Vertical lines
+            for (let i = 0; i <= cols; i++) {
+                const x = margin + (i * cellSize);
+                doc.line(x, margin, x, margin + (rows * cellSize));
+            }
+
+            // Horizontal lines
+            for (let i = 0; i <= rows; i++) {
+                const y = margin + (i * cellSize);
+                doc.line(margin, y, margin + (cols * cellSize), y);
+            }
+
+            // Outer Border (Black)
+            doc.setLineWidth(0.5);
+            doc.setDrawColor(0, 0, 0);
+            doc.rect(margin, margin, cols * cellSize, rows * cellSize);
+
+            // Header/Title (Optional)
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text("DysgraphiMath Grid", margin, margin - 5);
+
+            doc.save("blank-math-grid.pdf");
+            return;
+        }
+
+        // Existing logic for Content Export (Screencap)
+        if (!gridRef.current) return;
+        try {
+            const canvas = await html2canvas(gridRef.current);
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF({ orientation: 'landscape' });
             const imgProps = pdf.getImageProperties(imgData);
             const pdfWidth = pdf.internal.pageSize.getWidth();
             const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
             pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-            pdf.save(blank ? "blank-grid.pdf" : "math-work.pdf");
-
-            if (blank) {
-                setGridData(originalData); // Restore
-            }
+            pdf.save("math-work.pdf");
         } catch (err) {
             console.error("Export failed", err);
-            // Restore if failed
-            if (blank) setGridData(originalData);
         }
     };
 
