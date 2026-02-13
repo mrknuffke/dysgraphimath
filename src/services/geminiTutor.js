@@ -6,7 +6,7 @@ const genAI = API_KEY ? new GoogleGenerativeAI(API_KEY) : null;
 export const getTutorResponse = async (chatHistory, gridContext, userMessage) => {
     if (!genAI) throw new Error("Missing API Key");
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
     const contextPrompt = `
     You are a friendly, patient math tutor for a student with dysgraphia.
