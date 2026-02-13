@@ -10,6 +10,7 @@ const DEFAULT_COLS = 20;
 const Grid = ({ incomingData, externalInput, onGridChange }) => {
     // Grid state: Map of "row,col" -> value
     const [gridData, setGridData] = useState({});
+    const [cellStyles, setCellStyles] = useState({}); // Map of "row,col" -> { backgroundColor: string }
     const [activeCell, setActiveCell] = useState({ row: 0, col: 0 }); // Track active cell
     const [inputValue, setInputValue] = useState(''); // State for the global input box
     const [doubleSpacing, setDoubleSpacing] = useState(false); // Toggle for spacing
@@ -84,6 +85,35 @@ const Grid = ({ incomingData, externalInput, onGridChange }) => {
         }
     };
 
+    const applyColor = (color) => {
+        const key = getCellKey(activeCell.row, activeCell.col);
+        setCellStyles(prev => ({
+            ...prev,
+            [key]: { ...prev[key], backgroundColor: color }
+        }));
+        setSelectedColor(color); // Update selected color for UI
+        // Keep focus
+        if (cellRefs.current[key]) cellRefs.current[key].focus();
+    };
+
+    const insertTenFrame = () => {
+        // Create 2x5 grid starting at active cell
+        const styles = {};
+        for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 5; c++) {
+                const targetRow = activeCell.row + r;
+                const targetCol = activeCell.col + c;
+                if (targetRow < DEFAULT_ROWS && targetCol < DEFAULT_COLS) {
+                    styles[getCellKey(targetRow, targetCol)] = {
+                        backgroundColor: '#f8f9fa', // Light grey
+                        border: '2px solid #333' // Thicker border
+                    };
+                }
+            }
+        }
+        setCellStyles(prev => ({ ...prev, ...styles }));
+    };
+
     const exportToPDF = async (blank = false) => {
         if (blank) {
             // Vector-based generation for perfect A4 printing
@@ -105,10 +135,28 @@ const Grid = ({ incomingData, externalInput, onGridChange }) => {
             const cellSize = contentWidth / cols;
             const rows = Math.floor(contentHeight / cellSize);
 
+            // Draw Grid
+            // We need to iterate cells to draw backgrounds too
+            for (let r = 0; r < DEFAULT_ROWS; r++) {
+                for (let c = 0; c < DEFAULT_COLS; c++) {
+                    const x = margin + (c * cellSize);
+                    const y = margin + (r * cellSize);
+                    const key = getCellKey(r, c);
+                    const style = cellStyles[key];
+
+                    // Draw background if exists
+                    if (style && style.backgroundColor) {
+                        // Convert hex to rgb for jsPDF? jsPDF works with hex if passed correctly
+                        doc.setFillColor(style.backgroundColor);
+                        doc.rect(x, y, cellSize, cellSize, 'F');
+                    }
+                }
+            }
+
+            // Draw Lines over backgrounds
             doc.setLineWidth(0.1);
             doc.setDrawColor(200, 200, 200); // Light grey lines
 
-            // Draw Grid
             // Vertical lines
             for (let i = 0; i <= cols; i++) {
                 const x = margin + (i * cellSize);
@@ -253,12 +301,14 @@ const Grid = ({ incomingData, externalInput, onGridChange }) => {
             for (let c = 0; c < DEFAULT_COLS; c++) {
                 const key = getCellKey(r, c);
                 const val = gridData[key] || '';
+                const style = cellStyles[key] || {};
 
                 cells.push(
                     <input
                         key={key}
                         className={styles.cell}
                         value={val}
+                        style={style}
                         onChange={(e) => handleChange(e, r, c)}
                         onKeyDown={(e) => handleKeyDown(e, r, c)}
                         ref={el => cellRefs.current[key] = el}
@@ -284,7 +334,31 @@ const Grid = ({ incomingData, externalInput, onGridChange }) => {
                         placeholder="Type math here (e.g. 12 + 24)... Press Enter to insert"
                     />
                 </div>
-                <div style={{ display: 'flex', gap: '10px' }}>
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                    {/* Color Picker */}
+                    <div style={{ display: 'flex', gap: '2px', alignItems: 'center', borderRight: '1px solid #ddd', paddingRight: '10px' }}>
+                        {['#ffcccc', '#cce5ff', '#d4edda', '#fff3cd', 'white'].map(color => (
+                            <button
+                                key={color}
+                                onClick={() => applyColor(color)}
+                                style={{
+                                    backgroundColor: color,
+                                    width: '20px',
+                                    height: '20px',
+                                    padding: 0,
+                                    border: '1px solid #ccc',
+                                    borderRadius: '50%',
+                                    cursor: 'pointer'
+                                }}
+                                title="Set Cell Color"
+                            />
+                        ))}
+                    </div>
+
+                    <button onClick={insertTenFrame} style={{ backgroundColor: '#6610f2' }}>Ten Frame</button>
+
+                    <div style={{ width: '1px', background: '#ddd' }}></div>
+
                     <button onClick={() => setGridData(generateAdditionProblem(123, 45))}>
                         Load Example
                     </button>
@@ -296,16 +370,7 @@ const Grid = ({ incomingData, externalInput, onGridChange }) => {
                         />
                         Double Space
                     </label>
-                    <button onClick={() => setGridData({})}>Clear</button>
-                    <label style={{ display: 'flex', alignItems: 'center', fontSize: '0.9rem', gap: '5px', cursor: 'pointer' }}>
-                        <input
-                            type="checkbox"
-                            checked={doubleSpacing}
-                            onChange={(e) => setDoubleSpacing(e.target.checked)}
-                        />
-                        Double Space
-                    </label>
-                    <button onClick={() => setGridData({})}>Clear</button>
+                    <button onClick={() => { setGridData({}); setCellStyles({}); }}>Clear</button>
                     <button onClick={() => exportToPDF(false)} style={{ backgroundColor: '#28a745' }}>Save PDF</button>
                     <button onClick={() => exportToPDF(true)} style={{ backgroundColor: '#6c757d' }}>Print Blank</button>
                 </div>
