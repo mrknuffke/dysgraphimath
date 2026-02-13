@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Grid from './components/Grid/Grid'
-import Calculator from './components/Tools/Calculator'
+// import Calculator from './components/Tools/Calculator' // Kept for reference or simple mode?
+import DesmosCalculator from './components/Tools/DesmosCalculator'
 import MagicPanel from './components/Magic/MagicPanel'
 import TutorPanel from './components/Tutor/TutorPanel'
 import ProblemDisplay from './components/ProblemDisplay/ProblemDisplay'
@@ -44,7 +45,9 @@ function App() {
       </header>
       <main className="main-content">
         <aside className="sidebar-left">
-          <Calculator onSendToGrid={handleCalculatorPush} />
+          <div style={{ height: '400px', marginBottom: '20px' }}>
+            <DesmosCalculator onSendToGrid={handleCalculatorPush} />
+          </div>
           <MagicPanel
             onGridUpdate={handleAIUpdate}
             onProblemUpload={handleProblemUpload}
