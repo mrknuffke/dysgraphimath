@@ -5,6 +5,8 @@ import ControlPanel from './components/ControlPanel/ControlPanel'
 import OperationPanel from './components/OperationPanel/OperationPanel'
 import TutorPanel from './components/Tutor/TutorPanel'
 import { executeOperation, checkSolved } from './services/equationSolver'
+import { parseVoiceCommand } from './services/operationParser'
+import { useAudioRecorder } from './utils/useAudioRecorder'
 import problemBank from './data/problemBank.json'
 import './App.css'
 
@@ -13,9 +15,12 @@ function App() {
   const [currentProblem, setCurrentProblem] = useState(null);
   const [steps, setSteps] = useState([]);
   const [currentEquation, setCurrentEquation] = useState("");
-  const [isRecording, setIsRecording] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [showOperationPanel, setShowOperationPanel] = useState(false);
   const [isSolved, setIsSolved] = useState(false);
+
+  // Custom hooks
+  const { isRecording, startRecording, stopRecording } = useAudioRecorder();
 
   function loadProblem(problem) {
     setCurrentProblem(problem);
@@ -32,14 +37,34 @@ function App() {
     loadProblem(initialProblem);
   }, []);
 
-  function handleVoiceStep() {
-    // Placeholder for Phase 2
-    console.log("Voice recording start...");
-    setIsRecording(true);
-    setTimeout(() => {
-      setIsRecording(false);
-      alert("Voice integration coming in Phase 2!");
-    }, 1000);
+  async function handleVoiceStep() {
+    if (isRecording) {
+      // Stop recording and process
+      setIsProcessing(true);
+      const audioBlob = await stopRecording();
+
+      if (audioBlob) {
+        try {
+          const result = await parseVoiceCommand(audioBlob, currentEquation);
+
+          if (result.isValid) {
+            handleManualOperation(result.operation, result.value);
+          } else {
+            alert(`Could not understand: ${result.reason || "Please try again."}`);
+          }
+        } catch (error) {
+          console.error(error);
+          alert("Error processing voice command.");
+        }
+      }
+      setIsProcessing(false);
+    } else {
+      // Start recording
+      const started = await startRecording();
+      if (!started) {
+        alert("Could not access microphone. Please allow microphone access.");
+      }
+    }
   }
 
   function handleManualOperation(operationType, value) {
@@ -62,9 +87,6 @@ function App() {
       setSteps(newSteps);
       setCurrentEquation(result.newEquation);
 
-      // Check solution
-      // Note: currentProblem.solution might be a number or object.
-      // checkSolved handles basic number comparison.
       if (checkSolved(result.newEquation, currentProblem.solution)) {
         setIsSolved(true);
       }
@@ -98,7 +120,6 @@ function App() {
   }
 
   function exportPDF() {
-    // Placeholder for Phase 1
     alert("PDF Export coming soon!");
   }
 
@@ -107,7 +128,6 @@ function App() {
       <header className="app-header">
         <h1>DysgraphiMath</h1>
         <div className="header-controls">
-          {/* Placeholder for library button */}
           <button className="library-btn" disabled>📚 Library (Coming Soon)</button>
         </div>
       </header>
@@ -122,6 +142,7 @@ function App() {
                 currentEquation={currentEquation}
                 isSolved={isSolved}
               />
+              {isProcessing && <div className="processing-indicator">Processing voice command...</div>}
               <ControlPanel
                 onVoiceStep={handleVoiceStep}
                 onUndo={undoLastStep}
@@ -135,8 +156,6 @@ function App() {
             </div>
 
             <aside className="right-panel">
-              {/* TutorPanel needs updates to work with new text-based flow, 
-                         passing placeholder props for now to prevent crash if it expects gridContext */}
               <TutorPanel
                 gridContext={{}}
                 problem={currentProblem}

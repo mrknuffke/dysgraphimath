@@ -17,12 +17,12 @@ const ControlPanel = ({
                 <button
                     className={`voice-button ${isRecording ? 'recording' : ''}`}
                     onClick={onVoiceStep}
-                    disabled={isRecording || isSolved}
-                    title="Voice commands coming soon" // Temporary until Voice is implemented
+                    disabled={isSolved}
+                    title={isRecording ? "Click to stop" : "Click to speak"}
                 >
-                    <span className="icon">🎤</span>
+                    <span className="icon">{isRecording ? "⏹️" : "🎤"}</span>
                     <span className="label">
-                        {isRecording ? "Listening..." : "Speak Next Step"}
+                        {isRecording ? "Stop & Solve" : "Speak Next Step"}
                     </span>
                 </button>
 
