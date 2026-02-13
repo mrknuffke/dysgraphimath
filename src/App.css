@@ -1,7 +1,7 @@
 .app-container {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 100vh;
   background-color: var(--bg-primary);
   font-family: 'Inter', sans-serif;
 }
@@ -86,15 +86,15 @@
   justify-content: center;
   padding: 2rem;
   overflow-y: auto;
+  width: 100%;
 }
 
 .workspace {
   width: 100%;
-  max-width: 900px;
+  max-width: 1000px;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  height: 100%;
   margin: 0 auto;
 }
 
@@ -124,6 +124,7 @@
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-tertiary);
 }
+
 /* View Toggle */
 .view-toggle {
   display: flex;

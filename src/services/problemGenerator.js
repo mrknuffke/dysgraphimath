@@ -311,34 +311,41 @@ const generateQuadraticFactor = () => {
 // MAIN GENERATOR
 // ==========================================
 
+// ... (keeping existing generators)
+
 export const generateProblem = (course, unit, subtopic) => {
+    // Default fallback if parameters are missing
+    if (!course) return generateTwoStep();
+
     // ALGEBRA 1
     if (course === "Algebra 1") {
-        if (subtopic.includes("One-Step")) return generateOneStep();
-        if (subtopic.includes("Two-Step")) return generateTwoStep();
-        if (subtopic.includes("Variables")) return generateVariablesBothSides();
-        if (subtopic.includes("Distribution")) return generateDistribution();
-        if (subtopic.includes("Inequalities")) return generateInequality();
-        return generateTwoStep();
+        if (subtopic?.includes("One-Step")) return generateOneStep();
+        if (subtopic?.includes("Two-Step")) return generateTwoStep();
+        if (subtopic?.includes("Variables")) return generateVariablesBothSides();
+        if (subtopic?.includes("Distribution")) return generateDistribution();
+        if (subtopic?.includes("Inequalities")) return generateInequality();
+        return generateTwoStep(); // Fallback
     }
 
     // GRADE 6
     if (course === "Grade 6") {
-        if (subtopic.includes("Ratios")) return generateRatios();
-        return generateArithmetic();
+        if (subtopic?.includes("Ratios")) return generateRatios();
+        if (subtopic?.includes("Arithmetic")) return generateArithmetic();
+        return generateArithmetic(); // Fallback
     }
 
     // GRADE 7
     if (course === "Grade 7") {
-        if (subtopic.includes("Proportions")) return generateProportion();
-        return generateIntegersTwoOp();
+        if (subtopic?.includes("Proportions")) return generateProportion();
+        if (subtopic?.includes("Integer")) return generateIntegersTwoOp();
+        return generateIntegersTwoOp(); // Fallback
     }
 
     // GRADE 8
     if (course === "Grade 8") {
-        if (subtopic.includes("Exponents")) return generateExponents();
-        if (subtopic.includes("Systems")) return generateSystemSubstitution();
-        return generateTwoStep(); // Linear Eq intro
+        if (subtopic?.includes("Exponents")) return generateExponents();
+        if (subtopic?.includes("Systems")) return generateSystemSubstitution();
+        return generateTwoStep(); // Fallback
     }
 
     // GEOMETRY
@@ -356,31 +363,51 @@ export const generateProblem = (course, unit, subtopic) => {
 
 export const imCurriculum = {
     "Grade 6": {
+        "Unit 1: Area and Surface Area": ["Area of Polygons"],
         "Unit 2: Introducing Ratios": ["Equivalent Ratios"],
-        "Unit 5: Arithmetic in Base Ten": ["Arithmetic Operations"]
+        "Unit 3: Unit Rates and Percentages": ["Unit Rates"],
+        "Unit 4: Dividing Fractions": ["Fraction Division"],
+        "Unit 5: Arithmetic in Base Ten": ["Arithmetic Operations"],
+        "Unit 6: Expressions and Equations": ["Writing Expressions"]
     },
     "Grade 7": {
+        "Unit 1: Scale Drawings": ["Scale Factors"],
         "Unit 2: Proportions": ["Solving Proportions"],
-        "Unit 5: Rational Number Arithmetic": ["Integer Operations"]
+        "Unit 3: Circles": ["Area and Circumference"],
+        "Unit 4: Percentages": ["Percent Increase/Decrease"],
+        "Unit 5: Rational Number Arithmetic": ["Integer Operations"],
+        "Unit 6: Expressions, Equations, and Inequalities": ["Linear Equations"]
     },
     "Grade 8": {
+        "Unit 1: Rigid Transformations": ["Translations"],
+        "Unit 2: Dilations and Similarity": ["Dilations"],
         "Unit 3: Linear Relationships": ["Intro to Equations"],
         "Unit 4: Linear Equations & Systems": ["Systems (Substitution)"],
+        "Unit 5: Functions": ["Inputs and Outputs"],
+        "Unit 6: Associations in Data": ["Scatter Plots"],
         "Unit 7: Exponents": ["Properties of Exponents"]
     },
     "Algebra 1": {
+        "Unit 1: One-Variable Statistics": ["Mean, Median, Mode"],
         "Unit 2: Linear Equations": [
             "One-Step Equations",
             "Two-Step Equations",
             "Multi-Step (Distribution)",
             "Variables on Both Sides"
         ],
-        "Unit 4: Equations & Inequalities": ["Linear Inequalities"]
+        "Unit 3: Two-Variable Statistics": ["Best Fit Lines"],
+        "Unit 4: Equations & Inequalities": ["Linear Inequalities"],
+        "Unit 5: Systems of Equations": ["Systems by Substitution", "Systems by Elimination"],
+        "Unit 6: Quadratics": ["Intro to Quadratics"]
     },
     "Geometry": {
-        "Unit 1: Constructions": ["Distance Formula"]
+        "Unit 1: Constructions": ["Distance Formula"],
+        "Unit 2: Rigid Transformations": ["Rotations"],
+        "Unit 3: Congruence": ["Triangle Congruence"]
     },
     "Algebra 2": {
-        "Unit 2: Polynomials": ["Factoring Quadratics"]
+        "Unit 1: Sequences and Functions": ["Arithmetic Sequences"],
+        "Unit 2: Polynomials": ["Factoring Quadratics"],
+        "Unit 3: Complex Numbers": ["Complex Arithmetic"]
     }
 };

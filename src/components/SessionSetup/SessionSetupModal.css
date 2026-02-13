@@ -124,6 +124,85 @@
     color: var(--text-secondary);
 }
 
+/* Magic Start Styles */
+.magic-input-wrapper {
+    width: 100%;
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.magic-input {
+    width: 100%;
+    padding: 1rem 1.2rem;
+    padding-right: 3rem;
+    /* Space for mic icon */
+    font-size: 1.1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    transition: all 0.2s;
+    box-sizing: border-box;
+    /* Prevent overflow */
+}
+
+.magic-input:focus {
+    border-color: var(--accent-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.mic-icon {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2rem;
+    cursor: pointer;
+    opacity: 0.6;
+}
+
+.magic-start-btn {
+    width: 100%;
+    padding: 1rem;
+    background: var(--error);
+    /* Reddish like screenshot 'Let's Go' */
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 700;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    margin-bottom: 1rem;
+    transition: transform 0.1s;
+}
+
+.magic-start-btn:hover {
+    background: #e03131;
+    transform: translateY(-2px);
+}
+
+.manual-link {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 0.5rem;
+}
+
+.close-setup {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--text-tertiary);
+    cursor: pointer;
+}
+
 @keyframes slideUp {
     from {
         opacity: 0;

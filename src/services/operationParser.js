@@ -19,7 +19,10 @@ export async function parseVoiceCommand(audioBlob, currentEquation) {
     
     The student will say what operation to perform. Parse their intent into JSON.
     
-    IMPORTANT: You must output a valid operation if the math is valid, even if it is not the "best" or "most efficient" step to solve the equation. The student is exploring.
+    IMPORTANT: You must output a valid operation if the math is valid.
+    DO NOT judge whether the step is "efficient" or the "best" way to solve it. 
+    If the student wants to subtract 7, and it is mathematically possible to subtract 7 from both sides, DO IT.
+    Even if it doesn't isolate the variable, if it is a valid transformation, allow it.
     
     Return format:
     {
@@ -30,12 +33,10 @@ export async function parseVoiceCommand(audioBlob, currentEquation) {
     }
     
     Examples:
-    - Equation "3x + 8 = 20", User says "Subtract 8":
-      -> {"operation": "subtract_both_sides", "value": 8, "isValid": true} (Correct step)
-    - Equation "3x + 8 = 20", User says "Subtract 5":
-      -> {"operation": "subtract_both_sides", "value": 5, "isValid": true} (Valid math, even if not isolating x perfectly yet)
-    - Equation "3x = 15", User says "Divide by 2":
-      -> {"operation": "divide_both_sides", "value": 2, "isValid": true} (Valid math, allows student to see result)
+    - Equation "x + 7 = 15", User says "Subtract 6":
+      -> {"operation": "subtract_both_sides", "value": 6, "isValid": true} (Valid math, allow it)
+    - Equation "3x = 15", User says "Divide by 5":
+      -> {"operation": "divide_both_sides", "value": 5, "isValid": true} (Valid math, allow it)
     
     Only set isValid to false if the command is gibberish, not math-related, or completely impossible (like divide by zero).`;
 
