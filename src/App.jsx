@@ -6,16 +6,18 @@ import OperationPanel from './components/OperationPanel/OperationPanel'
 import ProblemLibrary from './components/ProblemLibrary/ProblemLibrary'
 import TutorModal from './components/Tutor/TutorModal'
 import CustomProblemModal from './components/CustomProblem/CustomProblemModal'
+import GraphDisplay from './components/GraphDisplay/GraphDisplay' // New
 import VoiceConfirmationModal from './components/VoiceConfirmation/VoiceConfirmationModal'
-import SessionSetupModal from './components/SessionSetup/SessionSetupModal' // New
+import SessionSetupModal from './components/SessionSetup/SessionSetupModal'
 import { executeOperation, checkSolved } from './services/equationSolver'
 import { parseVoiceCommand } from './services/operationParser'
-import { generateProblem } from './services/problemGenerator' // New
+import { generateProblem } from './services/problemGenerator'
 import { useAudioRecorder } from './utils/useAudioRecorder'
 import { updateProgress } from './utils/progressTracker'
 import problemBank from './data/problemBank.json'
 import { useDarkMode } from './utils/useDarkMode'
 import { generateBlankGridPDF, generateSolutionPDF } from './utils/pdfGenerator'
+import { speakText } from './services/ttsService' // New
 import './App.css'
 
 function App() {
@@ -28,8 +30,9 @@ function App() {
   const [showLibrary, setShowLibrary] = useState(false);
   const [showTutor, setShowTutor] = useState(false);
   const [showCustomProblem, setShowCustomProblem] = useState(false);
-  const [showSessionSetup, setShowSessionSetup] = useState(true); // Show on start
+  const [showSessionSetup, setShowSessionSetup] = useState(true);
   const [isSolved, setIsSolved] = useState(false);
+  const [viewMode, setViewMode] = useState('steps'); // 'steps' or 'graph'
 
   // Theme
   const { isDarkMode, toggleDarkMode } = useDarkMode();
@@ -194,12 +197,34 @@ function App() {
         {currentProblem ? (
           <div className="workspace">
             <ProblemDisplay problem={currentProblem} />
-            <StepsDisplay
-              steps={steps}
-              currentEquation={currentEquation}
-              isSolved={isSolved}
-              problem={currentProblem}
-            />
+            <div className="view-toggle">
+              <button
+                className={`toggle-btn ${viewMode === 'steps' ? 'active' : ''}`}
+                onClick={() => setViewMode('steps')}
+              >
+                📝 Steps
+              </button>
+              <button
+                className={`toggle-btn ${viewMode === 'graph' ? 'active' : ''}`}
+                onClick={() => setViewMode('graph')}
+              >
+                📈 Graph
+              </button>
+            </div>
+
+            {viewMode === 'steps' ? (
+              <StepsDisplay
+                steps={steps}
+                currentEquation={currentEquation}
+                isSolved={isSolved}
+                problem={currentProblem}
+              />
+            ) : (
+              <GraphDisplay
+                currentEquation={currentEquation}
+                problem={currentProblem}
+              />
+            )}
 
             {isProcessing && <div className="processing-indicator">Processing...</div>}
 
@@ -217,6 +242,7 @@ function App() {
               onReset={resetProblem}
               onShowOperations={() => setShowOperationPanel(true)}
               onExportPDF={() => generateSolutionPDF(currentProblem, steps, currentEquation)}
+              onReadAloud={() => speakText(`The current equation is ${currentEquation.replace(/=/g, "equals")}`)}
               isRecording={isRecording}
               isSolved={isSolved}
               canUndo={steps.length > 0}

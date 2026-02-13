@@ -9,7 +9,8 @@ const ControlPanel = ({
     onExportPDF,
     isRecording,
     isSolved,
-    canUndo
+    canUndo,
+    onReadAloud // New
 }) => {
     return (
         <div className="control-panel">
@@ -45,6 +46,12 @@ const ControlPanel = ({
                 </button>
                 <button className="secondary-btn action" onClick={onExportPDF} disabled={!isSolved}>
                     📄 Save PDF
+                </button>
+            </div>
+
+            <div className="secondary-controls">
+                <button className="secondary-btn" onClick={onReadAloud} title="Read Aloud">
+                    🔊 Read
                 </button>
             </div>
         </div>
