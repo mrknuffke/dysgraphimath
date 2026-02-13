@@ -8,12 +8,23 @@ const SessionSetupModal = ({ onSetupComplete }) => {
     const handleMagicSubmit = () => {
         if (!magicInput.trim()) return;
         //Pass the magic input to parent to handle (parsing logic)
-        //Assuming parent can handle a 'magic' action or we map it here.
-        //For now, let's assume we pass it up.
-        //If the original app doesn't handle 'magic', we might need to modify App.jsx too.
-        //But user just wants the UI fixed for now.
-        //Let's mock it as a generic "custom" for now if we can't parse, or add a 'magic' type.
         onSetupComplete({ action: "magic", query: magicInput });
+    };
+
+    const handleFileUpload = (e, type) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            const base64String = reader.result;
+            onSetupComplete({
+                action: "analyze-file",
+                fileData: base64String,
+                mimeType: file.type
+            });
+        };
+        reader.readAsDataURL(file);
     };
 
     return (
@@ -42,6 +53,30 @@ const SessionSetupModal = ({ onSetupComplete }) => {
                         <button className="magic-start-btn" onClick={handleMagicSubmit}>
                             Let's Go! 🚀
                         </button>
+
+                        <div className="upload-options">
+                            <p className="upload-divider">or upload a problem</p>
+                            <div className="upload-buttons">
+                                <label className="upload-btn">
+                                    📷 Image
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        hidden
+                                        onChange={(e) => handleFileUpload(e, 'image')}
+                                    />
+                                </label>
+                                <label className="upload-btn">
+                                    📄 PDF
+                                    <input
+                                        type="file"
+                                        accept="application/pdf"
+                                        hidden
+                                        onChange={(e) => handleFileUpload(e, 'pdf')}
+                                    />
+                                </label>
+                            </div>
+                        </div>
 
                         <button className="manual-link" onClick={() => setMode('manual')}>
                             I'll choose manually

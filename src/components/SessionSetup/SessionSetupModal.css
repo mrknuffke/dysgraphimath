@@ -203,6 +203,48 @@
     cursor: pointer;
 }
 
+/* Upload Options */
+.upload-options {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.upload-divider {
+    font-size: 0.9rem;
+    color: var(--text-tertiary);
+    margin: 0.5rem 0;
+    position: relative;
+}
+
+.upload-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.upload-btn {
+    flex: 1;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    padding: 0.8rem;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.upload-btn:hover {
+    background: var(--bg-primary);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    transform: translateY(-2px);
+}
+
 @keyframes slideUp {
     from {
         opacity: 0;

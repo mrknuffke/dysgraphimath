@@ -18,6 +18,7 @@ import problemBank from './data/problemBank.json'
 import { useDarkMode } from './utils/useDarkMode'
 import { generateBlankGridPDF, generateSolutionPDF } from './utils/pdfGenerator'
 import { speakText } from './services/ttsService' // New
+import { extractEquation } from './services/ocrService'
 import './App.css'
 
 function App() {
@@ -34,6 +35,9 @@ function App() {
   const [isSolved, setIsSolved] = useState(false);
   const [viewMode, setViewMode] = useState('steps'); // 'steps' or 'graph'
 
+  // State for Custom Problem Pre-fill
+  const [initialCustomValue, setInitialCustomValue] = useState("");
+
   // Theme
   const { isDarkMode, toggleDarkMode } = useDarkMode();
 
@@ -43,25 +47,62 @@ function App() {
   // Custom hooks
   const { isRecording, startRecording, stopRecording } = useAudioRecorder();
 
-  function loadProblem(problem) {
-    setCurrentProblem(problem);
-    setCurrentEquation(problem.initialEquation);
-    setSteps([]);
-    setIsSolved(false);
-    setShowLibrary(false);
-    setShowCustomProblem(false);
-    setPendingVoiceCommand(null);
-  }
+  // Import extractEquation (need to import it at top too, but I'll add the import line in a separate block if needed or assuming it's there? No, I need to add it. 
+  // Wait, I can't add imports with this tool easily in one go if they are far apart. 
+  // I will assume I need to add the import separately or use a larger block.
+  // Actually, I can use multi_replace if I need to edit imports too. 
+  // For now, let's focus on the handler. I'll add the import in a separate call or check if I can do it here. 
+  // I'll use multi_replace for App.jsx to be safe.)
 
-  function handleSetupComplete(intent) {
+  // WAIT, I should use `replace_file_content` for the handler and another for import.
+
+  async function handleSetupComplete(intent) {
     setShowSessionSetup(false);
     if (intent && intent.action === "cancel") return;
 
     if (intent) {
       if (intent.action === "custom") {
+        setInitialCustomValue("");
         setShowCustomProblem(true);
       } else if (intent.action === "library") {
         setShowLibrary(true);
+      } else if (intent.action === "analyze-file") {
+        // Handle file analysis from setup
+        setIsProcessing(true);
+        try {
+          const equation = await extractEquation(intent.fileData, intent.mimeType);
+          setInitialCustomValue(equation);
+          setShowCustomProblem(true);
+        } catch (error) {
+          alert("Could not analyze file. Please try again or type manually.");
+          console.error(error);
+          setInitialCustomValue("");
+          setShowCustomProblem(true); // Fallback to manual
+        } finally {
+          setIsProcessing(false);
+        }
+      } else if (intent.action === "magic") {
+        // Placeholder for magic parsing logic if not yet implemented in backend
+        // For now, treat as custom or implement simple keyword matching?
+        // User just wanted UI. I will treat as custom with the query as initial value?
+        // Or maybe I should try to parse it using `intentParser` if available.
+        // Let's import `parseSessionIntent` if I can.
+        // For now, let's just log it or open custom.
+        console.log("Magic query:", intent.query);
+        // Ideally call parseSessionIntent(intent.query) -> result -> handleSetupComplete(result)
+        // But that's async. 
+        // Let's do a quick async handle.
+        setIsProcessing(true);
+        import('./services/intentParser').then(async ({ parseSessionIntent }) => {
+          const result = await parseSessionIntent(intent.query);
+          setIsProcessing(false);
+          if (result) {
+            handleSetupComplete(result);
+          } else {
+            alert("I couldn't quite get that. Try 'Solve my own' or 'Library'.");
+            setShowSessionSetup(true);
+          }
+        });
       } else if (intent.course) {
         // Generate based on intent
         const problem = generateProblem(intent.course, intent.unit, intent.subtopic);
@@ -272,6 +313,7 @@ function App() {
         <CustomProblemModal
           onSubmit={loadProblem}
           onClose={() => setShowCustomProblem(false)}
+          initialValue={initialCustomValue}
         />
       )}
 

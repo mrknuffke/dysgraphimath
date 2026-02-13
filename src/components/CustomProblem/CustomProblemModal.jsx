@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { extractEquationFromImage } from '../../services/ocrService';
 import './CustomProblemModal.css';
 
-const CustomProblemModal = ({ onSubmit, onClose }) => {
-    const [input, setInput] = useState("");
+const CustomProblemModal = ({ onSubmit, onClose, initialValue = "" }) => {
+    const [input, setInput] = useState(initialValue);
     const [isProcessing, setIsProcessing] = useState(false);
     // Use a counter or simple ref for key if needed, or just let React handle file input reset via logic
     const [fileInputKey, setFileInputKey] = useState(0);
