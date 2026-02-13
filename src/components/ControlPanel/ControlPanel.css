@@ -1,0 +1,150 @@
+.control-panel {
+    background: white;
+    padding: 1.5rem;
+    border-top: 2px solid #e9ecef;
+    box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.primary-controls {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+}
+
+.voice-button,
+.operations-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 180px;
+    height: 140px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.voice-button {
+    background: linear-gradient(135deg, #FF6B6B 0%, #fa5252 100%);
+    color: white;
+}
+
+.voice-button:disabled {
+    background: #ffc9c9;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.voice-button.recording {
+    animation: pulse 1.5s infinite;
+}
+
+.operations-button {
+    background: linear-gradient(135deg, #4dabf7 0%, #339af0 100%);
+    color: white;
+}
+
+.operations-button:disabled {
+    background: #a5d8ff;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.voice-button:hover:not(:disabled),
+.operations-button:hover:not(:disabled) {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+}
+
+.voice-button:active:not(:disabled),
+.operations-button:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.icon {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+}
+
+.label {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.secondary-controls {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.secondary-btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    border: 1px solid #dee2e6;
+    background: white;
+    color: #495057;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.secondary-btn:hover:not(:disabled) {
+    background: #f8f9fa;
+    border-color: #adb5bd;
+}
+
+.secondary-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.secondary-btn.action {
+    background: #e7f5ff;
+    border-color: #339af0;
+    color: #1971c2;
+}
+
+.secondary-btn.action:hover:not(:disabled) {
+    background: #d0ebff;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7);
+    }
+
+    70% {
+        box-shadow: 0 0 0 20px rgba(255, 107, 107, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 107, 107, 0);
+    }
+}
+
+@media (max-width: 600px) {
+    .primary-controls {
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .voice-button,
+    .operations-button {
+        width: 100%;
+        height: 100px;
+        flex-direction: row;
+        gap: 1rem;
+    }
+
+    .secondary-controls {
+        flex-wrap: wrap;
+    }
+}

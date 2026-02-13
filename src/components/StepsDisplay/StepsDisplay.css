@@ -1,0 +1,140 @@
+.steps-display {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 2rem;
+    overflow-y: auto;
+    background: white;
+    min-height: 400px;
+}
+
+.steps-label {
+    font-size: 1.2rem;
+    color: #495057;
+    margin-bottom: 1rem;
+    font-weight: 600;
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 0.5rem;
+}
+
+.steps-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.empty-state {
+    text-align: center;
+    color: #adb5bd;
+    margin-top: 3rem;
+    font-size: 1.2rem;
+}
+
+.empty-hint {
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+.step-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.step-number {
+    font-size: 1rem;
+    color: #adb5bd;
+    width: 30px;
+    padding-top: 0.5rem;
+    text-align: right;
+}
+
+.step-content {
+    flex: 1;
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 4px solid #ced4da;
+}
+
+.step-row.current-step .step-content {
+    background: #e7f5ff;
+    border-left-color: #339af0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.step-equation {
+    font-size: 1.8rem;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    color: #343a40;
+}
+
+.step-equation.active {
+    color: #1c7ed6;
+}
+
+.step-description {
+    margin-top: 0.5rem;
+    color: #6c757d;
+    font-style: italic;
+    font-size: 0.95rem;
+}
+
+.solution-indicator {
+    margin-top: 2rem;
+    background: #d3f9d8;
+    color: #2b8a3e;
+    padding: 2rem;
+    border-radius: 12px;
+    text-align: center;
+    border: 2px solid #b2f2bb;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.checkmark {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.solution-text {
+    font-size: 1.5rem;
+    font-weight: bold;
+    display: block;
+}
+
+.final-answer {
+    font-size: 2.5rem;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    margin-top: 1rem;
+}
+
+@keyframes popIn {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

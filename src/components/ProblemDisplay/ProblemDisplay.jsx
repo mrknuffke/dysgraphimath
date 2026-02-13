@@ -1,27 +1,16 @@
-import React, { useState } from 'react';
-import styles from './ProblemDisplay.module.css';
+import React from 'react';
+import './ProblemDisplay.css'; // We'll create this CSS file next
 
-const ProblemDisplay = ({ problemImage, problemText, onClose }) => {
-    if (!problemImage && !problemText) return null;
-
+const ProblemDisplay = ({ problem }) => {
     return (
-        <div className={styles.problemDisplay}>
-            <div className={styles.header}>
-                <h4>Current Problem</h4>
-                <button onClick={onClose} className={styles.closeBtn}>×</button>
+        <div className="problem-display">
+            <div className="problem-header">
+                <span className="problem-label">Current Problem:</span>
+                <span className="problem-meta">
+                    {problem.topic} • {problem.difficulty} level
+                </span>
             </div>
-            <div className={styles.content}>
-                {problemImage && (
-                    <div className={styles.imageContainer}>
-                        <img src={problemImage} alt="Math Problem" className={styles.problemImage} />
-                    </div>
-                )}
-                {problemText && (
-                    <div className={styles.textContainer}>
-                        <p>{problemText}</p>
-                    </div>
-                )}
-            </div>
+            <div className="problem-equation">{problem.problemText}</div>
         </div>
     );
 };

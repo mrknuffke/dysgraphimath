@@ -1,0 +1,149 @@
+.operation-panel-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    backdrop-filter: blur(4px);
+}
+
+.operation-panel {
+    background: white;
+    width: 90%;
+    max-width: 500px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    padding: 2rem;
+    animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #f1f3f5;
+    padding-bottom: 1rem;
+}
+
+.panel-header h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #343a40;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: #adb5bd;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.close-btn:hover {
+    color: #495057;
+}
+
+.operations-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.operation-btn {
+    padding: 1rem;
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #495057;
+    font-weight: 500;
+}
+
+.operation-btn:hover {
+    background: #e7f5ff;
+    border-color: #339af0;
+    color: #1971c2;
+    transform: translateX(5px);
+}
+
+.value-input-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.value-input-container h4 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: #495057;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1.5rem;
+    border: 2px solid #ced4da;
+    border-radius: 8px;
+    outline: none;
+}
+
+.input-group input:focus {
+    border-color: #339af0;
+    box-shadow: 0 0 0 3px rgba(51, 154, 240, 0.25);
+}
+
+.button-group {
+    display: flex;
+    gap: 1rem;
+}
+
+.execute-btn,
+.back-btn {
+    flex: 1;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+}
+
+.execute-btn {
+    background: #40c057;
+    color: white;
+}
+
+.execute-btn:hover {
+    background: #37b24d;
+}
+
+.back-btn {
+    background: #f1f3f5;
+    color: #495057;
+}
+
+.back-btn:hover {
+    background: #e9ecef;
+}

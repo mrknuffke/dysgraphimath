@@ -1,77 +1,93 @@
-#root {
-  width: 100%;
-  height: 100vh;
+/* Global variables */
+:root {
+  --primary-color: #339af0;
+  --bg-color: #f8f9fa;
+  --text-color: #343a40;
+  --header-height: 70px;
+}
+
+/* Reset key defaults */
+* {
+  box-sizing: border-box;
+}
+
+body {
   margin: 0;
   padding: 0;
-  text-align: left;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  overflow: hidden;
+  /* Prevent body scroll, handle inside main */
 }
 
 .app-container {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  width: 100vw;
-  overflow: hidden;
 }
 
 .app-header {
-  height: 60px;
-  background-color: #282c34;
+  height: var(--header-height);
+  background: white;
+  border-bottom: 2px solid #e9ecef;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  /* Space out title and btn */
-  padding: 0 20px;
-  color: white;
-  flex-shrink: 0;
-}
-
-.fullscreen-btn {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: white;
-  font-size: 1.5rem;
-  cursor: pointer;
-  padding: 5px 10px;
-  border-radius: 4px;
-}
-
-.fullscreen-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  padding: 0 2rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  z-index: 20;
 }
 
 .app-header h1 {
-  margin: 0;
   font-size: 1.5rem;
+  color: var(--primary-color);
+  margin: 0;
 }
 
-.main-content {
+.library-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+  background: transparent;
+  cursor: pointer;
+}
+
+.main-content-redesign {
+  flex: 1;
   display: flex;
-  flex: 1;
   overflow: hidden;
 }
 
-.sidebar-left {
-  width: 400px;
-  background-color: #f4f4f4;
-  border-right: 1px solid #ddd;
-  padding: 20px;
-  box-shadow: inset -5px 0 10px -5px rgba(0, 0, 0, 0.1);
-  overflow-y: auto;
-}
-
-.sidebar-right {
-  width: 250px;
-  background-color: #f8f9fa;
-  border-left: 1px solid #ddd;
-  padding: 20px;
-  overflow-y: auto;
-}
-
-.workspace {
+.left-panel {
   flex: 1;
-  position: relative;
-  overflow: hidden;
+  /* Takes up remaining space */
   display: flex;
   flex-direction: column;
+  border-right: 2px solid #e9ecef;
+  background: white;
+  min-width: 600px;
+}
+
+.right-panel {
+  width: 350px;
+  background: #f8f9fa;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .main-content-redesign {
+    flex-direction: column;
+  }
+
+  .right-panel {
+    width: 100%;
+    height: 300px;
+  }
+
+  .left-panel {
+    min-width: auto;
+  }
 }

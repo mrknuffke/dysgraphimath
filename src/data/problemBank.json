@@ -1,0 +1,98 @@
+{
+    "Linear Equations": [
+        {
+            "id": "le-001",
+            "problemText": "Solve: x + 7 = 15",
+            "initialEquation": "x + 7 = 15",
+            "solution": 8,
+            "topic": "Linear Equations",
+            "subtopic": "One-Step",
+            "difficulty": "intro",
+            "hints": [
+                "What operation would isolate x?",
+                "You need to undo the addition of 7"
+            ]
+        },
+        {
+            "id": "le-002",
+            "problemText": "Solve: 3x = 21",
+            "initialEquation": "3x = 21",
+            "solution": 7,
+            "topic": "Linear Equations",
+            "subtopic": "One-Step",
+            "difficulty": "intro"
+        },
+        {
+            "id": "le-003",
+            "problemText": "Solve: 2x + 5 = 17",
+            "initialEquation": "2x + 5 = 17",
+            "solution": 6,
+            "topic": "Linear Equations",
+            "subtopic": "Two-Step",
+            "difficulty": "practice"
+        },
+        {
+            "id": "le-004",
+            "problemText": "Solve: 4x - 3 = 2x + 9",
+            "initialEquation": "4x - 3 = 2x + 9",
+            "solution": 6,
+            "topic": "Linear Equations",
+            "subtopic": "Variables Both Sides",
+            "difficulty": "challenge"
+        },
+        {
+            "id": "le-005",
+            "problemText": "Solve: x - 4 = 10",
+            "initialEquation": "x - 4 = 10",
+            "solution": 14,
+            "topic": "Linear Equations",
+            "subtopic": "One-Step",
+            "difficulty": "intro"
+        },
+        {
+            "id": "le-006",
+            "problemText": "Solve: x / 2 = 5",
+            "initialEquation": "x / 2 = 5",
+            "solution": 10,
+            "topic": "Linear Equations",
+            "subtopic": "One-Step",
+            "difficulty": "intro"
+        },
+        {
+            "id": "le-007",
+            "problemText": "Solve: 3x - 7 = 8",
+            "initialEquation": "3x - 7 = 8",
+            "solution": 5,
+            "topic": "Linear Equations",
+            "subtopic": "Two-Step",
+            "difficulty": "practice"
+        },
+        {
+            "id": "le-008",
+            "problemText": "Solve: 2(x + 3) = 10",
+            "initialEquation": "2(x + 3) = 10",
+            "solution": 2,
+            "topic": "Linear Equations",
+            "subtopic": "Multi-Step",
+            "difficulty": "practice"
+        },
+        {
+            "id": "le-009",
+            "problemText": "Solve: 5x + 3 = 3x + 11",
+            "initialEquation": "5x + 3 = 3x + 11",
+            "solution": 4,
+            "topic": "Linear Equations",
+            "subtopic": "Variables Both Sides",
+            "difficulty": "challenge"
+        },
+        {
+            "id": "le-010",
+            "problemText": "Solve: 2x + 3 + x = 12",
+            "initialEquation": "2x + 3 + x = 12",
+            "solution": 3,
+            "topic": "Linear Equations",
+            "subtopic": "Multi-Step",
+            "difficulty": "practice"
+        }
+    ]
+}
