@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import styles from './MagicPanel.module.css';
 import { parseImageToGrid, parseVoiceToGrid } from '../../services/gemini';
 
-const MagicPanel = ({ onGridUpdate }) => {
+const MagicPanel = ({ onGridUpdate, onProblemUpload }) => {
     const [status, setStatus] = useState('idle'); // idle, uploading, processing, error, success, recording
     const [message, setMessage] = useState('');
     const mediaRecorderRef = useRef(null);
@@ -100,6 +100,12 @@ const MagicPanel = ({ onGridUpdate }) => {
     const handleFileUpload = async (event) => {
         const file = event.target.files[0];
         if (!file) return;
+
+        // Show preview immediately
+        if (onProblemUpload) {
+            const previewUrl = URL.createObjectURL(file);
+            onProblemUpload({ type: 'image', data: previewUrl });
+        }
 
         setStatus('processing');
         setMessage('Asking Gemini to read the math...');

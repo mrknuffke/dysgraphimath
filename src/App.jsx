@@ -3,15 +3,21 @@ import Grid from './components/Grid/Grid'
 import Calculator from './components/Tools/Calculator'
 import MagicPanel from './components/Magic/MagicPanel'
 import TutorPanel from './components/Tutor/TutorPanel'
+import ProblemDisplay from './components/ProblemDisplay/ProblemDisplay'
 import './App.css'
 
 function App() {
   const [incomingGridData, setIncomingGridData] = useState({});
   const [currentGridState, setCurrentGridState] = useState({});
   const [calculatorInput, setCalculatorInput] = useState(null);
+  const [problemSource, setProblemSource] = useState(null); // { type: 'image'|'text', data: string }
 
   const handleAIUpdate = (data) => {
     setIncomingGridData(data);
+  };
+
+  const handleProblemUpload = (source) => {
+    setProblemSource(source);
   };
 
   const handleCalculatorPush = (value) => {
@@ -26,9 +32,17 @@ function App() {
       <main className="main-content">
         <aside className="sidebar-left">
           <Calculator onSendToGrid={handleCalculatorPush} />
-          <MagicPanel onGridUpdate={handleAIUpdate} />
+          <MagicPanel
+            onGridUpdate={handleAIUpdate}
+            onProblemUpload={handleProblemUpload}
+          />
         </aside>
         <section className="workspace">
+          <ProblemDisplay
+            problemImage={problemSource?.type === 'image' ? problemSource.data : null}
+            problemText={problemSource?.type === 'text' ? problemSource.data : null}
+            onClose={() => setProblemSource(null)}
+          />
           <Grid
             incomingData={incomingGridData}
             externalInput={calculatorInput}
