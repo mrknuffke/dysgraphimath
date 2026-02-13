@@ -9,7 +9,7 @@ export const parseImageToGrid = async (file) => {
         throw new Error("Missing API Key. Please add VITE_GEMINI_API_KEY to your .env file.");
     }
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-001" });
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
     // Convert file to base64
     const base64Data = await fileToGenerativePart(file);
@@ -69,7 +69,7 @@ export const parseVoiceToGrid = async (audioBase64, mimeType = "audio/webm") => 
         throw new Error("Missing Gemini API Key. Please configure it in Settings/Env.");
     }
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-001" });
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
     // Map browser mimeTypes to Gemini supported types if needed
     // Gemini supports: audio/wav, audio/mp3, audio/aiff, audio/aac, audio/ogg, audio/flac

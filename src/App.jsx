@@ -24,10 +24,23 @@ function App() {
     setCalculatorInput(value);
   };
 
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+  };
+
   return (
     <div className="app-container">
       <header className="app-header">
         <h1>DysgraphiMath</h1>
+        <button onClick={toggleFullscreen} className="fullscreen-btn" title="Toggle Fullscreen">
+          ⛶
+        </button>
       </header>
       <main className="main-content">
         <aside className="sidebar-left">
