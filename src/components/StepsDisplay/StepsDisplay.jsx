@@ -19,6 +19,7 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem }) => {
             <div className="steps-container">
                 {steps.length === 0 ? (
                     <div className="empty-state">
+                        <div className="step-equation active initial-equation">{currentEquation}</div>
                         <p>Ready to start solving.</p>
                         <p className="empty-hint">Press "Speak Next Step" or "Choose Operation" to begin</p>
                     </div>

@@ -8,7 +8,17 @@ export function useAudioRecorder() {
     const startRecording = async () => {
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorderRef.current = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+
+            // Detect supported mime type
+            const mimeType = [
+                'audio/webm',
+                'audio/mp4',
+                'audio/ogg',
+                'audio/wav',
+            ].find(type => MediaRecorder.isTypeSupported(type));
+
+            const options = mimeType ? { mimeType } : {};
+            mediaRecorderRef.current = new MediaRecorder(stream, options);
             chunksRef.current = [];
 
             mediaRecorderRef.current.ondataavailable = (event) => {
@@ -35,7 +45,9 @@ export function useAudioRecorder() {
             }
 
             mediaRecorderRef.current.onstop = () => {
-                const audioBlob = new Blob(chunksRef.current, { type: 'audio/webm' });
+                const mimeType = mediaRecorderRef.current.mimeType || 'audio/webm';
+                const audioBlob = new Blob(chunksRef.current, { type: mimeType });
+
                 // Stop all tracks to release microphone
                 mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
                 setIsRecording(false);

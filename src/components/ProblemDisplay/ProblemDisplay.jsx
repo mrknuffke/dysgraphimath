@@ -10,7 +10,10 @@ const ProblemDisplay = ({ problem }) => {
                     {problem.topic} • {problem.difficulty} level
                 </span>
             </div>
-            <div className="problem-equation">{problem.problemText}</div>
+            <div className="problem-instruction" style={{ textAlign: "center", fontSize: "1.2rem", color: "#666", marginBottom: "0.5rem" }}>
+                {problem.problemText}
+            </div>
+            <div className="problem-equation">{problem.initialEquation}</div>
         </div>
     );
 };

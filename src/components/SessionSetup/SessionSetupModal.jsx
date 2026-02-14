@@ -1,22 +1,89 @@
 import React from 'react';
 import { Pencil, Mic, Rocket, FileText, Camera, FileDown, Sparkles, Library } from 'lucide-react';
 import './SessionSetupModal.css';
+import { useAudioRecorder } from '../../utils/useAudioRecorder';
 
 const SessionSetupModal = ({ onSetupComplete }) => {
     const [mode, setMode] = React.useState('magic'); // 'magic' or 'manual'
     const [magicInput, setMagicInput] = React.useState("");
-    const [showTextInput, setShowTextInput] = React.useState(false);
+    const [activeUpload, setActiveUpload] = React.useState(null); // 'text', 'image', 'pdf'
     const [activityText, setActivityText] = React.useState("");
+    const [isTranscribing, setIsTranscribing] = React.useState(false);
+    const [statusMessage, setStatusMessage] = React.useState("");
+
+    // File input refs for click-to-upload within drop zones
+    const imageInputRef = React.useRef(null);
+    const pdfInputRef = React.useRef(null);
+
+    const { isRecording, startRecording, stopRecording } = useAudioRecorder();
 
     const handleMagicSubmit = () => {
         if (!magicInput.trim()) return;
         onSetupComplete({ action: "magic", query: magicInput });
     };
 
-    const handleFileUpload = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
+    const handleMicClick = async () => {
+        setStatusMessage(""); // Clear previous status
+        if (isRecording) {
+            const blob = await stopRecording();
+            console.log("Audio Blob:", blob);
+            if (blob && blob.size > 0) {
+                setIsTranscribing(true);
+                try {
+                    const { transcribeAudio, isAIReady } = await import('../../services/intentParser');
 
+                    if (!isAIReady()) {
+                        setStatusMessage("Error: API Key missing.");
+                        setIsTranscribing(false);
+                        return;
+                    }
+
+                    const result = await transcribeAudio(blob);
+                    if (result.error) {
+                        setStatusMessage("AI Error: " + result.error);
+                    } else if (result.text) {
+                        setMagicInput(result.text);
+                        setStatusMessage(""); // Clear error if success
+                    } else {
+                        setStatusMessage(`Could not understand audio (${Math.round(blob.size / 1024)}KB, ${blob.type}). Try speaking clearly.`);
+                    }
+                } catch (error) {
+                    console.error(error);
+                    setStatusMessage("Error: " + error.message);
+                } finally {
+                    setIsTranscribing(false);
+                }
+            } else {
+                setStatusMessage("Error: No audio recorded (empty file).");
+            }
+        } else {
+            await startRecording();
+            setStatusMessage("");
+        }
+    };
+
+    const [isDragging, setIsDragging] = React.useState(false);
+
+    const handleDragOver = (e) => {
+        e.preventDefault();
+        setIsDragging(true);
+    };
+
+    const handleDragLeave = (e) => {
+        e.preventDefault();
+        setIsDragging(false);
+    };
+
+    const handleDrop = (e) => {
+        e.preventDefault();
+        setIsDragging(false);
+        const files = e.dataTransfer.files;
+        if (files && files.length > 0) {
+            processFile(files[0]);
+        }
+    };
+
+    const processFile = (file) => {
         const reader = new FileReader();
         reader.onloadend = () => {
             const base64String = reader.result;
@@ -29,6 +96,12 @@ const SessionSetupModal = ({ onSetupComplete }) => {
         reader.readAsDataURL(file);
     };
 
+    const handleFileUploadSelector = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        processFile(file);
+    };
+
     const handleTextSubmit = () => {
         if (!activityText.trim()) return;
         onSetupComplete({
@@ -36,6 +109,14 @@ const SessionSetupModal = ({ onSetupComplete }) => {
             fileData: activityText,
             mimeType: "text/plain"
         });
+    };
+
+    const toggleUpload = (type) => {
+        if (activeUpload === type) {
+            setActiveUpload(null);
+        } else {
+            setActiveUpload(type);
+        }
     };
 
     return (
@@ -49,58 +130,83 @@ const SessionSetupModal = ({ onSetupComplete }) => {
                         <h2>What are we working on?</h2>
                         <p>Tell me your grade level or topic (e.g., "7th grade ratios", "Algebra 1 systems").</p>
 
-                        <div className="magic-input-wrapper">
+                        <div className={`magic-input-wrapper ${isRecording ? 'recording' : ''}`}>
                             <input
                                 type="text"
                                 className="magic-input"
-                                placeholder="Type here or click mic..."
+                                placeholder={isRecording ? "Listening..." : isTranscribing ? "Transcribing..." : "Type here or click mic..."}
                                 value={magicInput}
                                 onChange={(e) => setMagicInput(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleMagicSubmit()}
+                                disabled={isRecording || isTranscribing}
                             />
-                            <span className="mic-icon"><Mic size={20} /></span>
+                            <button
+                                className={`mic-icon-btn ${isRecording ? 'recording' : ''}`}
+                                onClick={handleMicClick}
+                                title={isRecording ? "Stop Recording" : "Speak"}
+                            >
+                                <Mic size={20} />
+                            </button>
                         </div>
+                        {statusMessage && <div className="status-message">{statusMessage}</div>}
 
                         <button className="magic-start-btn" onClick={handleMagicSubmit}>
                             Let's Go! <Rocket size={18} />
                         </button>
 
-                        <div className="upload-section">
+                        <div
+                            className={`upload-section ${isDragging ? 'drag-active' : ''}`}
+                            onDragOver={handleDragOver}
+                            onDragLeave={handleDragLeave}
+                            onDrop={handleDrop}
+                        >
                             <p className="upload-divider">or load a problem directly</p>
+
+                            {isDragging && (
+                                <div className="drag-overlay">
+                                    <div className="drag-content">
+                                        <FileDown size={48} />
+                                        <p>Drop image or PDF here</p>
+                                    </div>
+                                </div>
+                            )}
+
                             <div className="upload-buttons">
                                 <button
                                     className="upload-btn"
                                     onClick={() => {
-                                        setShowTextInput(!showTextInput);
+                                        console.log("Draw button clicked"); // Debug
+                                        onSetupComplete({ action: "draw" });
                                     }}
+                                >
+                                    <span className="upload-icon"><Pencil size={24} /></span>
+                                    <span className="upload-label">Draw</span>
+                                </button>
+                                <button
+                                    className={`upload-btn ${activeUpload === 'text' ? 'active' : ''}`}
+                                    onClick={() => toggleUpload('text')}
                                 >
                                     <span className="upload-icon"><FileText size={24} /></span>
                                     <span className="upload-label">Text</span>
                                 </button>
-                                <label className="upload-btn">
+                                <button
+                                    className={`upload-btn ${activeUpload === 'image' ? 'active' : ''}`}
+                                    onClick={() => toggleUpload('image')}
+                                >
                                     <span className="upload-icon"><Camera size={24} /></span>
                                     <span className="upload-label">Image</span>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        hidden
-                                        onChange={handleFileUpload}
-                                    />
-                                </label>
-                                <label className="upload-btn">
+                                </button>
+                                <button
+                                    className={`upload-btn ${activeUpload === 'pdf' ? 'active' : ''}`}
+                                    onClick={() => toggleUpload('pdf')}
+                                >
                                     <span className="upload-icon"><FileDown size={24} /></span>
                                     <span className="upload-label">PDF</span>
-                                    <input
-                                        type="file"
-                                        accept="application/pdf"
-                                        hidden
-                                        onChange={handleFileUpload}
-                                    />
-                                </label>
+                                </button>
                             </div>
 
-                            {showTextInput && (
-                                <div className="text-upload-area">
+                            {activeUpload === 'text' && (
+                                <div className="text-upload-area fade-in">
                                     <textarea
                                         className="text-upload-input"
                                         placeholder="Paste your activity text or problem here..."
@@ -115,6 +221,34 @@ const SessionSetupModal = ({ onSetupComplete }) => {
                                     >
                                         Analyze This Problem →
                                     </button>
+                                </div>
+                            )}
+
+                            {activeUpload === 'image' && (
+                                <div className="drop-zone fade-in" onClick={() => imageInputRef.current?.click()}>
+                                    <Camera size={32} />
+                                    <p>Drop image here or <span>click to browse</span></p>
+                                    <input
+                                        ref={imageInputRef}
+                                        type="file"
+                                        accept="image/*"
+                                        hidden
+                                        onChange={handleFileUploadSelector}
+                                    />
+                                </div>
+                            )}
+
+                            {activeUpload === 'pdf' && (
+                                <div className="drop-zone fade-in" onClick={() => pdfInputRef.current?.click()}>
+                                    <FileDown size={32} />
+                                    <p>Drop PDF here or <span>click to browse</span></p>
+                                    <input
+                                        ref={pdfInputRef}
+                                        type="file"
+                                        accept="application/pdf"
+                                        hidden
+                                        onChange={handleFileUploadSelector}
+                                    />
                                 </div>
                             )}
                         </div>
@@ -132,8 +266,16 @@ const SessionSetupModal = ({ onSetupComplete }) => {
                             <button className="setup-option-btn primary" onClick={() => onSetupComplete({ action: "custom" })}>
                                 <span className="btn-icon"><Sparkles size={28} /></span>
                                 <div className="btn-text">
-                                    <strong>Solve My Own Problem</strong>
+                                    <strong>Type Your Own</strong>
                                     <span>Type, Speak, or Scan an equation</span>
+                                </div>
+                            </button>
+
+                            <button className="setup-option-btn primary-alt" onClick={() => onSetupComplete({ action: "draw" })}>
+                                <span className="btn-icon"><Pencil size={28} /></span>
+                                <div className="btn-text">
+                                    <strong>Draw It</strong>
+                                    <span>Sketch equations or problems</span>
                                 </div>
                             </button>
 

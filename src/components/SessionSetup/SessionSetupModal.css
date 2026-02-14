@@ -100,6 +100,36 @@
     color: white;
 }
 
+.setup-option-btn.primary-alt {
+    border-color: #be4bdb;
+    background: #f3d9fa;
+    color: #862e9c;
+}
+
+.setup-option-btn.primary-alt .btn-icon {
+    color: #be4bdb;
+}
+
+.setup-option-btn.primary-alt:hover {
+    background: #be4bdb;
+    color: white;
+}
+
+.setup-option-btn.primary-alt:hover .btn-icon {
+    color: white;
+}
+
+/* Force text colors for primary-alt to verify contrast */
+.setup-option-btn.primary-alt .btn-text strong,
+.setup-option-btn.primary-alt .btn-text span {
+    color: #862e9c;
+}
+
+.setup-option-btn.primary-alt:hover .btn-text strong,
+.setup-option-btn.primary-alt:hover .btn-text span {
+    color: white;
+}
+
 
 .setup-option-btn.secondary {
     border-color: var(--border-color);
@@ -148,6 +178,17 @@
     color: var(--text-primary);
     transition: all 0.2s;
     box-sizing: border-box;
+}
+
+.status-message {
+    color: #ef4444;
+    font-size: 0.9rem;
+    margin-top: -1rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    background: rgba(239, 68, 68, 0.1);
+    padding: 0.5rem;
+    border-radius: 8px;
 }
 
 .magic-input:focus {
@@ -211,6 +252,38 @@
 .upload-section {
     width: 100%;
     margin-bottom: 1rem;
+    position: relative;
+    border-radius: 12px;
+    transition: all 0.2s;
+}
+
+.upload-section.drag-active {
+    background: rgba(190, 75, 219, 0.1);
+    box-shadow: 0 0 0 2px var(--accent-primary);
+}
+
+.drag-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    backdrop-filter: blur(4px);
+}
+
+.drag-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--accent-primary);
+    font-weight: 600;
 }
 
 .upload-divider {
@@ -313,6 +386,58 @@
     background: var(--accent-hover);
 }
 
+.mic-icon-btn {
+    position: absolute;
+    right: 0.8rem;
+    top: 50%;
+    /* Added top and transform for vertical centering */
+    transform: translateY(-50%);
+    /* Added top and transform for vertical centering */
+    background: transparent;
+    border: none;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    padding: 0.4rem;
+    border-radius: 50%;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mic-icon-btn:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.mic-icon-btn.recording {
+    color: #ef4444;
+    /* Red for recording */
+    background: rgba(239, 68, 68, 0.1);
+    animation: pulse 1.5s infinite;
+}
+
+.magic-input-wrapper.recording input {
+    border-color: #ef4444;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+    }
+
+    70% {
+        transform: scale(1.1);
+        box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+    }
+}
+
 .text-submit-btn:disabled {
     background: var(--text-tertiary);
     cursor: not-allowed;
@@ -322,6 +447,57 @@
     from {
         opacity: 0;
         transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Updated Drop Zone Styles */
+.drop-zone {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 2rem;
+    border: 2px dashed var(--accent-primary);
+    border-radius: 12px;
+    background: rgba(190, 75, 219, 0.05);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.drop-zone:hover {
+    background: rgba(190, 75, 219, 0.1);
+    transform: translateY(-2px);
+}
+
+.drop-zone span {
+    color: var(--accent-primary);
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+.upload-btn.active {
+    background: var(--accent-light);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    box-shadow: 0 0 0 2px var(--accent-primary);
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
     }
 
     to {

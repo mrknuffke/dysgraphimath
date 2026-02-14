@@ -1,17 +1,51 @@
-import React, { useState } from 'react';
-import { Camera, Bot } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Camera, Bot, PenTool, Type, Trash2, RotateCcw } from 'lucide-react';
 import { extractEquationFromImage } from '../../services/ocrService';
+import DrawingCanvas from '../DrawingCanvas/DrawingCanvas';
 import './CustomProblemModal.css';
 
-const CustomProblemModal = ({ onSubmit, onClose, initialValue = "" }) => {
+const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode = "type" }) => {
+    const [mode, setMode] = useState(initialMode); // 'type' | 'draw'
     const [input, setInput] = useState(initialValue);
-    const [isProcessing, setIsProcessing] = useState(false);
-    // Use a counter or simple ref for key if needed, or just let React handle file input reset via logic
-    const [fileInputKey, setFileInputKey] = useState(0);
+    const canvasRef = useRef(null);
 
-    const handleImageUpload = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
+    React.useEffect(() => {
+        if (initialValue) setInput(initialValue);
+    }, [initialValue]);
+
+    React.useEffect(() => {
+        setMode(initialMode);
+    }, [initialMode]);
+
+    const [isProcessing, setIsProcessing] = useState(false);
+    const [fileInputKey, setFileInputKey] = useState(0);
+    const [isDragging, setIsDragging] = useState(false);
+    const fileInputRef = useRef(null);
+
+    const handleDragOver = (e) => {
+        e.preventDefault();
+        setIsDragging(true);
+    };
+
+    const handleDragLeave = (e) => {
+        e.preventDefault();
+        setIsDragging(false);
+    };
+
+    const handleDrop = (e) => {
+        e.preventDefault();
+        setIsDragging(false);
+        const files = e.dataTransfer.files;
+        if (files && files.length > 0) {
+            processFile(files[0]);
+        }
+    };
+
+    const processFile = (file) => {
+        if (!file.type.startsWith('image/')) {
+            alert("Please upload an image file.");
+            return;
+        }
 
         setIsProcessing(true);
         try {
@@ -20,6 +54,7 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "" }) => {
                 const base64String = reader.result;
                 const equation = await extractEquationFromImage(base64String);
                 setInput(equation);
+                setMode('type');
                 setIsProcessing(false);
             };
             reader.readAsDataURL(file);
@@ -29,6 +64,38 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "" }) => {
             setIsProcessing(false);
         }
         setFileInputKey(prev => prev + 1);
+    };
+
+    const handleImageUpload = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        processFile(file);
+    };
+
+    const handleRecognizeDrawing = async () => {
+        if (!canvasRef.current) return;
+        setIsProcessing(true);
+        try {
+            const base64Data = canvasRef.current.getDataUrl();
+            console.log("Canvas Base64 Length:", base64Data.length);
+            // console.log("Canvas Base64 Preview:", base64Data.substring(0, 50) + "...");
+
+            const equation = await extractEquationFromImage(base64Data);
+            console.log("OCR Result:", equation);
+
+            if (!equation || equation.length === 0) {
+                alert("OCR returned empty result. Please try writing larger or clearer.");
+                return;
+            }
+
+            setInput(equation);
+            setMode('type'); // Switch to type mode to edit/confirm
+        } catch (error) {
+            console.error("Recognition Error:", error);
+            alert("Could not recognize handwriting. See console for details.");
+        } finally {
+            setIsProcessing(false);
+        }
     };
 
     const handleSubmit = () => {
@@ -56,41 +123,90 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "" }) => {
                     <button className="close-btn" onClick={onClose}>×</button>
                 </div>
 
+                <div className="mode-tabs">
+                    <button
+                        className={`tab-btn ${mode === 'type' ? 'active' : ''}`}
+                        onClick={() => setMode('type')}
+                    >
+                        <Type size={16} /> Type / Scan
+                    </button>
+                    <button
+                        className={`tab-btn ${mode === 'draw' ? 'active' : ''}`}
+                        onClick={() => setMode('draw')}
+                    >
+                        <PenTool size={16} /> Draw
+                    </button>
+                </div>
+
                 <div className="modal-content">
-                    <div className="input-group">
-                        <label>Type your equation:</label>
-                        <input
-                            type="text"
-                            value={input}
-                            onChange={(e) => setInput(e.target.value)}
-                            placeholder="e.g., 3x + 5 = 20"
-                            autoFocus
-                        />
-                    </div>
+                    {mode === 'type' ? (
+                        <>
+                            <div className="input-group">
+                                <label>Type your equation:</label>
+                                <input
+                                    type="text"
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    placeholder="e.g., 3x + 5 = 20"
+                                    autoFocus
+                                    onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+                                />
+                            </div>
 
-                    <div className="divider"><span>OR</span></div>
+                            <div className="divider"><span>OR</span></div>
 
-                    <div className="media-buttons">
-                        <label className="media-btn">
-                            <Camera size={16} /> Scan / Upload
-                            <input
-                                key={fileInputKey}
-                                type="file"
-                                accept="image/*"
-                                capture="environment"
-                                onChange={handleImageUpload}
-                                style={{ display: 'none' }}
+                            <div
+                                className={`drop-zone ${isDragging ? 'drag-active' : ''}`}
+                                onDragOver={handleDragOver}
+                                onDragLeave={handleDragLeave}
+                                onDrop={handleDrop}
+                                onClick={() => fileInputRef.current?.click()}
+                            >
+                                <Camera size={32} />
+                                <p>Drag & Drop Image<br /><span>or Click to Upload</span></p>
+                                <input
+                                    ref={fileInputRef}
+                                    key={fileInputKey}
+                                    type="file"
+                                    accept="image/*"
+                                    capture="environment"
+                                    onChange={handleImageUpload}
+                                    style={{ display: 'none' }}
+                                />
+                            </div>
+                        </>
+                    ) : (
+                        <div className="draw-container">
+                            <DrawingCanvas
+                                ref={canvasRef}
+                                height="200px"
+                                strokeColor="white"
                             />
-                        </label>
-                    </div>
-                    {isProcessing && <p className="scanning-text">Scanning image... <Bot size={16} /></p>}
+                            <div className="draw-controls">
+                                <button className="icon-btn" onClick={() => canvasRef.current?.undo()} title="Undo">
+                                    <RotateCcw size={18} />
+                                </button>
+                                <button className="icon-btn" onClick={() => canvasRef.current?.clear()} title="Clear">
+                                    <Trash2 size={18} />
+                                </button>
+                                <button className="recognize-btn" onClick={handleRecognizeDrawing} disabled={isProcessing}>
+                                    {isProcessing ? <Bot size={18} className="spin" /> : <Bot size={18} />}
+                                    Recognize Math
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {isProcessing && <p className="scanning-text">Processing image... <Bot size={16} /></p>}
                 </div>
 
                 <div className="modal-footer">
                     <button className="cancel-btn" onClick={onClose}>Cancel</button>
-                    <button className="submit-btn" onClick={handleSubmit} disabled={!input.trim()}>
-                        Start Solving
-                    </button>
+                    {mode === 'type' && (
+                        <button className="submit-btn" onClick={handleSubmit} disabled={!input.trim()}>
+                            Start Solving
+                        </button>
+                    )}
                 </div>
             </div>
         </div>

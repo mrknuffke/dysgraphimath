@@ -1,0 +1,75 @@
+import React, { useRef, useState } from 'react';
+import { Bot, RotateCcw, Trash2, X } from 'lucide-react';
+import DrawingCanvas from '../DrawingCanvas/DrawingCanvas';
+import { extractEquationFromImage } from '../../services/ocrService';
+import './DrawSolveModal.css';
+
+const DrawSolveModal = ({ isOpen, onClose, onSolve, currentEquation }) => {
+    const canvasRef = useRef(null);
+    const [isProcessing, setIsProcessing] = useState(false);
+
+    if (!isOpen) return null;
+
+    const handleRecognize = async () => {
+        if (!canvasRef.current) return;
+        setIsProcessing(true);
+        try {
+            const base64Data = canvasRef.current.getDataUrl();
+            const equation = await extractEquationFromImage(base64Data);
+
+            if (!equation) {
+                alert("Could not recognize. Try writing clearly.");
+                return;
+            }
+
+            // We treat the recognized text as an "explicit solve" command
+            // or a step. For now, let's pass it to onSolve which handles verification.
+            onSolve(equation, "Solved via handwriting");
+            canvasRef.current.clear();
+        } catch (error) {
+            console.error("Draw Solve Error:", error);
+            alert("Error recognizing handwriting.");
+        } finally {
+            setIsProcessing(false);
+        }
+    };
+
+    return (
+        <div className="draw-solve-overlay">
+            <div className="draw-solve-modal">
+                <div className="draw-solve-header">
+                    <div className="current-context">
+                        <label>Current Equation:</label>
+                        <div className="equation-display">{currentEquation}</div>
+                    </div>
+                    <button className="close-btn" onClick={onClose}><X size={24} /></button>
+                </div>
+
+                <div className="draw-solve-body">
+                    <div className="canvas-wrapper">
+                        <DrawingCanvas
+                            ref={canvasRef}
+                            height="300px"
+                            strokeColor="white"
+                        />
+                    </div>
+
+                    <div className="draw-solve-controls">
+                        <button className="control-btn" onClick={() => canvasRef.current?.undo()} title="Undo">
+                            <RotateCcw size={20} />
+                        </button>
+                        <button className="control-btn" onClick={() => canvasRef.current?.clear()} title="Clear">
+                            <Trash2 size={20} />
+                        </button>
+                        <button className="action-btn" onClick={handleRecognize} disabled={isProcessing}>
+                            {isProcessing ? <Bot size={20} className="spin" /> : <Bot size={20} />}
+                            Recognize & Solve
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default DrawSolveModal;

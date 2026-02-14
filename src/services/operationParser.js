@@ -26,8 +26,8 @@ export async function parseVoiceCommand(audioBlob, currentEquation) {
     
     Return format:
     {
-      "operation": "add_both_sides" | "subtract_both_sides" | "multiply_both_sides" | "divide_both_sides" | "distribute" | "combine_like_terms" | "simplify",
-      "value": number or null,
+      "operation": "add_both_sides" | "subtract_both_sides" | "multiply_both_sides" | "divide_both_sides" | "distribute" | "combine_like_terms" | "simplify" | "solve",
+      "value": number or null or string (for solve),
       "isValid": true or false,
       "reason": "explanation"
     }
@@ -37,6 +37,8 @@ export async function parseVoiceCommand(audioBlob, currentEquation) {
       -> {"operation": "subtract_both_sides", "value": 6, "isValid": true} (Valid math, allow it)
     - Equation "3x = 15", User says "Divide by 5":
       -> {"operation": "divide_both_sides", "value": 5, "isValid": true} (Valid math, allow it)
+    - Equation "2x = 10", User says "The answer is 5" or "x equals 5":
+      -> {"operation": "solve", "value": 5, "isValid": true}
     
     Only set isValid to false if the command is gibberish, not math-related, or completely impossible (like divide by zero).`;
 

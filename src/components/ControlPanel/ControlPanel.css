@@ -3,31 +3,56 @@
     padding: 1.5rem;
     border-top: 2px solid var(--border-color);
     box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.05);
-    /* keep subtle */
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .primary-controls {
     display: flex;
+    flex-direction: row;
+    /* Explicitly set row */
     justify-content: center;
-    gap: 2rem;
+    align-items: stretch;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    /* Allow wrapping if needed, but prefer row */
 }
 
 .voice-button,
-.operations-button {
+.operations-button,
+.draw-button,
+.solve-button {
+    flex: 1;
+    min-width: 120px;
+    /* Prevent being crushed */
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 180px;
-    height: 140px;
-    border-radius: 20px;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-radius: 16px;
+    font-weight: 600;
     border: none;
     cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: var(--shadow-md);
+    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* ... (keep icons and colors same) ... */
+
+.voice-button .icon,
+.operations-button .icon,
+.draw-button .icon,
+.solve-button .icon {
+    font-size: 1.8rem;
+    display: flex;
+    padding: 0.4rem;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
 }
 
 .voice-button {
@@ -51,11 +76,37 @@
     color: white;
 }
 
-.operations-button:disabled {
-    background: #a5d8ff;
+.draw-button {
+    background: linear-gradient(135deg, #e64980 0%, #be4bdb 100%);
+    color: white;
+}
+
+.draw-button:hover:not(:disabled) {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(190, 75, 219, 0.3);
+}
+
+.solve-button {
+    background: var(--success-color, #10b981);
+    color: white;
+    border: none;
+}
+
+.solve-button:hover:not(:disabled) {
+    background: var(--success-hover, #059669);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.voice-button:disabled,
+.operations-button:disabled,
+.draw-button:disabled,
+.solve-button:disabled {
+    background: var(--bg-tertiary);
+    color: var(--text-tertiary);
     cursor: not-allowed;
     transform: none;
-    opacity: 0.6;
+    box-shadow: none;
 }
 
 .voice-button:hover:not(:disabled),
@@ -75,15 +126,11 @@
     margin-bottom: 0.5rem;
 }
 
-.label {
-    font-size: 1.1rem;
-    font-weight: 600;
-}
-
 .secondary-controls {
     display: flex;
     justify-content: center;
     gap: 1rem;
+    flex-wrap: wrap;
 }
 
 .secondary-btn {
@@ -141,14 +188,18 @@
     }
 
     .voice-button,
-    .operations-button {
+    .operations-button,
+    .draw-button,
+    .solve-button {
         width: 100%;
-        height: 100px;
+        min-height: 80px;
+        /* Ensure touch target */
         flex-direction: row;
         gap: 1rem;
     }
 
     .secondary-controls {
-        flex-wrap: wrap;
+        flex-direction: row;
+        /* Keep secondary buttons horizontal mostly */
     }
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mic, Square, Settings, FileDown, Volume2, RotateCcw, RefreshCw } from 'lucide-react';
+import { Mic, Square, Settings, FileDown, Volume2, RotateCcw, RefreshCw, Check, PenTool } from 'lucide-react';
 import './ControlPanel.css';
 
 const ControlPanel = ({
@@ -9,9 +9,12 @@ const ControlPanel = ({
     onShowOperations,
     onExportPDF,
     isRecording,
-    isSolved,
+    isProcessing,
     canUndo,
-    onReadAloud // New
+    onReadAloud,
+    onShowSolve,
+    onShowDraw,
+    isSolved
 }) => {
     return (
         <div className="control-panel">
@@ -19,22 +22,34 @@ const ControlPanel = ({
                 <button
                     className={`voice-button ${isRecording ? 'recording' : ''}`}
                     onClick={onVoiceStep}
-                    disabled={isSolved}
+                    disabled={isProcessing}
                     title={isRecording ? "Click to stop" : "Click to speak"}
                 >
-                    <span className="icon">{isRecording ? <Square size={18} /> : <Mic size={18} />}</span>
-                    <span className="label">
-                        {isRecording ? "Stop & Solve" : "Speak Next Step"}
-                    </span>
+                    <div className="icon">
+                        {isProcessing ? <RefreshCw className="spin" /> : <Mic />}
+                    </div>
+                    <span>{isRecording ? "Stop" : "Speak Step"}</span>
                 </button>
 
                 <button
                     className="operations-button"
                     onClick={onShowOperations}
-                    disabled={isSolved}
                 >
-                    <span className="icon"><Settings size={18} /></span>
-                    <span className="label">Choose Operation</span>
+                    <div className="icon"><Settings /></div>
+                    <span>Operations</span>
+                </button>
+
+                <button className="draw-button" onClick={onShowDraw}>
+                    <div className="icon"><PenTool /></div>
+                    <span>Draw Step</span>
+                </button>
+
+                <button
+                    className="solve-button"
+                    onClick={onShowSolve}
+                >
+                    <div className="icon"><Check /></div>
+                    <span>Solve</span>
                 </button>
             </div>
 
