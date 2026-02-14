@@ -10,9 +10,6 @@ Features and improvements to make DysgraphiMath as useful as possible for studen
 - **[High Priority] Advanced Speech-to-Math:**
   - Support "Speak to Edit" (e.g., "Change the 5 to a 3").
   - Mathematical dictation for complex symbols without needing to write.
-- **[High Priority] Handwriting Recognition (Digital Ink):**
-  - Write on tablet/screen with finger or stylus → immediately convert to clean, typed math.
-  - **Voice/text correction:** After conversion, allow the student to edit the result by speaking or typing (e.g., "That should be a 7, not a 1").
 - **[High Priority] Multi-Problem Set Input:**
   - When a user uploads (image/PDF) containing multiple problems, detect and queue them.
   - Work through each problem in sequence, saving each to the output PDF upon moving to the next.
@@ -71,3 +68,6 @@ Features and improvements to make DysgraphiMath as useful as possible for studen
 - **Layout & Stability:**
   - Fixed Control Panel button alignment (horizontal bottom bar).
   - Improved "Magic Start" intent parsing and equation priority.
+- **Handwriting Recognition (Digital Ink):**
+  - Implemented "Draw" canvas for problem input and solving.
+  - Integration with Gemini Vision for instant math recognition.
