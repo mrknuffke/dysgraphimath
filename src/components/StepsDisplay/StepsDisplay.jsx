@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { FileDown } from 'lucide-react';
 import { generateSolutionPDF } from '../../utils/pdfGenerator';
 import './StepsDisplay.css';
 
@@ -52,7 +53,7 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem }) => {
                             className="pdf-btn"
                             onClick={() => generateSolutionPDF(problem, steps, currentEquation)}
                         >
-                            📄 Download PDF Solution
+                            <FileDown size={16} /> Download PDF Solution
                         </button>
                     </div>
                 )}

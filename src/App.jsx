@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Pencil, Moon, Sun, Sparkles, Library, Printer, Bot, NotebookPen, TrendingUp, PlusCircle } from 'lucide-react'
 import ProblemDisplay from './components/ProblemDisplay/ProblemDisplay'
 import StepsDisplay from './components/StepsDisplay/StepsDisplay'
 import ControlPanel from './components/ControlPanel/ControlPanel'
@@ -47,14 +48,15 @@ function App() {
   // Custom hooks
   const { isRecording, startRecording, stopRecording } = useAudioRecorder();
 
-  // Import extractEquation (need to import it at top too, but I'll add the import line in a separate block if needed or assuming it's there? No, I need to add it. 
-  // Wait, I can't add imports with this tool easily in one go if they are far apart. 
-  // I will assume I need to add the import separately or use a larger block.
-  // Actually, I can use multi_replace if I need to edit imports too. 
-  // For now, let's focus on the handler. I'll add the import in a separate call or check if I can do it here. 
-  // I'll use multi_replace for App.jsx to be safe.)
 
-  // WAIT, I should use `replace_file_content` for the handler and another for import.
+  function loadProblem(problem) {
+    setCurrentProblem(problem);
+    setCurrentEquation(problem.initialEquation);
+    setSteps([]);
+    setIsSolved(false);
+    setShowLibrary(false);
+    setShowCustomProblem(false);
+  }
 
   async function handleSetupComplete(intent) {
     setShowSessionSetup(false);
@@ -111,15 +113,62 @@ function App() {
     }
   }
 
-  // Load initial problem
-  // Load initial problem (only if setup is bypassed or falls back)
+  // Deep linking: parse URL hash on load
   useEffect(() => {
-    // We let the SessionSetupModal handle the first problem. 
-    // But if we want a default background, we can keep this.
-    // For now, let's keep it but the modal will overlay it.
-    const initialProblem = problemBank["Linear Equations"][0];
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadProblem(initialProblem);
+    const handleHash = () => {
+      const hash = window.location.hash;
+      if (!hash || hash === '#/') {
+        // No deep link — show setup modal with default background problem
+        const initialProblem = problemBank["Linear Equations"][0];
+        setCurrentProblem(initialProblem);
+        setCurrentEquation(initialProblem.initialEquation);
+        return;
+      }
+
+      // Parse hash routes
+      const parts = decodeURIComponent(hash.slice(1)).split('/').filter(Boolean);
+
+      if (parts[0] === 'library' && parts.length >= 2) {
+        // #/library/Algebra%201 or #/library/Algebra%201/Unit%202...
+        setShowSessionSetup(false);
+        setShowLibrary(true);
+        // Library component reads the hash itself for initial course/unit
+      } else if (parts[0] === 'problem' && parts[1]) {
+        // #/problem/le-001
+        const problemId = parts[1];
+        const allProblems = Object.values(problemBank).flat();
+        const found = allProblems.find(p => p.id === problemId);
+        if (found) {
+          setShowSessionSetup(false);
+          loadProblem(found);
+        } else {
+          const initialProblem = problemBank["Linear Equations"][0];
+          setCurrentProblem(initialProblem);
+          setCurrentEquation(initialProblem.initialEquation);
+        }
+      } else if (parts[0] === 'custom' && parts[1]) {
+        // #/custom/base64encodedtext
+        try {
+          const decoded = atob(parts[1]);
+          setShowSessionSetup(false);
+          setInitialCustomValue(decoded);
+          setShowCustomProblem(true);
+        } catch {
+          const initialProblem = problemBank["Linear Equations"][0];
+          setCurrentProblem(initialProblem);
+          setCurrentEquation(initialProblem.initialEquation);
+        }
+      } else {
+        const initialProblem = problemBank["Linear Equations"][0];
+        setCurrentProblem(initialProblem);
+        setCurrentEquation(initialProblem.initialEquation);
+      }
+    };
+
+    handleHash();
+    window.addEventListener('hashchange', handleHash);
+    return () => window.removeEventListener('hashchange', handleHash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function handleVoiceStep() {
@@ -219,18 +268,18 @@ function App() {
     <div className="app-container">
       <header className="app-header">
         <div className="logo-section">
-          <span className="logo-icon">✏️</span>
+          <span className="logo-icon"><Pencil size={24} /></span>
           <h1>DysgraphiMath</h1>
         </div>
         <div className="header-controls">
           <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
-            {isDarkMode ? '☀️' : '🌙'}
+            {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-          <button className="nav-btn" onClick={() => setShowCustomProblem(true)}>➕ New Problem</button>
-          <button className="nav-btn" onClick={() => setShowSessionSetup(true)}>✨ Magic Start</button>
-          <button className="nav-btn" onClick={() => setShowLibrary(true)}>📚 Library</button>
-          <button className="nav-btn" onClick={generateBlankGridPDF} title="Print Blank Grid">🖨️ Grid</button>
-          <button className="nav-btn tutor-btn" onClick={() => setShowTutor(true)}>🤖 Ask Tutor</button>
+          <button className="nav-btn" onClick={() => setShowCustomProblem(true)}><PlusCircle size={16} /> New Problem</button>
+          <button className="nav-btn" onClick={() => setShowSessionSetup(true)}><Sparkles size={16} /> Magic Start</button>
+          <button className="nav-btn" onClick={() => setShowLibrary(true)}><Library size={16} /> Library</button>
+          <button className="nav-btn" onClick={generateBlankGridPDF} title="Print Blank Grid"><Printer size={16} /> Grid</button>
+          <button className="nav-btn tutor-btn" onClick={() => setShowTutor(true)}><Bot size={16} /> Ask Tutor</button>
         </div>
       </header>
 
@@ -243,13 +292,13 @@ function App() {
                 className={`toggle-btn ${viewMode === 'steps' ? 'active' : ''}`}
                 onClick={() => setViewMode('steps')}
               >
-                📝 Steps
+                <NotebookPen size={16} /> Steps
               </button>
               <button
                 className={`toggle-btn ${viewMode === 'graph' ? 'active' : ''}`}
                 onClick={() => setViewMode('graph')}
               >
-                📈 Graph
+                <TrendingUp size={16} /> Graph
               </button>
             </div>
 

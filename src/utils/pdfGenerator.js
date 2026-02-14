@@ -1,5 +1,5 @@
 import jsPDF from 'jspdf';
-import 'jspdf-autotable'; // Ensure this is installed or handle if not, but standard jsPDF text is fine for basic solutions.
+
 
 /**
  * Generates a PDF of the current problem and its solution steps.

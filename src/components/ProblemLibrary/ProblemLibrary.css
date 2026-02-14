@@ -334,3 +334,44 @@
     border-color: var(--accent-primary);
     box-shadow: 0 0 0 2px rgba(51, 154, 240, 0.25);
 }
+
+.copy-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.copy-link-btn:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border-color: var(--accent-primary);
+}
+
+.copy-link-btn.copied {
+    background: rgba(64, 192, 87, 0.15);
+    border-color: var(--success);
+    color: var(--success);
+}
+
+.no-problems {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-tertiary);
+    font-size: 1.1rem;
+}
+
+/* Overflow scroll for sidebar with many units */
+.topic-list {
+    overflow-y: auto;
+    max-height: calc(85vh - 180px);
+}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Camera, Bot } from 'lucide-react';
 import { extractEquationFromImage } from '../../services/ocrService';
 import './CustomProblemModal.css';
 
@@ -71,7 +72,7 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "" }) => {
 
                     <div className="media-buttons">
                         <label className="media-btn">
-                            📷 Scan / Upload
+                            <Camera size={16} /> Scan / Upload
                             <input
                                 key={fileInputKey}
                                 type="file"
@@ -82,7 +83,7 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "" }) => {
                             />
                         </label>
                     </div>
-                    {isProcessing && <p className="scanning-text">Scanning image... 🤖</p>}
+                    {isProcessing && <p className="scanning-text">Scanning image... <Bot size={16} /></p>}
                 </div>
 
                 <div className="modal-footer">

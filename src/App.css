@@ -1,9 +1,14 @@
+#root {
+  width: 100%;
+}
+
 .app-container {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   background-color: var(--bg-primary);
   font-family: 'Inter', sans-serif;
+  width: 100%;
 }
 
 .app-header {
@@ -30,7 +35,37 @@
 
 .logo-icon {
   font-size: 1.8rem;
+  display: flex;
+  align-items: center;
 }
+
+/* Global icon alignment for Lucide SVGs in buttons */
+.nav-btn svg,
+.toggle-btn svg,
+.secondary-btn svg,
+.voice-button svg,
+.operations-button svg,
+.gen-btn svg,
+.media-btn svg,
+.upload-btn svg,
+.pdf-btn svg,
+.setup-option-btn svg,
+.magic-start-btn svg {
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.nav-btn,
+.toggle-btn,
+.secondary-btn,
+.gen-btn,
+.media-btn,
+.pdf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 
 .header-controls {
   display: flex;
@@ -84,18 +119,17 @@
   flex: 1;
   display: flex;
   justify-content: center;
-  padding: 2rem;
+  padding: 1.5rem 2%;
   overflow-y: auto;
   width: 100%;
+  box-sizing: border-box;
 }
 
 .workspace {
   width: 100%;
-  max-width: 1000px;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  margin: 0 auto;
 }
 
 .loading {

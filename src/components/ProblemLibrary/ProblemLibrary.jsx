@@ -1,33 +1,56 @@
 import React, { useState, useEffect } from 'react';
+import { Dices, Zap, Link2, Check } from 'lucide-react';
 import './ProblemLibrary.css';
 import problemBank from '../../data/problemBank.json';
 import { generateProblem, imCurriculum } from '../../services/problemGenerator';
 
 const ProblemLibrary = ({ onSelectProblem, onClose }) => {
-    const [selectedCourse, setSelectedCourse] = useState("Algebra 1");
-    const [selectedUnit, setSelectedUnit] = useState("");
+    // Read initial course/unit from URL hash if present
+    const getInitialFromHash = () => {
+        const hash = decodeURIComponent(window.location.hash.slice(1));
+        const parts = hash.split('/').filter(Boolean);
+        if (parts[0] === 'library' && parts[1]) {
+            const course = parts[1];
+            const unitHint = parts[2] || '';
+            if (imCurriculum[course]) {
+                const units = Object.keys(imCurriculum[course]);
+                const matchedUnit = units.find(u => u.includes(unitHint)) || units[0] || '';
+                return { course, unit: matchedUnit };
+            }
+        }
+        return { course: "Algebra 1", unit: "" };
+    };
+
+    const initial = getInitialFromHash();
+    const [selectedCourse, setSelectedCourse] = useState(initial.course);
+    const [selectedUnit, setSelectedUnit] = useState(initial.unit);
     const [selectedDifficulty, setSelectedDifficulty] = useState("all");
+    const [linkCopied, setLinkCopied] = useState(false);
 
     const courses = Object.keys(imCurriculum);
     const difficulties = ["all", "intro", "practice", "challenge"];
 
-    // Update selected unit when course changes
+    // Update selected unit when course changes (skip if initial load already set it)
     useEffect(() => {
         if (imCurriculum[selectedCourse]) {
             const units = Object.keys(imCurriculum[selectedCourse]);
-            if (units.length > 0) {
-                // eslint-disable-next-line react-hooks/set-state-in-effect
+            if (units.length > 0 && !units.includes(selectedUnit)) {
                 setSelectedUnit(units[0]);
-            } else {
+            } else if (units.length === 0) {
                 setSelectedUnit("");
             }
         }
-    }, [selectedCourse]);
+    }, [selectedCourse, selectedUnit]);
+
+    // Update URL hash when course/unit changes
+    useEffect(() => {
+        if (selectedCourse && selectedUnit) {
+            const unitKey = selectedUnit.split(':')[0]?.trim() || selectedUnit;
+            window.location.hash = `#/library/${encodeURIComponent(selectedCourse)}/${encodeURIComponent(unitKey)}`;
+        }
+    }, [selectedCourse, selectedUnit]);
 
     function getFilteredProblems() {
-        // Current static bank is structure differnetly, mainly for Alg 1.
-        // If we select Algebra 1, we might show some static problems if they match.
-        // Ideally we'd restructuring problemBank.json too, but for now we'll just check if static topics match the unit name
         let problems = problemBank[selectedUnit] || [];
         if (selectedDifficulty !== "all") {
             problems = problems.filter(p => p.difficulty === selectedDifficulty);
@@ -40,6 +63,29 @@ const ProblemLibrary = ({ onSelectProblem, onClose }) => {
         onSelectProblem(problem);
     }
 
+    function handleCopyLink() {
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(() => {
+            setLinkCopied(true);
+            setTimeout(() => setLinkCopied(false), 2000);
+        }).catch(() => {
+            // Fallback for older browsers
+            const input = document.createElement('input');
+            input.value = url;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            setLinkCopied(true);
+            setTimeout(() => setLinkCopied(false), 2000);
+        });
+    }
+
+    function handleClose() {
+        window.location.hash = '';
+        onClose();
+    }
+
     const currentUnits = imCurriculum[selectedCourse] ? Object.keys(imCurriculum[selectedCourse]) : [];
 
     return (
@@ -48,6 +94,13 @@ const ProblemLibrary = ({ onSelectProblem, onClose }) => {
                 <div className="library-header">
                     <h2>Problem Library ({selectedCourse})</h2>
                     <div className="header-actions">
+                        <button
+                            className={`copy-link-btn ${linkCopied ? 'copied' : ''}`}
+                            onClick={handleCopyLink}
+                            title="Copy shareable link"
+                        >
+                            {linkCopied ? <><Check size={14} /> Copied!</> : <><Link2 size={14} /> Share Link</>}
+                        </button>
                         <select
                             className="course-selector"
                             value={selectedCourse}
@@ -57,7 +110,7 @@ const ProblemLibrary = ({ onSelectProblem, onClose }) => {
                                 <option key={course} value={course}>{course}</option>
                             ))}
                         </select>
-                        <button className="close-btn" onClick={onClose}>×</button>
+                        <button className="close-btn" onClick={handleClose}>×</button>
                     </div>
                 </div>
 
@@ -93,14 +146,14 @@ const ProblemLibrary = ({ onSelectProblem, onClose }) => {
                                             className="gen-btn"
                                             onClick={() => handleGenerate(sub)}
                                         >
-                                            🎲 {sub}
+                                            <Dices size={14} /> {sub}
                                         </button>
                                     ))}
                                     <button
                                         className="gen-btn random"
                                         onClick={() => handleGenerate(imCurriculum[selectedCourse][selectedUnit][0])}
                                     >
-                                        ⚡ Surprise Me
+                                        <Zap size={14} /> Surprise Me
                                     </button>
                                 </div>
                             </div>

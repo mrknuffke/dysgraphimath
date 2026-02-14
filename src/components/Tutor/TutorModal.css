@@ -1,29 +1,23 @@
+/* Tutor Side Panel - slides in from right, doesn't block workspace */
 .tutor-overlay {
     position: fixed;
     top: 0;
-    left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    width: 380px;
+    max-width: 90vw;
     z-index: 2000;
-    backdrop-filter: blur(2px);
+    animation: slideInRight 0.3s ease-out;
+    box-shadow: -4px 0 30px rgba(0, 0, 0, 0.25);
 }
 
 .tutor-modal {
     background: var(--bg-secondary);
-    width: 90%;
-    max-width: 450px;
-    height: 600px;
-    max-height: 80vh;
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    width: 100%;
+    height: 100%;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    animation: slideUp 0.3s ease-out;
 }
 
 .tutor-header {
@@ -48,6 +42,7 @@
     background: none;
     border: none;
     cursor: pointer;
+    line-height: 1;
 }
 
 .messages-area {
@@ -74,7 +69,7 @@
 }
 
 .bubble {
-    max-width: 80%;
+    max-width: 85%;
     padding: 0.8rem 1rem;
     border-radius: 12px;
     font-size: 0.95rem;
@@ -119,6 +114,7 @@
     transition: border-color 0.2s;
     background: var(--bg-primary);
     color: var(--text-primary);
+    box-sizing: border-box;
 }
 
 .input-area input:focus {
@@ -138,4 +134,14 @@
 .input-area button:disabled {
     background: var(--text-tertiary);
     cursor: not-allowed;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
 }

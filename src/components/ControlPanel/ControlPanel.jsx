@@ -1,4 +1,5 @@
 import React from 'react';
+import { Mic, Square, Settings, FileDown, Volume2, RotateCcw, RefreshCw } from 'lucide-react';
 import './ControlPanel.css';
 
 const ControlPanel = ({
@@ -21,7 +22,7 @@ const ControlPanel = ({
                     disabled={isSolved}
                     title={isRecording ? "Click to stop" : "Click to speak"}
                 >
-                    <span className="icon">{isRecording ? "⏹️" : "🎤"}</span>
+                    <span className="icon">{isRecording ? <Square size={18} /> : <Mic size={18} />}</span>
                     <span className="label">
                         {isRecording ? "Stop & Solve" : "Speak Next Step"}
                     </span>
@@ -32,26 +33,26 @@ const ControlPanel = ({
                     onClick={onShowOperations}
                     disabled={isSolved}
                 >
-                    <span className="icon">⚙️</span>
+                    <span className="icon"><Settings size={18} /></span>
                     <span className="label">Choose Operation</span>
                 </button>
             </div>
 
             <div className="secondary-controls">
                 <button className="secondary-btn" onClick={onUndo} disabled={!canUndo}>
-                    ↶ Undo
+                    <RotateCcw size={14} /> Undo
                 </button>
                 <button className="secondary-btn" onClick={onReset}>
-                    🔄 Start Over
+                    <RefreshCw size={14} /> Start Over
                 </button>
                 <button className="secondary-btn action" onClick={onExportPDF} disabled={!isSolved}>
-                    📄 Save PDF
+                    <FileDown size={14} /> Save PDF
                 </button>
             </div>
 
             <div className="secondary-controls">
                 <button className="secondary-btn" onClick={onReadAloud} title="Read Aloud">
-                    🔊 Read
+                    <Volume2 size={14} /> Read
                 </button>
             </div>
         </div>
