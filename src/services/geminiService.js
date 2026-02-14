@@ -98,3 +98,56 @@ const getFallbackProblem = (topic) => {
         hints: ["Subtract 10", "Divide by 2"]
     };
 };
+
+/**
+ * Coaching Mode: walks the student through the next step without giving the answer.
+ * @param {Object} problem - The current problem object
+ * @param {Array} steps - Array of {equation, description} representing student work so far
+ * @param {string} currentEquation - The equation state before the student got stuck
+ * @returns {Promise<string>} Coaching guidance text
+ */
+export const coachStudent = async (problem, steps, currentEquation) => {
+    if (!model) {
+        return getFallbackCoaching(problem);
+    }
+
+    const stepsText = steps.length > 0
+        ? steps.map((s, i) => `Step ${i + 1}: ${s.equation} (${s.description})`).join('\n')
+        : 'No steps taken yet.';
+
+    const prompt = `You are a warm, encouraging math coach helping a student who is stuck.
+
+PROBLEM: "${problem.problemText}"
+STARTING EQUATION: ${problem.initialEquation}
+STUDENT'S WORK SO FAR:
+${stepsText}
+CURRENT STATE: ${currentEquation}
+
+INSTRUCTIONS:
+- Do NOT give the answer directly.
+- Identify what the logical next step should be.
+- Give a gentle, specific hint about what to try next.
+- Use encouraging language ("Nice work so far!", "You're on the right track!")
+- If they haven't started, suggest the first step.
+- If their work has an error, gently point to where it diverged without saying "wrong."
+- Keep your response to 2-3 sentences maximum.
+- Use plain text, no markdown formatting.`;
+
+    try {
+        const result = await model.generateContent(prompt);
+        const response = await result.response;
+        return response.text().trim();
+    } catch (error) {
+        console.error("Coaching Error:", error);
+        return getFallbackCoaching(problem);
+    }
+};
+
+const getFallbackCoaching = (problem) => {
+    const hints = problem.hints || [];
+    if (hints.length > 0) {
+        return `💡 Here's a thought: ${hints[0]}. Try that and see where it leads!`;
+    }
+    return "Take another look at the equation. What operation could help isolate what you're solving for?";
+};
+

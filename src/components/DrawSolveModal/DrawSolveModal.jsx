@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Bot, RotateCcw, Trash2, X } from 'lucide-react';
 import DrawingCanvas from '../DrawingCanvas/DrawingCanvas';
 import { extractEquationFromImage } from '../../services/ocrService';
+import { colorizeEquation } from '../../utils/colorCoder';
 import './DrawSolveModal.css';
 
 const DrawSolveModal = ({ isOpen, onClose, onSolve, currentEquation }) => {
@@ -40,7 +41,7 @@ const DrawSolveModal = ({ isOpen, onClose, onSolve, currentEquation }) => {
                 <div className="draw-solve-header">
                     <div className="current-context">
                         <label>Current Equation:</label>
-                        <div className="equation-display">{currentEquation}</div>
+                        <div className="equation-display">{colorizeEquation(currentEquation)}</div>
                     </div>
                     <button className="close-btn" onClick={onClose}><X size={24} /></button>
                 </div>

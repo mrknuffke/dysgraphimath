@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { Pin, PinOff } from 'lucide-react';
 import './OperationPanel.css';
 
-const OperationPanel = ({ onExecute, onClose }) => {
+const OperationPanel = ({ onExecute, onClose, pinnedOps = [], onTogglePin }) => {
     const [selectedOperation, setSelectedOperation] = useState(null);
     const [inputValue, setInputValue] = useState("");
 
@@ -33,6 +34,8 @@ const OperationPanel = ({ onExecute, onClose }) => {
         onClose();
     }
 
+    const isPinned = (opId) => pinnedOps.includes(opId);
+
     return (
         <div className="operation-panel-overlay">
             <div className="operation-panel">
@@ -44,13 +47,26 @@ const OperationPanel = ({ onExecute, onClose }) => {
                 {!selectedOperation ? (
                     <div className="operations-list">
                         {operations.map(op => (
-                            <button
-                                key={op.id}
-                                className="operation-btn"
-                                onClick={() => handleOperationClick(op)}
-                            >
-                                {op.label}
-                            </button>
+                            <div key={op.id} className="operation-row">
+                                <button
+                                    className="operation-btn"
+                                    onClick={() => handleOperationClick(op)}
+                                >
+                                    {op.label}
+                                </button>
+                                {onTogglePin && (
+                                    <button
+                                        className={`pin-btn ${isPinned(op.id) ? 'pinned' : ''}`}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onTogglePin(op.id);
+                                        }}
+                                        title={isPinned(op.id) ? "Unpin from toolbar" : "Pin to toolbar"}
+                                    >
+                                        {isPinned(op.id) ? <PinOff size={14} /> : <Pin size={14} />}
+                                    </button>
+                                )}
+                            </div>
                         ))}
                     </div>
                 ) : (
@@ -76,5 +92,16 @@ const OperationPanel = ({ onExecute, onClose }) => {
         </div>
     );
 };
+
+// Export the operations list so other components can reference it
+export const OPERATIONS = [
+    { id: "add_both_sides", label: "Add", shortLabel: "+", needsValue: true },
+    { id: "subtract_both_sides", label: "Subtract", shortLabel: "−", needsValue: true },
+    { id: "multiply_both_sides", label: "Multiply", shortLabel: "×", needsValue: true },
+    { id: "divide_both_sides", label: "Divide", shortLabel: "÷", needsValue: true },
+    { id: "distribute", label: "Distribute", shortLabel: "Dist", needsValue: false },
+    { id: "combine_like_terms", label: "Combine", shortLabel: "CLT", needsValue: false },
+    { id: "simplify", label: "Simplify", shortLabel: "Simp", needsValue: false }
+];
 
 export default OperationPanel;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mic, Square, Settings, FileDown, Volume2, RotateCcw, RefreshCw, Check, PenTool, Lightbulb } from 'lucide-react';
+import { Mic, Square, Settings, FileDown, Volume2, RotateCcw, RefreshCw, Check, PenTool, Lightbulb, HelpCircle } from 'lucide-react';
 import './ControlPanel.css';
 
 const ControlPanel = ({
@@ -15,7 +15,8 @@ const ControlPanel = ({
     onShowSolve,
     onShowDraw,
     isSolved,
-    onHint // [NEW]
+    onHint,
+    onCoach
 }) => {
     return (
         <div className="control-panel">
@@ -72,6 +73,9 @@ const ControlPanel = ({
                 </button>
                 <button className="secondary-btn" onClick={onHint} title="Get a hint">
                     <Lightbulb size={14} /> Hint
+                </button>
+                <button className="secondary-btn coach" onClick={onCoach} title="Get coaching help">
+                    <HelpCircle size={14} /> I'm Stuck
                 </button>
             </div>
         </div>

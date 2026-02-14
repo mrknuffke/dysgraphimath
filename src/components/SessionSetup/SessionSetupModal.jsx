@@ -138,7 +138,7 @@ const SessionSetupModal = ({ onSetupComplete }) => {
         <div className="setup-overlay">
             <div className="setup-modal">
                 <button className="close-setup" onClick={() => onSetupComplete({ action: "cancel" })}>×</button>
-                <div className="logo-badge"><Pencil size={32} /></div>
+                <div className="logo-badge"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 56, height: 56, borderRadius: 12 }} /></div>
 
                 {mode === 'magic' ? (
                     <>

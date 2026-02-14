@@ -26,7 +26,31 @@
   --error: #fa5252;
   --warning: #fab005;
 
+  /* Math color coding */
+  --math-var: #2563eb;
+  --math-func: #7c3aed;
+  --math-op: #6b7280;
+
   color-scheme: light;
+}
+
+/* Math Color Coding */
+.math-var {
+  color: var(--math-var);
+  font-weight: 600;
+}
+
+.math-func {
+  color: var(--math-func);
+  font-weight: 500;
+}
+
+.math-op {
+  color: var(--math-op);
+}
+
+.math-const {
+  color: var(--text-primary);
 }
 
 /* Workspace Backgrounds */
@@ -116,6 +140,11 @@ body.dark-mode {
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
 
   color-scheme: dark;
+
+  /* Math color coding - dark mode */
+  --math-var: #60a5fa;
+  --math-func: #a78bfa;
+  --math-op: #9ca3af;
 }
 
 body {

@@ -4,6 +4,7 @@ import ProblemDisplay from './components/ProblemDisplay/ProblemDisplay'
 import StepsDisplay from './components/StepsDisplay/StepsDisplay'
 import ControlPanel from './components/ControlPanel/ControlPanel'
 import OperationPanel from './components/OperationPanel/OperationPanel'
+import QuickOpsBar from './components/QuickOpsBar/QuickOpsBar'
 import ProblemLibrary from './components/ProblemLibrary/ProblemLibrary'
 import TutorModal from './components/Tutor/TutorModal'
 import CustomProblemModal from './components/CustomProblem/CustomProblemModal'
@@ -13,9 +14,10 @@ import SessionSetupModal from './components/SessionSetup/SessionSetupModal'
 import CompletionModal from './components/CompletionModal/CompletionModal'
 import SolveModal from './components/SolveModal/SolveModal'
 import DrawSolveModal from './components/DrawSolveModal/DrawSolveModal'
-import SettingsModal from './components/SettingsModal/SettingsModal' // [NEW]
+import SettingsModal from './components/SettingsModal/SettingsModal'
 import AboutModal from './components/AboutModal/AboutModal'
-import FocusGuard from './components/FocusMode/FocusGuard' // [NEW] Focus Mode
+import FocusGuard from './components/FocusMode/FocusGuard'
+import CoachingPanel from './components/CoachingPanel/CoachingPanel'
 import VisualDisplay from './components/VisualDisplay/VisualDisplay';
 import { executeOperation, checkSolved } from './services/equationSolver'
 import { parseVoiceCommand } from './services/operationParser'
@@ -59,7 +61,12 @@ function App() {
   const [showSolveModal, setShowSolveModal] = useState(false);
   const [showSessionSetup, setShowSessionSetup] = useState(true);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
-  const [showAbout, setShowAbout] = useState(false); // New State
+  const [showAbout, setShowAbout] = useState(false);
+  const [showCoaching, setShowCoaching] = useState(false);
+  const [pinnedOps, setPinnedOps] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('pinnedOps')) || []; }
+    catch { return []; }
+  });
   const [showSessionSummary, setShowSessionSummary] = useState(false);
 
   // Session/Problem State
@@ -546,11 +553,21 @@ function App() {
     alert(`💡 Hint: ${randomHint}`);
   }
 
+  function togglePinnedOp(opId) {
+    setPinnedOps(prev => {
+      const next = prev.includes(opId)
+        ? prev.filter(id => id !== opId)
+        : [...prev, opId];
+      localStorage.setItem('pinnedOps', JSON.stringify(next));
+      return next;
+    });
+  }
+
   return (
     <div className={`app-container ${isDarkMode ? 'dark-mode' : ''}`}>
       <header className="app-header">
         <div className="logo-section">
-          <span className="logo-icon"><Pencil size={24} /></span>
+          <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 8 }} /></span>
           <h1>DysgraphiMath</h1>
         </div>
         <div className="header-controls">
@@ -647,6 +664,11 @@ function App() {
               />
             )}
 
+            <QuickOpsBar
+              pinnedOps={pinnedOps}
+              onExecute={handleManualOperation}
+            />
+
             <ControlPanel
               onVoiceStep={handleVoiceStep}
               onUndo={undoLastStep}
@@ -660,14 +682,15 @@ function App() {
               onReadAloud={() => speakText(currentEquation)}
               onShowSolve={() => setShowSolveModal(true)}
               onShowDraw={() => setShowDrawSolveModal(true)}
-              onHint={handleHint} // [NEW] Link hint
+              onHint={handleHint}
+              onCoach={() => setShowCoaching(true)}
             />
           </div>
         ) : (
           <div className="empty-workspace">
             {/* Placeholder for when no problem is active but modals are closed */}
             <div className="empty-state-message">
-              <Pencil size={48} className="empty-icon" />
+              <img src="/favicon.png" alt="DysgraphiMath" className="empty-icon" style={{ width: 80, height: 80, borderRadius: 16 }} />
               <h3>Ready to Math?</h3>
               <button className="primary-btn" onClick={() => setShowSessionSetup(true)}>Start New Session</button>
             </div>
@@ -679,6 +702,8 @@ function App() {
         <OperationPanel
           onClose={() => setShowOperationPanel(false)}
           onExecute={handleManualOperation}
+          pinnedOps={pinnedOps}
+          onTogglePin={togglePinnedOp}
         />
       )}
 
@@ -767,6 +792,15 @@ function App() {
       />
 
       {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
+
+      {showCoaching && currentProblem && (
+        <CoachingPanel
+          problem={currentProblem}
+          steps={steps}
+          currentEquation={currentEquation}
+          onClose={() => setShowCoaching(false)}
+        />
+      )}
 
       {/* Focus Mode Guard */}
       <FocusGuard />

@@ -4,6 +4,7 @@ import { generateSolutionPDF } from '../../utils/pdfGenerator';
 import DraggableEquation from '../EquationDisplay/DraggableEquation';
 import { transcribeCommand } from '../../services/operationParser';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
+import { colorizeEquation } from '../../utils/colorCoder';
 import './StepsDisplay.css';
 
 const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation }) => {
@@ -82,7 +83,7 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation }
             <div className="steps-container">
                 {steps.length === 0 ? (
                     <div className="empty-state">
-                        <div className="step-equation active initial-equation">{currentEquation}</div>
+                        <div className="step-equation active initial-equation">{colorizeEquation(currentEquation)}</div>
                         <p>Ready to start solving.</p>
                         <p className="empty-hint">Press "Speak Next Step" or "Choose Operation" to begin</p>
                     </div>
@@ -91,7 +92,7 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation }
                         <div key={index} className="step-row fade-in">
                             <div className="step-number">{index + 1}.</div>
                             <div className="step-content">
-                                <div className="step-equation">{step.equation}</div>
+                                <div className="step-equation">{colorizeEquation(step.equation)}</div>
                                 <div className="step-description">→ {step.description}</div>
                             </div>
                         </div>

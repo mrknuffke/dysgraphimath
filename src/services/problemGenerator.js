@@ -392,6 +392,7 @@ const generatePythagorean = () => {
             id: `g8-pyth-${Date.now()}`,
             topic: "Grade 8",
             subtopic: "Pythagorean Theorem",
+            type: "equation",
             difficulty: "practice",
             problemText: `Find the hypotenuse: a = ${a * k}, b = ${b * k}`,
             initialEquation: `(${a * k})² + (${b * k})² = c²`,
@@ -402,6 +403,7 @@ const generatePythagorean = () => {
             id: `g8-pyth-${Date.now()}`,
             topic: "Grade 8",
             subtopic: "Pythagorean Theorem",
+            type: "equation",
             difficulty: "practice",
             problemText: `Find the missing leg: c = ${c * k}, a = ${a * k}`,
             initialEquation: `(${a * k})² + b² = (${c * k})²`,
@@ -855,6 +857,7 @@ const generateQuadraticFactor = () => {
         id: `alg2-quad-${Date.now()}`,
         topic: "Algebra 2",
         subtopic: "Factoring Quadratics",
+        type: "equation",
         difficulty: "challenge",
         problemText: "Factor the quadratic (enter factored form):",
         initialEquation: `x^2 ${midTerm} ${endTerm} = 0`,
@@ -874,6 +877,7 @@ const generateExponentialGrowthDecay = () => {
         id: `alg2-expgd-${Date.now()}`,
         topic: "Algebra 2",
         subtopic: "Exponential Growth/Decay",
+        type: "equation",
         difficulty: "practice",
         problemText: `${initial} ${growth ? 'grows' : 'decays'} at ${rate * 100}% per year. Find value after ${t} years:`,
         initialEquation: `${initial}(${multiplier})^${t} = x`,
@@ -891,9 +895,28 @@ const generateArithmeticSequence = () => {
         id: `alg2-arseq-${Date.now()}`,
         topic: "Algebra 2",
         subtopic: "Arithmetic Sequences",
+        type: "equation",
         difficulty: "practice",
         problemText: `Find the ${n}th term: first term = ${a1}, common difference = ${d}:`,
         initialEquation: `${a1} + (${n} - 1)(${d}) = x`,
+        solution: an
+    };
+};
+
+const generateGeometricSequence = () => {
+    const a1 = randomChoice([2, 3, 4, 5]);
+    const r = randomChoice([2, 3, -2]);
+    const n = randomInt(4, 7);
+    const an = a1 * Math.pow(r, n - 1);
+
+    return {
+        id: `alg2-geoseq-${Date.now()}`,
+        topic: "Algebra 2",
+        subtopic: "Geometric Sequences",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `Find the ${n}th term: first term = ${a1}, common ratio = ${r}:`,
+        initialEquation: `${a1} × ${r}^${n - 1} = x`,
         solution: an
     };
 };
@@ -910,6 +933,7 @@ const generateComplexArithmetic = () => {
         id: `alg2-complex-${Date.now()}`,
         topic: "Algebra 2",
         subtopic: "Complex Arithmetic",
+        type: "equation",
         difficulty: "challenge",
         problemText: `Find the real part of (${a} + ${b}i)(${c} + ${d}i):`,
         initialEquation: `(${a})(${c}) - (${b})(${d}) = x`,
@@ -924,6 +948,7 @@ const generateRationalFunction = () => {
         id: `alg2-rat-${Date.now()}`,
         topic: "Algebra 2",
         subtopic: "Simplifying Rational Expressions",
+        type: "equation",
         difficulty: "practice",
         problemText: `Simplify: (x² - ${a * a}) / (x - ${a})`,
         initialEquation: `(x² - ${a * a}) / (x - ${a}) = x + ?`,
@@ -940,6 +965,7 @@ const generateLogBasic = () => {
         id: `alg2-log-${Date.now()}`,
         topic: "Algebra 2",
         subtopic: "Logarithms Intro",
+        type: "equation",
         difficulty: "practice",
         problemText: `Evaluate: log base ${base} of ${result}`,
         initialEquation: `log_${base}(${result}) = x`,
@@ -963,10 +989,151 @@ const generateTrigFunction = () => {
         id: `alg2-trig-${Date.now()}`,
         topic: "Algebra 2",
         subtopic: "Unit Circle Values",
+        type: "equation",
         difficulty: "practice",
         problemText: `Evaluate ${func}(${angle.deg}°):`,
         initialEquation: `${func}(${angle.deg}°) = x`,
         solution: func === 'sin' ? angle.sin : angle.cos
+    };
+};
+
+// New generators for previously unmapped units
+
+const generateTransformationDescription = () => {
+    const transforms = [
+        { desc: "f(x) + 3", answer: "Up 3", type: "vertical shift" },
+        { desc: "f(x) - 5", answer: "Down 5", type: "vertical shift" },
+        { desc: "f(x - 2)", answer: "Right 2", type: "horizontal shift" },
+        { desc: "f(x + 4)", answer: "Left 4", type: "horizontal shift" },
+        { desc: "-f(x)", answer: "Reflect over x-axis", type: "reflection" },
+        { desc: "f(-x)", answer: "Reflect over y-axis", type: "reflection" },
+        { desc: "2f(x)", answer: "Vertical stretch by 2", type: "stretch" },
+        { desc: "f(x/3)", answer: "Horizontal stretch by 3", type: "stretch" },
+    ];
+    const t = randomChoice(transforms);
+
+    return {
+        id: `alg2-trans-${Date.now()}`,
+        topic: "Algebra 2",
+        subtopic: "Function Transformations",
+        type: "descriptive",
+        difficulty: "practice",
+        problemText: `Describe how ${t.desc} transforms the graph of f(x):`,
+        initialEquation: t.answer,
+        solution: null
+    };
+};
+
+const generateConditionalProbability = () => {
+    const pA = randomChoice([0.3, 0.4, 0.5, 0.6]);
+    const pB = randomChoice([0.2, 0.3, 0.4, 0.5]);
+    const independent = Math.random() > 0.5;
+    const pAandB = independent
+        ? Math.round(pA * pB * 1000) / 1000
+        : Math.round(pA * randomChoice([0.3, 0.5, 0.7]) * 1000) / 1000;
+
+    if (independent) {
+        return {
+            id: `geo-condprob-${Date.now()}`,
+            topic: "Geometry",
+            subtopic: "Independent Events",
+            type: "statistics",
+            difficulty: "practice",
+            problemText: `P(A) = ${pA}, P(B) = ${pB}. If independent, find P(A and B):`,
+            initialEquation: `${pA} × ${pB} = x`,
+            solution: Math.round(pA * pB * 1000) / 1000
+        };
+    } else {
+        const pBgivenA = Math.round(pAandB / pA * 1000) / 1000;
+        return {
+            id: `geo-condprob-${Date.now()}`,
+            topic: "Geometry",
+            subtopic: "Conditional Probability",
+            type: "statistics",
+            difficulty: "challenge",
+            problemText: `P(A) = ${pA}, P(A and B) = ${pAandB}. Find P(B|A):`,
+            initialEquation: `${pAandB} / ${pA} = x`,
+            solution: pBgivenA
+        };
+    }
+};
+
+const generateCorrelation = () => {
+    const descriptions = [
+        { r: "0.95", type: "Strong positive" },
+        { r: "-0.88", type: "Strong negative" },
+        { r: "0.42", type: "Weak positive" },
+        { r: "-0.31", type: "Weak negative" },
+        { r: "0.02", type: "No correlation" },
+    ];
+    const d = randomChoice(descriptions);
+
+    return {
+        id: `alg1-corr-${Date.now()}`,
+        topic: "Algebra 1",
+        subtopic: "Correlation",
+        type: "statistics",
+        difficulty: "intro",
+        problemText: `Describe the correlation for r = ${d.r}:`,
+        initialEquation: d.type,
+        solution: null
+    };
+};
+
+const generateDomainRange = () => {
+    const a = randomInt(2, 6);
+    const b = randomInt(-10, 10);
+    const input = randomInt(-5, 8);
+    const ans = a * input + b;
+    const bSign = b >= 0 ? '+' : '-';
+
+    return {
+        id: `alg1-domran-${Date.now()}`,
+        topic: "Algebra 1",
+        subtopic: "Function Evaluation",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `If f(x) = ${a}x ${bSign} ${Math.abs(b)}, find f(${input}):`,
+        initialEquation: `${a}(${input}) ${bSign} ${Math.abs(b)} = x`,
+        solution: ans
+    };
+};
+
+const generateQuadraticVertex = () => {
+    const h = randomInt(-5, 5);
+    const k = randomInt(-8, 8);
+    const a = randomChoice([1, -1, 2, -2]);
+    const aStr = a === 1 ? '' : a === -1 ? '-' : `${a}`;
+
+    return {
+        id: `alg1-vertex-${Date.now()}`,
+        topic: "Algebra 1",
+        subtopic: "Vertex Form",
+        type: "graphing",
+        difficulty: "practice",
+        problemText: `Identify the vertex of y = ${aStr}(x ${h >= 0 ? `-${h}` : `+${Math.abs(h)}`})² ${k >= 0 ? `+${k}` : `${k}`}:`,
+        initialEquation: `(${h}, ${k})`,
+        solution: null
+    };
+};
+
+const generateNormalDistribution = () => {
+    const rules = [
+        { pct: 68, dev: 1 },
+        { pct: 95, dev: 2 },
+        { pct: 99.7, dev: 3 },
+    ];
+    const rule = randomChoice(rules);
+
+    return {
+        id: `alg2-normal-${Date.now()}`,
+        topic: "Algebra 2",
+        subtopic: "Normal Distribution",
+        type: "statistics",
+        difficulty: "practice",
+        problemText: `In a normal distribution, what percent of data falls within ${rule.dev} standard deviation(s) of the mean?`,
+        initialEquation: `${rule.pct}%`,
+        solution: rule.pct
     };
 };
 
@@ -1015,6 +1182,8 @@ export const generateProblem = (course, unit, subtopic) => {
         if (subtopic?.includes("Exponent")) return generateExponents();
         if (subtopic?.includes("Scientific")) return generateScientificNotation();
         if (subtopic?.includes("Pythagorean")) return generatePythagorean();
+        if (subtopic?.includes("Transform")) return generateTriangleCongruence();
+        if (subtopic?.includes("Volume")) return generateVolume();
         return generateTwoStep(); // Fallback
     }
 
@@ -1031,6 +1200,9 @@ export const generateProblem = (course, unit, subtopic) => {
         if (subtopic?.includes("Exponential")) return generateExponentialIntro();
         if (subtopic?.includes("Quadratic") || subtopic?.includes("Factor")) return generateQuadraticIntro();
         if (subtopic?.includes("Mean") || subtopic?.includes("Statistic")) return generateMeanMedianMode();
+        if (subtopic?.includes("Correlation") || subtopic?.includes("Scatter")) return generateCorrelation();
+        if (subtopic?.includes("Domain") || subtopic?.includes("Function")) return generateDomainRange();
+        if (subtopic?.includes("Vertex")) return generateQuadraticVertex();
         return generateTwoStep(); // Fallback
     }
 
@@ -1044,18 +1216,22 @@ export const generateProblem = (course, unit, subtopic) => {
         if (subtopic?.includes("Surface")) return generateSurfaceArea();
         if (subtopic?.includes("Volume")) return generateVolume();
         if (subtopic?.includes("Arc") || subtopic?.includes("Circle")) return generateCircleProperties();
+        if (subtopic?.includes("Conditional") || subtopic?.includes("Independent") || subtopic?.includes("Probability")) return generateConditionalProbability();
         return generateDistance();
     }
 
     // ALGEBRA 2
     if (course === "Algebra 2") {
-        if (subtopic?.includes("Sequence")) return generateArithmeticSequence();
+        if (subtopic?.includes("Arithmetic Seq")) return generateArithmeticSequence();
+        if (subtopic?.includes("Geometric Seq")) return generateGeometricSequence();
         if (subtopic?.includes("Factor")) return generateQuadraticFactor();
         if (subtopic?.includes("Rational")) return generateRationalFunction();
         if (subtopic?.includes("Complex")) return generateComplexArithmetic();
         if (subtopic?.includes("Exponential") || subtopic?.includes("Growth") || subtopic?.includes("Decay")) return generateExponentialGrowthDecay();
         if (subtopic?.includes("Log")) return generateLogBasic();
         if (subtopic?.includes("Unit Circle") || subtopic?.includes("Trig")) return generateTrigFunction();
+        if (subtopic?.includes("Transform") || subtopic?.includes("Shift")) return generateTransformationDescription();
+        if (subtopic?.includes("Normal") || subtopic?.includes("Inference")) return generateNormalDistribution();
         return generateQuadraticFactor();
     }
 
@@ -1071,7 +1247,9 @@ const manualUnitMappings = {
     "Unit 4: Dividing Fractions": ["Fraction Division", "Mixed Number Division"],
     "Unit 5: Arithmetic in Base Ten": ["Arithmetic Operations", "Decimal Operations"],
     "Unit 6: Expressions and Equations": ["Writing Expressions", "One-Step Equations"],
+    "Unit 7: Rational Numbers": ["Absolute Value", "Rational Number Ordering"],
     "Unit 8: Data Sets and Distributions": ["Mean & Median", "Box Plots"],
+    "Unit 9: Putting it All Together": ["Arithmetic Operations", "Equivalent Ratios", "Writing Expressions"],
 
     // Grade 7
     "Unit 1: Scale Drawings": ["Scale Factors", "Scale Drawings"],
@@ -1082,22 +1260,28 @@ const manualUnitMappings = {
     "Unit 6: Expressions, Equations, and Inequalities": ["Two-Step Equations", "Inequalities"],
     "Unit 7: Angles, Triangles, and Prisms": ["Supplementary Angles", "Triangle Angles", "Surface Area"],
     "Unit 8: Probability and Sampling": ["Simple Probability"],
+    "Unit 9: Putting it All Together": ["Solving Proportions", "Percent Increase/Decrease", "Integer Operations"],
 
     // Grade 8
-    "Unit 1: Rigid Transformations and Congruence": ["Similar Triangles", "Transformations"],
+    "Unit 1: Rigid Transformations and Congruence": ["Transformations", "Similar Triangles"],
     "Unit 2: Dilations, Similarity, and Introducing Slope": ["Slope", "Similar Triangles"],
     "Unit 3: Linear Relationships": ["Slope-Intercept Form"],
     "Unit 4: Linear Equations and Linear Systems": ["Systems (Substitution)", "Systems (Elimination)"],
     "Unit 5: Functions and Volume": ["Function Evaluation", "Volume of Cylinders"],
-    "Unit 6: Associations in Data": ["Line of Best Fit"],
+    "Unit 6: Associations in Data": ["Line of Best Fit", "Scatter Plot Data"],
     "Unit 7: Exponents and Scientific Notation": ["Properties of Exponents", "Scientific Notation"],
     "Unit 8: Pythagorean Theorem and Irrational Numbers": ["Pythagorean Theorem"],
+    "Unit 9: Putting it All Together": ["Slope", "Systems (Substitution)", "Properties of Exponents"],
 
     // Algebra 1
     "Unit 1: One-Variable Statistics": ["Mean, Median, Mode"],
     "Unit 2: Linear Equations, Inequalities, and Systems": ["One-Step Equations", "Two-Step Equations", "Variables on Both Sides", "Systems by Elimination", "Linear Inequalities"],
+    "Unit 3: Two-Variable Statistics": ["Correlation", "Scatter Plot Trends"],
+    "Unit 4: Functions": ["Function Evaluation", "Domain and Range"],
     "Unit 5: Introduction to Exponential Functions": ["Exponential Growth"],
+    "Unit 6: Introduction to Quadratic Functions": ["Vertex Form", "Graphing Quadratics"],
     "Unit 7: Quadratic Equations": ["Solving Quadratics (Factoring)", "Quadratic Formula"],
+    "Unit 8: Putting it All Together": ["Two-Step Equations", "Systems by Elimination", "Exponential Growth"],
 
     // Geometry
     "Unit 1: Constructions and Rigid Transformations": ["Triangle Congruence"],
@@ -1107,13 +1291,18 @@ const manualUnitMappings = {
     "Unit 5: Solid Geometry": ["Surface Area", "Volume"],
     "Unit 6: Coordinate Geometry": ["Distance Formula", "Midpoint Formula"],
     "Unit 7: Circles": ["Arc Length"],
+    "Unit 8: Conditional Probability": ["Independent Events", "Conditional Probability"],
+    "Unit 9: Putting it All Together": ["Distance Formula", "SOH-CAH-TOA", "Volume"],
 
     // Algebra 2
-    "Unit 1: Sequences and Functions": ["Arithmetic Sequences"],
+    "Unit 1: Sequences and Functions": ["Arithmetic Sequences", "Geometric Sequences"],
     "Unit 2: Polynomials and Rational Functions": ["Factoring Quadratics", "Simplifying Rational Expressions"],
     "Unit 3: Complex Numbers and Rational Exponents": ["Complex Arithmetic"],
     "Unit 4: Exponential Equations and Logarithms": ["Exponential Growth/Decay", "Logarithms Intro"],
-    "Unit 6: Trigonometric Functions": ["Unit Circle Values"]
+    "Unit 5: Transformations of Functions": ["Function Transformations", "Shifts and Reflections"],
+    "Unit 6: Trigonometric Functions": ["Unit Circle Values"],
+    "Unit 7: Statistical Inferences": ["Normal Distribution", "Empirical Rule"],
+    "Unit 8: Putting it All Together": ["Factoring Quadratics", "Logarithms Intro", "Unit Circle Values"]
 };
 
 // Build the full curriculum object

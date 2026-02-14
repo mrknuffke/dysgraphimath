@@ -88,6 +88,39 @@
     transform: translateX(5px);
 }
 
+.operation-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+}
+
+.operation-row .operation-btn {
+    flex: 1;
+}
+
+.pin-btn {
+    padding: 0 10px;
+    background: var(--bg-primary);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    cursor: pointer;
+    color: var(--text-tertiary);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+}
+
+.pin-btn:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.pin-btn.pinned {
+    background: var(--accent-light);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
 .value-input-container {
     display: flex;
     flex-direction: column;

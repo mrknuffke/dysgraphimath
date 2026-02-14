@@ -1,6 +1,7 @@
 import React from 'react';
 import './ProblemDisplay.css';
-import VisualDisplay from '../VisualDisplay/VisualDisplay'; // Import new component
+import VisualDisplay from '../VisualDisplay/VisualDisplay';
+import { colorizeEquation } from '../../utils/colorCoder';
 
 const ProblemDisplay = ({ problem }) => {
     return (
@@ -18,7 +19,7 @@ const ProblemDisplay = ({ problem }) => {
             {problem.type === "visual" ? (
                 <VisualDisplay problem={problem} />
             ) : (
-                <div className="problem-equation">{problem.initialEquation}</div>
+                <div className="problem-equation">{colorizeEquation(problem.initialEquation)}</div>
             )}
         </div>
     );
