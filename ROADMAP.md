@@ -69,5 +69,16 @@ Features and improvements to make DysgraphiMath as useful as possible for studen
   - Fixed Control Panel button alignment (horizontal bottom bar).
   - Improved "Magic Start" intent parsing and equation priority.
 - **Handwriting Recognition (Digital Ink):**
-  - Implemented "Draw" canvas for problem input and solving.
   - Integration with Gemini Vision for instant math recognition.
+
+## 8. Known Issues & Feedback (iPad/Mobile Focus)
+- **Drawing Experience:**
+  - Canvas is too small on iPad; needs to be larger/responsive.
+  - palm rejection issues (writing triggers scrolling/other elements).
+  - Latency/Responsiveness needs improvement.
+- **Voice Interactions:**
+  - "Vocal next step" sometimes hangs on "Processing..." indefinitely.
+- **Logic/State:**
+  - Reaching the final step (e.g. "x=5") via voice/draw doesn't always auto-trigger "Solved" state; currently requires manual entry in the specific "Solve" box.
+- **Deployment/PWA:**
+  - **[High Priority]** Configure as a Progressive Web App (PWA) so it can be installed on iPad home screen (full screen, no browser chrome).
