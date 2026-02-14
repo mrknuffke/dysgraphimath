@@ -51,7 +51,10 @@ const ProblemLibrary = ({ onSelectProblem, onClose }) => {
     }, [selectedCourse, selectedUnit]);
 
     function getFilteredProblems() {
-        let problems = problemBank[selectedUnit] || [];
+        const courseData = problemBank[selectedCourse];
+        if (!courseData) return [];
+
+        let problems = courseData[selectedUnit] || [];
         if (selectedDifficulty !== "all") {
             problems = problems.filter(p => p.difficulty === selectedDifficulty);
         }
@@ -135,7 +138,7 @@ const ProblemLibrary = ({ onSelectProblem, onClose }) => {
 
                     <div className="main-area">
                         {/* Generator Section */}
-                        {selectedUnit && imCurriculum[selectedCourse][selectedUnit] && (
+                        {selectedUnit && imCurriculum[selectedCourse][selectedUnit] && imCurriculum[selectedCourse][selectedUnit].length > 0 && (
                             <div className="generator-section">
                                 <h3>Unlimited Practice</h3>
                                 <p>Generate problems for <strong>{selectedUnit}</strong>:</p>

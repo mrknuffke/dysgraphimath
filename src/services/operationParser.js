@@ -26,21 +26,23 @@ export async function parseVoiceCommand(audioBlob, currentEquation) {
     
     Return format:
     {
-      "operation": "add_both_sides" | "subtract_both_sides" | "multiply_both_sides" | "divide_both_sides" | "distribute" | "combine_like_terms" | "simplify" | "solve",
-      "value": number or null or string (for solve),
+      "operation": "add_both_sides" | "subtract_both_sides" | "multiply_both_sides" | "divide_both_sides" | "distribute" | "combine_like_terms" | "simplify" | "solve" | "replace_term",
+      "value": number or string or { "target": string, "replacement": string } (for replace_term),
       "isValid": true or false,
       "reason": "explanation"
     }
     
     Examples:
     - Equation "x + 7 = 15", User says "Subtract 6":
-      -> {"operation": "subtract_both_sides", "value": 6, "isValid": true} (Valid math, allow it)
+      -> {"operation": "subtract_both_sides", "value": 6, "isValid": true} 
     - Equation "3x = 15", User says "Divide by 5":
-      -> {"operation": "divide_both_sides", "value": 5, "isValid": true} (Valid math, allow it)
-    - Equation "2x = 10", User says "The answer is 5" or "x equals 5":
+      -> {"operation": "divide_both_sides", "value": 5, "isValid": true}
+    - Equation "2x = 10", User says "The answer is 5":
       -> {"operation": "solve", "value": 5, "isValid": true}
+    - Equation "2x + 5 = 10", User says "Change the 5 to a 3":
+      -> {"operation": "replace_term", "value": {"target": "5", "replacement": "3"}, "isValid": true}
     
-    Only set isValid to false if the command is gibberish, not math-related, or completely impossible (like divide by zero).`;
+    Only set isValid to false if the command is gibberish, not math-related, or completely impossible.`;
 
     try {
         const audioData = await blobToBase64(audioBlob);
@@ -81,6 +83,7 @@ export async function parseVoiceCommand(audioBlob, currentEquation) {
     }
 }
 
+
 function blobToBase64(blob) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -95,4 +98,30 @@ function blobToBase64(blob) {
         reader.onerror = reject;
         reader.readAsDataURL(blob);
     });
+}
+
+export async function transcribeCommand(audioBlob) {
+    if (!genAI) return "Error: No API Key";
+
+    // Use 2.0-flash model for speed
+    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+
+    const prompt = `Transcribe the math command or equation from this audio. 
+    Return ONLY the text of what was said. Do not interpret or solve.
+    Example: "Divide by 5" -> "Divide by 5"
+    Example: "2x + 5 equals 10" -> "2x + 5 = 10"
+    Example: "Subtract 3x" -> "Subtract 3x"`;
+
+    try {
+        const audioData = await blobToBase64(audioBlob);
+        const result = await model.generateContent([
+            { text: prompt },
+            { inlineData: { mimeType: 'audio/webm', data: audioData } }
+        ]);
+        const response = await result.response;
+        return response.text().trim();
+    } catch (error) {
+        console.error("Transcription error:", error);
+        return "";
+    }
 }

@@ -1,4 +1,5 @@
-// Utilities for random number generation
+import curriculumData from '../data/curriculumStructure.json';
+
 const cleanRandom = () => Math.random();
 const randomInt = (min, max) => Math.floor(cleanRandom() * (max - min + 1)) + min;
 const randomChoice = (arr) => arr[randomInt(0, arr.length - 1)];
@@ -52,6 +53,7 @@ const generateArithmetic = () => {
         id: `g6-arith-${Date.now()}`,
         topic: "Grade 6",
         subtopic: "Arithmetic Operations",
+        type: "equation",
         difficulty: "intro",
         problemText: "Calculate:",
         initialEquation: `${q} = x`,
@@ -71,6 +73,7 @@ const generateRatios = () => {
         id: `g6-ratio-${Date.now()}`,
         topic: "Grade 6",
         subtopic: "Equivalent Ratios",
+        type: "equation",
         difficulty: "practice",
         problemText: "Find the missing value x:",
         initialEquation: `${a}/${b} = ${c}/x`,
@@ -92,6 +95,7 @@ const generateFractionDivision = () => {
         id: `g6-frac-${Date.now()}`,
         topic: "Grade 6",
         subtopic: "Fraction Division",
+        type: "equation",
         difficulty: "practice",
         problemText: `Divide: (${a}/${b}) ÷ (${c}/${d}). Express as a fraction or decimal.`,
         initialEquation: `(${a}/${b}) ÷ (${c}/${d}) = x`,
@@ -109,6 +113,7 @@ const generateUnitRate = () => {
         id: `g6-rate-${Date.now()}`,
         topic: "Grade 6",
         subtopic: "Unit Rates",
+        type: "equation",
         difficulty: "practice",
         problemText: `If ${items} items cost $${total}, how much per item?`,
         initialEquation: `${total} / ${items} = x`,
@@ -126,6 +131,7 @@ const generateAreaOfPolygon = () => {
         id: `g6-area-${Date.now()}`,
         topic: "Grade 6",
         subtopic: "Area of Polygons",
+        type: "equation", // Could be visual later
         difficulty: "practice",
         problemText: `Find the area of a triangle with base ${base} and height ${height}:`,
         initialEquation: `(${base} × ${height}) / 2 = x`,
@@ -145,6 +151,7 @@ const generateWriteExpression = () => {
         id: `g6-expr-${Date.now()}`,
         topic: "Grade 6",
         subtopic: "Writing Expressions",
+        type: "equation",
         difficulty: "practice",
         problemText: `Evaluate: ${coefA}a + ${coefB}b when a = ${a} and b = ${b}`,
         initialEquation: `${coefA}(${a}) + ${coefB}(${b}) = x`,
@@ -161,6 +168,7 @@ const generateRationalNumbers = () => {
         id: `g6-rat-${Date.now()}`,
         topic: "Grade 6",
         subtopic: "Absolute Value",
+        type: "number-line", // Conceptual tag
         difficulty: "intro",
         problemText: `Find |${n}|:`,
         initialEquation: `|${n}| = x`,
@@ -180,6 +188,7 @@ const generateMeanMedian = () => {
         id: `g6-data-${Date.now()}`,
         topic: "Grade 6",
         subtopic: "Mean & Median",
+        type: "statistics",
         difficulty: "practice",
         problemText: `Find the mean of: ${values.join(', ')}`,
         initialEquation: `(${values.join(' + ')}) / ${count} = x`,
@@ -203,6 +212,7 @@ const generateIntegersTwoOp = () => {
         id: `g7-int-${Date.now()}`,
         topic: "Grade 7",
         subtopic: "Integer Operations",
+        type: "equation",
         difficulty: "practice",
         problemText: "Evaluate:",
         initialEquation: `${eq} = x`,
@@ -219,6 +229,7 @@ const generateProportion = () => {
         id: `g7-prop-${Date.now()}`,
         topic: "Grade 7",
         subtopic: "Solving Proportions",
+        type: "equation",
         difficulty: "practice",
         problemText: "Solve for x:",
         initialEquation: `x / ${a} = ${k}`,
@@ -238,6 +249,7 @@ const generatePercentage = () => {
         id: `g7-pct-${Date.now()}`,
         topic: "Grade 7",
         subtopic: "Percent Increase/Decrease",
+        type: "equation",
         difficulty: "practice",
         problemText: `Find ${percent}% ${increase ? 'more' : 'less'} than ${original}:`,
         initialEquation: `${original} ${increase ? '+' : '-'} (${original} × ${percent}/100) = x`,
@@ -254,6 +266,7 @@ const generateScaleFactor = () => {
         id: `g7-scale-${Date.now()}`,
         topic: "Grade 7",
         subtopic: "Scale Factors",
+        type: "equation",
         difficulty: "practice",
         problemText: `A drawing uses a scale of 1:${scale}. If the actual length is ${actualLength} cm, what is the drawing length?`,
         initialEquation: `${actualLength} / ${scale} = x`,
@@ -269,6 +282,7 @@ const generateCircleCircumference = () => {
         id: `g7-circ-${Date.now()}`,
         topic: "Grade 7",
         subtopic: "Circumference",
+        type: "equation",
         difficulty: "practice",
         problemText: `Find the circumference of a circle with radius ${r} (round to 2 decimal places):`,
         initialEquation: `2π(${r}) = x`,
@@ -284,6 +298,7 @@ const generateCircleArea = () => {
         id: `g7-circA-${Date.now()}`,
         topic: "Grade 7",
         subtopic: "Area of Circles",
+        type: "equation",
         difficulty: "practice",
         problemText: `Find the area of a circle with radius ${r} (round to 2 decimal places):`,
         initialEquation: `π(${r})² = x`,
@@ -300,6 +315,7 @@ const generateAnglePairs = () => {
         id: `g7-angle-${Date.now()}`,
         topic: "Grade 7",
         subtopic: "Supplementary Angles",
+        type: "equation",
         difficulty: "practice",
         problemText: `Two angles are supplementary. One is ${a}°. Find the other:`,
         initialEquation: `${a} + x = 180`,
@@ -315,6 +331,7 @@ const generateSimpleProbability = () => {
         id: `g7-prob-${Date.now()}`,
         topic: "Grade 7",
         subtopic: "Simple Probability",
+        type: "equation",
         difficulty: "intro",
         problemText: `A bag has ${total} marbles, ${favorable} are red. What is P(red) as a fraction?`,
         initialEquation: `${favorable}/${total} = x`,
@@ -335,6 +352,7 @@ const generateExponents = () => {
         id: `g8-exp-${Date.now()}`,
         topic: "Grade 8",
         subtopic: "Properties of Exponents",
+        type: "equation",
         difficulty: "practice",
         problemText: "Simplify (e.g., 2^5):",
         initialEquation: `${base}^${exp1} * ${base}^${exp2} = x`,
@@ -354,6 +372,7 @@ const generateSystemSubstitution = () => {
         id: `g8-sys-${Date.now()}`,
         topic: "Grade 8",
         subtopic: "Systems (Substitution)",
+        type: "equation",
         difficulty: "challenge",
         problemText: "Solve this system for x (and y):",
         initialEquation: `${a}x + ${b} = ${c}x + ${d}`,
@@ -400,6 +419,7 @@ const generateScientificNotation = () => {
         id: `g8-sci-${Date.now()}`,
         topic: "Grade 8",
         subtopic: "Scientific Notation",
+        type: "equation",
         difficulty: "practice",
         problemText: `Convert to standard form: ${coeff} × 10^${exp}`,
         initialEquation: `${coeff} × 10^${exp} = x`,
@@ -419,6 +439,7 @@ const generateSlopeFromPoints = () => {
         id: `g8-slope-${Date.now()}`,
         topic: "Grade 8",
         subtopic: "Slope",
+        type: "equation",
         difficulty: "practice",
         problemText: `Find the slope between (${x1}, ${y1}) and (${x2}, ${y2}):`,
         initialEquation: `(${y2} - ${y1}) / (${x2} - ${x1}) = x`,
@@ -437,6 +458,7 @@ const generateFunctionIO = () => {
         id: `g8-func-${Date.now()}`,
         topic: "Grade 8",
         subtopic: "Function Evaluation",
+        type: "equation",
         difficulty: "practice",
         problemText: `If f(x) = ${a}x ${bSign} ${Math.abs(b)}, find f(${input}):`,
         initialEquation: `${a}(${input}) ${bSign} ${Math.abs(b)} = x`,
@@ -455,6 +477,7 @@ const generateScatterPlotTrend = () => {
         id: `g8-scatter-${Date.now()}`,
         topic: "Grade 8",
         subtopic: "Line of Best Fit",
+        type: "graphing",
         difficulty: "practice",
         problemText: `A trend line is y = ${slope}x + ${intercept}. Predict y when x = ${xVal}:`,
         initialEquation: `${slope}(${xVal}) + ${intercept} = x`,
@@ -494,7 +517,7 @@ const generateOneStep = () => {
             eq = `x / ${a} = ${b}`;
             break;
     }
-    return { id: `alg1-l6-${Date.now()}`, topic: "Algebra 1", subtopic: "One-Step Equations", difficulty: "intro", problemText: "Solve for x:", initialEquation: eq, solution: x };
+    return { id: `alg1-l6-${Date.now()}`, topic: "Algebra 1", subtopic: "One-Step Equations", type: "equation", difficulty: "intro", problemText: "Solve for x:", initialEquation: eq, solution: x };
 };
 
 const generateTwoStep = () => {
@@ -505,7 +528,7 @@ const generateTwoStep = () => {
     const sign = b > 0 ? "+" : "-";
     const eq = `${a}x ${sign} ${Math.abs(b)} = ${c}`;
 
-    return { id: `alg1-l8-${Date.now()}`, topic: "Algebra 1", subtopic: "Two-Step Equations", difficulty: "practice", problemText: "Solve for x:", initialEquation: eq, solution: x };
+    return { id: `alg1-l8-${Date.now()}`, topic: "Algebra 1", subtopic: "Two-Step Equations", type: "equation", difficulty: "practice", problemText: "Solve for x:", initialEquation: eq, solution: x };
 };
 
 const generateDistribution = () => {
@@ -517,7 +540,7 @@ const generateDistribution = () => {
     const cSign = c > 0 ? "+" : "-";
     const bTerm = b === 1 ? "x" : b === -1 ? "-x" : `${b}x`;
 
-    return { id: `alg1-l10-${Date.now()}`, topic: "Algebra 1", subtopic: "Multi-Step (Distribution)", difficulty: "practice", problemText: "Solve for x:", initialEquation: `${a}(${bTerm} ${cSign} ${Math.abs(c)}) = ${d}`, solution: x };
+    return { id: `alg1-l10-${Date.now()}`, topic: "Algebra 1", subtopic: "Multi-Step (Distribution)", type: "equation", difficulty: "practice", problemText: "Solve for x:", initialEquation: `${a}(${bTerm} ${cSign} ${Math.abs(c)}) = ${d}`, solution: x };
 };
 
 const generateVariablesBothSides = () => {
@@ -534,7 +557,7 @@ const generateVariablesBothSides = () => {
         return `${t1} ${cons > 0 ? "+" : "-"} ${Math.abs(cons)}`;
     };
 
-    return { id: `alg1-l11-${Date.now()}`, topic: "Algebra 1", subtopic: "Variables on Both Sides", difficulty: "practice", problemText: "Solve for x:", initialEquation: `${format(a, b)} = ${format(c, d)}`, solution: x };
+    return { id: `alg1-l11-${Date.now()}`, topic: "Algebra 1", subtopic: "Variables on Both Sides", type: "equation", difficulty: "practice", problemText: "Solve for x:", initialEquation: `${format(a, b)} = ${format(c, d)}`, solution: x };
 };
 
 const generateInequality = () => {
@@ -557,6 +580,7 @@ const generateAbsoluteValue = () => {
         id: `alg1-abs-${Date.now()}`,
         topic: "Algebra 1",
         subtopic: "Absolute Value Equations",
+        type: "equation",
         difficulty: "challenge",
         problemText: "Solve (find one solution for x):",
         initialEquation: `|${a}x + ${b}| = ${c}`,
@@ -578,6 +602,7 @@ const generateSystemElimination = () => {
         id: `alg1-syse-${Date.now()}`,
         topic: "Algebra 1",
         subtopic: "Systems by Elimination",
+        type: "equation",
         difficulty: "challenge",
         problemText: `Solve for x: ${a1}x + ${b1}y = ${c1} and ${a2}x + ${b2}y = ${c2}`,
         initialEquation: `${a1}x + ${b1}y = ${c1}`,
@@ -595,6 +620,7 @@ const generateExponentialIntro = () => {
         id: `alg1-expg-${Date.now()}`,
         topic: "Algebra 1",
         subtopic: "Exponential Growth",
+        type: "equation",
         difficulty: "practice",
         problemText: `If a population starts at ${initial} and multiplies by ${base} each year, what is it after ${years} years?`,
         initialEquation: `${initial} × ${base}^${years} = x`,
@@ -616,6 +642,7 @@ const generateQuadraticIntro = () => {
         id: `alg1-quad-${Date.now()}`,
         topic: "Algebra 1",
         subtopic: "Solving Quadratics (Factoring)",
+        type: "equation",
         difficulty: "challenge",
         problemText: "Find one root of:",
         initialEquation: `x² ${bSign} ${Math.abs(b)}x ${cSign} ${Math.abs(c)} = 0`,
@@ -634,6 +661,7 @@ const generateMeanMedianMode = () => {
         id: `alg1-stat-${Date.now()}`,
         topic: "Algebra 1",
         subtopic: "Mean, Median, Mode",
+        type: "statistics",
         difficulty: "intro",
         problemText: `Find the mean of: ${values.join(', ')}`,
         initialEquation: `(${values.join(' + ')}) / ${count} = x`,
@@ -656,6 +684,7 @@ const generateDistance = () => {
         id: `geo-dist-${Date.now()}`,
         topic: "Geometry",
         subtopic: "Distance Formula",
+        type: "equation",
         difficulty: "practice",
         problemText: "Find d given d² = (x₂-x₁)² + (y₂-y₁)²",
         initialEquation: `d^2 = ${distSq}`,
@@ -673,6 +702,7 @@ const generateTriangleCongruence = () => {
         id: `geo-tri-${Date.now()}`,
         topic: "Geometry",
         subtopic: "Triangle Angles",
+        type: "visual", // Visual logic
         difficulty: "intro",
         problemText: `A triangle has angles ${a}° and ${b}°. Find the third angle:`,
         initialEquation: `${a} + ${b} + x = 180`,
@@ -691,6 +721,7 @@ const generateMidpoint = () => {
         id: `geo-mid-${Date.now()}`,
         topic: "Geometry",
         subtopic: "Midpoint Formula",
+        type: "equation",
         difficulty: "practice",
         problemText: `Find the x-coordinate of the midpoint of (${x1}, ${y1}) and (${x2}, ${y2}):`,
         initialEquation: `(${x1} + ${x2}) / 2 = x`,
@@ -724,6 +755,7 @@ const generateTrigBasic = () => {
         id: `geo-trig-${Date.now()}`,
         topic: "Geometry",
         subtopic: "SOH-CAH-TOA",
+        type: "equation",
         difficulty: "practice",
         problemText: `In a right triangle with opp=${opp}, adj=${adj}, hyp=${hyp}: Find ${ratio}(θ)`,
         initialEquation: `${ratio}(θ) = ${eq} = x`,
@@ -742,6 +774,7 @@ const generateSurfaceArea = () => {
         id: `geo-sa-${Date.now()}`,
         topic: "Geometry",
         subtopic: "Surface Area",
+        type: "equation",
         difficulty: "practice",
         problemText: `Find the surface area of a box: l=${l}, w=${w}, h=${h}`,
         initialEquation: `2(${l}×${w} + ${l}×${h} + ${w}×${h}) = x`,
@@ -759,6 +792,7 @@ const generateVolume = () => {
         id: `geo-vol-${Date.now()}`,
         topic: "Geometry",
         subtopic: "Volume of Cylinders",
+        type: "equation",
         difficulty: "practice",
         problemText: `Find the volume of a cylinder: r=${r}, h=${h} (round to 2 decimals):`,
         initialEquation: `π(${r})²(${h}) = x`,
@@ -776,6 +810,7 @@ const generateCircleProperties = () => {
         id: `geo-arc-${Date.now()}`,
         topic: "Geometry",
         subtopic: "Arc Length",
+        type: "equation",
         difficulty: "practice",
         problemText: `Find the arc length: radius=${r}, central angle=${theta}°:`,
         initialEquation: `(${theta}/360) × 2π(${r}) = x`,
@@ -795,6 +830,7 @@ const generateSimilarTriangles = () => {
         id: `geo-sim-${Date.now()}`,
         topic: "Geometry",
         subtopic: "Similar Triangles",
+        type: "visual",
         difficulty: "practice",
         problemText: `Two similar triangles have sides ${side1} and ${side2}. If another side of the smaller is ${unknownSide}, find the corresponding side:`,
         initialEquation: `${side1}/${side2} = ${unknownSide}/x`,
@@ -1026,72 +1062,70 @@ export const generateProblem = (course, unit, subtopic) => {
     return generateTwoStep();
 };
 
-export const imCurriculum = {
-    "Grade 6": {
-        "Unit 1: Area and Surface Area": ["Area of Polygons", "Surface Area of Prisms"],
-        "Unit 2: Introducing Ratios": ["Equivalent Ratios", "Ratio Tables"],
-        "Unit 3: Unit Rates and Percentages": ["Unit Rates", "Percentage of a Number"],
-        "Unit 4: Dividing Fractions": ["Fraction Division", "Mixed Number Division"],
-        "Unit 5: Arithmetic in Base Ten": ["Arithmetic Operations", "Decimal Operations"],
-        "Unit 6: Expressions and Equations": ["Writing Expressions", "One-Step Equations"],
-        "Unit 7: Rational Numbers": ["Absolute Value", "Comparing Rationals"],
-        "Unit 8: Data Sets and Distributions": ["Mean & Median", "Data Displays"],
-        "Unit 9: Putting It All Together": ["Arithmetic Operations", "Equivalent Ratios"]
-    },
-    "Grade 7": {
-        "Unit 1: Scale Drawings": ["Scale Factors", "Scaled Copies"],
-        "Unit 2: Introducing Proportional Relationships": ["Solving Proportions", "Constant of Proportionality"],
-        "Unit 3: Measuring Circles": ["Circumference", "Area of Circles"],
-        "Unit 4: Proportional Relationships and Percentages": ["Percent Increase/Decrease", "Solving Proportions"],
-        "Unit 5: Rational Number Arithmetic": ["Integer Operations", "Fraction Arithmetic"],
-        "Unit 6: Expressions, Equations, and Inequalities": ["Two-Step Equations", "Linear Inequalities"],
-        "Unit 7: Angles, Triangles, and Prisms": ["Supplementary Angles", "Triangle Angles"],
-        "Unit 8: Probability and Sampling": ["Simple Probability", "Compound Events"],
-        "Unit 9: Putting It All Together": ["Solving Proportions", "Integer Operations"]
-    },
-    "Grade 8": {
-        "Unit 1: Rigid Transformations and Congruence": ["Translations", "Reflections"],
-        "Unit 2: Dilations, Similarity, and Introducing Slope": ["Dilations", "Slope"],
-        "Unit 3: Linear Relationships": ["Slope-Intercept Form", "Linear Equations"],
-        "Unit 4: Linear Equations and Linear Systems": ["Systems (Substitution)", "Systems (Graphing)"],
-        "Unit 5: Functions and Volume": ["Function Evaluation", "Volume"],
-        "Unit 6: Associations in Data": ["Line of Best Fit", "Scatter Plots"],
-        "Unit 7: Exponents and Scientific Notation": ["Properties of Exponents", "Scientific Notation"],
-        "Unit 8: Pythagorean Theorem and Irrational Numbers": ["Pythagorean Theorem", "Irrational Numbers"],
-        "Unit 9: Putting It All Together": ["Linear Equations", "Properties of Exponents"]
-    },
-    "Algebra 1": {
-        "Unit 1: One-Variable Statistics": ["Mean, Median, Mode", "Box Plots"],
-        "Unit 2: Linear Equations, Inequalities, and Systems": [
-            "One-Step Equations",
-            "Two-Step Equations",
-            "Multi-Step (Distribution)",
-            "Variables on Both Sides",
-            "Linear Inequalities"
-        ],
-        "Unit 3: Two-Variable Statistics": ["Best Fit Lines", "Correlation"],
-        "Unit 4: Functions": ["Function Evaluation", "Domain and Range"],
-        "Unit 5: Introduction to Exponential Functions": ["Exponential Growth", "Exponential Decay"],
-        "Unit 6: Introduction to Quadratic Functions": ["Intro to Quadratics", "Vertex Form"],
-        "Unit 7: Quadratic Equations": ["Solving Quadratics (Factoring)", "Quadratic Formula"]
-    },
-    "Geometry": {
-        "Unit 1: Constructions and Rigid Transformations": ["Distance Formula", "Midpoint Formula"],
-        "Unit 2: Congruence": ["Triangle Angles", "Congruence Criteria"],
-        "Unit 3: Similarity": ["Similar Triangles", "Scale Factors"],
-        "Unit 4: Right Triangle Trigonometry": ["SOH-CAH-TOA", "Special Right Triangles"],
-        "Unit 5: Solid Geometry": ["Volume of Cylinders", "Surface Area"],
-        "Unit 6: Coordinate Geometry": ["Distance Formula", "Midpoint Formula"],
-        "Unit 7: Circles": ["Arc Length", "Circle Area"],
-        "Unit 8: Conditional Probability": ["Simple Probability", "Compound Events"]
-    },
-    "Algebra 2": {
-        "Unit 1: Sequences and Functions": ["Arithmetic Sequences", "Geometric Sequences"],
-        "Unit 2: Polynomials and Rational Functions": ["Factoring Quadratics", "Simplifying Rational Expressions"],
-        "Unit 3: Complex Numbers and Rational Exponents": ["Complex Arithmetic", "Rational Exponents"],
-        "Unit 4: Exponential Functions and Equations": ["Exponential Growth/Decay", "Logarithms Intro"],
-        "Unit 5: Transformations of Functions": ["Function Evaluation", "Reflections"],
-        "Unit 6: Trigonometric Functions": ["Unit Circle Values", "SOH-CAH-TOA"],
-        "Unit 7: Statistical Inferences": ["Mean, Median, Mode", "Simple Probability"]
-    }
+// Map specific units to their subtopics
+const manualUnitMappings = {
+    // Grade 6
+    "Unit 1: Area and Surface Area": ["Area of Polygons", "Surface Area of Prisms"],
+    "Unit 2: Introducing Ratios": ["Equivalent Ratios", "Ratio Tables"],
+    "Unit 3: Unit Rates and Percentages": ["Unit Rates", "Percentage of a Number"],
+    "Unit 4: Dividing Fractions": ["Fraction Division", "Mixed Number Division"],
+    "Unit 5: Arithmetic in Base Ten": ["Arithmetic Operations", "Decimal Operations"],
+    "Unit 6: Expressions and Equations": ["Writing Expressions", "One-Step Equations"],
+    "Unit 8: Data Sets and Distributions": ["Mean & Median", "Box Plots"],
+
+    // Grade 7
+    "Unit 1: Scale Drawings": ["Scale Factors", "Scale Drawings"],
+    "Unit 2: Introducing Proportional Relationships": ["Solving Proportions"],
+    "Unit 3: Measuring Circles": ["Circumference", "Area of Circles"],
+    "Unit 4: Proportional Relationships and Percentages": ["Percent Increase/Decrease"],
+    "Unit 5: Rational Number Arithmetic": ["Integer Operations"],
+    "Unit 6: Expressions, Equations, and Inequalities": ["Two-Step Equations", "Inequalities"],
+    "Unit 7: Angles, Triangles, and Prisms": ["Supplementary Angles", "Triangle Angles", "Surface Area"],
+    "Unit 8: Probability and Sampling": ["Simple Probability"],
+
+    // Grade 8
+    "Unit 1: Rigid Transformations and Congruence": ["Similar Triangles", "Transformations"],
+    "Unit 2: Dilations, Similarity, and Introducing Slope": ["Slope", "Similar Triangles"],
+    "Unit 3: Linear Relationships": ["Slope-Intercept Form"],
+    "Unit 4: Linear Equations and Linear Systems": ["Systems (Substitution)", "Systems (Elimination)"],
+    "Unit 5: Functions and Volume": ["Function Evaluation", "Volume of Cylinders"],
+    "Unit 6: Associations in Data": ["Line of Best Fit"],
+    "Unit 7: Exponents and Scientific Notation": ["Properties of Exponents", "Scientific Notation"],
+    "Unit 8: Pythagorean Theorem and Irrational Numbers": ["Pythagorean Theorem"],
+
+    // Algebra 1
+    "Unit 1: One-Variable Statistics": ["Mean, Median, Mode"],
+    "Unit 2: Linear Equations, Inequalities, and Systems": ["One-Step Equations", "Two-Step Equations", "Variables on Both Sides", "Systems by Elimination", "Linear Inequalities"],
+    "Unit 5: Introduction to Exponential Functions": ["Exponential Growth"],
+    "Unit 7: Quadratic Equations": ["Solving Quadratics (Factoring)", "Quadratic Formula"],
+
+    // Geometry
+    "Unit 1: Constructions and Rigid Transformations": ["Triangle Congruence"],
+    "Unit 2: Congruence": ["Triangle Congruence"],
+    "Unit 3: Similarity": ["Similar Triangles"],
+    "Unit 4: Right Triangle Trigonometry": ["SOH-CAH-TOA"],
+    "Unit 5: Solid Geometry": ["Surface Area", "Volume"],
+    "Unit 6: Coordinate Geometry": ["Distance Formula", "Midpoint Formula"],
+    "Unit 7: Circles": ["Arc Length"],
+
+    // Algebra 2
+    "Unit 1: Sequences and Functions": ["Arithmetic Sequences"],
+    "Unit 2: Polynomials and Rational Functions": ["Factoring Quadratics", "Simplifying Rational Expressions"],
+    "Unit 3: Complex Numbers and Rational Exponents": ["Complex Arithmetic"],
+    "Unit 4: Exponential Equations and Logarithms": ["Exponential Growth/Decay", "Logarithms Intro"],
+    "Unit 6: Trigonometric Functions": ["Unit Circle Values"]
 };
+
+// Build the full curriculum object
+export const imCurriculum = {};
+
+// 1. Initialize with all courses/units from JSON
+Object.keys(curriculumData).forEach(course => {
+    imCurriculum[course] = {};
+    if (Array.isArray(curriculumData[course])) {
+        curriculumData[course].forEach(unit => {
+            // Use manual mapping if exists, otherwise default to "General Practice" (Generative)
+            imCurriculum[course][unit] = manualUnitMappings[unit] || ["General Practice"];
+        });
+    }
+});

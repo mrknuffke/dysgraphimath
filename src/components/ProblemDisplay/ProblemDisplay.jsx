@@ -1,5 +1,6 @@
 import React from 'react';
-import './ProblemDisplay.css'; // We'll create this CSS file next
+import './ProblemDisplay.css';
+import VisualDisplay from '../VisualDisplay/VisualDisplay'; // Import new component
 
 const ProblemDisplay = ({ problem }) => {
     return (
@@ -13,7 +14,12 @@ const ProblemDisplay = ({ problem }) => {
             <div className="problem-instruction" style={{ textAlign: "center", fontSize: "1.2rem", color: "#666", marginBottom: "0.5rem" }}>
                 {problem.problemText}
             </div>
-            <div className="problem-equation">{problem.initialEquation}</div>
+
+            {problem.type === "visual" ? (
+                <VisualDisplay problem={problem} />
+            ) : (
+                <div className="problem-equation">{problem.initialEquation}</div>
+            )}
         </div>
     );
 };

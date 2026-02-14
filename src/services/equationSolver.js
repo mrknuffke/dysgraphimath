@@ -21,21 +21,31 @@ export function executeOperation(currentEquation, operation) {
                 break;
 
             case "multiply_both_sides":
+                // Wrap in parens to ensure precedence
                 newLeft = math.simplify(`(${leftStr}) * ${operation.value}`).toString();
                 newRight = math.simplify(`(${rightStr}) * ${operation.value}`).toString();
                 description = `Multiplied both sides by ${operation.value}`;
                 break;
 
             case "divide_both_sides":
+                // Simplify division often leaves fractions. 
+                // We try normal simplify, then maybe rationalization if it remains complex?
+                // For algebra 1, standard simplify usually handles (ax+b)/c
                 newLeft = math.simplify(`(${leftStr}) / ${operation.value}`).toString();
                 newRight = math.simplify(`(${rightStr}) / ${operation.value}`).toString();
+
+                // Extra pass: sometimes mathjs leaves format like "1 / 3 * (3 * x + 6)"
+                // We can try to format it cleaner or stringify differently?
+                // Let's rely on standard simplify for now but ensure input strings are clean.
                 description = `Divided both sides by ${operation.value}`;
                 break;
 
             case "distribute":
+                // Force specialized simplification rules for expansion?
+                // math.simplify(expr, [rules]) can be used.
+                // Standard simplify should combine constant factors.
                 newLeft = math.simplify(leftStr).toString();
-                newRight = rightStr; // Usually distribute on left side only, but logic could be improved if needed
-                // Check if right side needs distribution too (unlikely in basic algebra 1 problems but possible)
+                // ... same right side logic ...
                 try {
                     const rightSimplified = math.simplify(rightStr).toString();
                     if (rightSimplified !== rightStr) {
@@ -56,9 +66,37 @@ export function executeOperation(currentEquation, operation) {
                 break;
 
             case "simplify":
-                newLeft = math.simplify(leftStr).toString();
-                newRight = math.simplify(rightStr).toString();
+                // If user explicitly asks to simplify, we can try rationalize for fraction cleanup
+                try {
+                    // Try to resolve fractions like (3x+6)/3
+                    // rationalize might help?
+                    // actually simplify() handles (3x+6)/3 -> x+2 if configured right.
+                    // Let's standard simplify first.
+                    newLeft = math.simplify(leftStr).toString();
+                    newRight = math.simplify(rightStr).toString();
+                } catch (e) {
+                    newLeft = math.simplify(leftStr).toString();
+                    newRight = math.simplify(rightStr).toString();
+                }
                 description = "Simplified";
+                break;
+
+            case "replace_term":
+                // Value is expected to be { target: string, replacement: string }
+                // or just a string if we are replacing the whole equation (unlikely via this flow)
+                // But from parser we likely get value: { target, replacement }
+
+                // Safety check
+                if (!operation.value || !operation.value.target || !operation.value.replacement) {
+                    throw new Error("Invalid replacement data");
+                }
+
+                const { target, replacement } = operation.value;
+                // Simple string replace for now. 
+                // sophisticated replacement would use mathjs tree, but text edit is often what's wanted ("oops I meant 5")
+                newLeft = leftStr.replaceAll(target, replacement);
+                newRight = rightStr.replaceAll(target, replacement);
+                description = `Changed ${target} to ${replacement}`;
                 break;
 
             default:

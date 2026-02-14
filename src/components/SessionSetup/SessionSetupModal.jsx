@@ -17,8 +17,21 @@ const SessionSetupModal = ({ onSetupComplete }) => {
 
     const { isRecording, startRecording, stopRecording } = useAudioRecorder();
 
-    const handleMagicSubmit = () => {
+    const suggestions = [
+        { label: "Solve a Linear Equation", action: "custom", value: "2x + 5 = 15", icon: "🔢" },
+        { label: "Graphing Practice", action: "custom", value: "y = 2x - 4", icon: "📈" },
+        { label: "Draw a Problem", action: "draw", value: null, icon: "✏️" },
+        { label: "Try a Word Problem", action: "magic", value: "Algebra word problem involving age", icon: "🧠" },
+    ];
+
+
+    const handleMagicSubmit = async () => {
         if (!magicInput.trim()) return;
+
+        // If it looks like a direct command or topic, we can try to generate a problem
+        // For now, pass to App.jsx to handle routing, BUT if we want to generate here:
+        // We can check if it's a "create/generate" intent.
+
         onSetupComplete({ action: "magic", query: magicInput });
     };
 
@@ -33,7 +46,9 @@ const SessionSetupModal = ({ onSetupComplete }) => {
                     const { transcribeAudio, isAIReady } = await import('../../services/intentParser');
 
                     if (!isAIReady()) {
-                        setStatusMessage("Error: API Key missing.");
+                        // Fallback: If no intent parser key, try the Gemini Service key or just proceed
+                        // But here we are just transcribing.
+                        setStatusMessage("transcription not available without key");
                         setIsTranscribing(false);
                         return;
                     }
@@ -256,6 +271,33 @@ const SessionSetupModal = ({ onSetupComplete }) => {
                         <button className="manual-link" onClick={() => setMode('manual')}>
                             I'll choose manually
                         </button>
+
+                        <div className="suggestions-section">
+                            <p className="upload-divider">Need ideas?</p>
+                            <div className="suggestion-chips">
+                                {suggestions.map((s, i) => (
+                                    <button
+                                        key={i}
+                                        className="suggestion-chip"
+                                        onClick={() => {
+                                            if (s.action === 'magic') {
+                                                setMagicInput(s.value);
+                                                handleMagicSubmit();
+                                            } else {
+                                                onSetupComplete({
+                                                    action: s.action,
+                                                    initialValue: s.value,
+                                                    skipModal: true // Auto-load if it's a direct equation
+                                                });
+                                            }
+                                        }}
+                                    >
+                                        <span className="suggestion-icon">{s.icon}</span>
+                                        {s.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
                     </>
                 ) : (
                     <>

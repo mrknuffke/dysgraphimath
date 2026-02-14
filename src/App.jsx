@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Pencil, Moon, Sun, Sparkles, Library, Printer, Bot, NotebookPen, TrendingUp, PlusCircle, Info } from 'lucide-react'
+import { Pencil, Moon, Sun, Sparkles, Library, Printer, Bot, NotebookPen, TrendingUp, PlusCircle, Info, Type, BookOpen, Lightbulb } from 'lucide-react'
 import ProblemDisplay from './components/ProblemDisplay/ProblemDisplay'
 import StepsDisplay from './components/StepsDisplay/StepsDisplay'
 import ControlPanel from './components/ControlPanel/ControlPanel'
@@ -13,26 +13,42 @@ import SessionSetupModal from './components/SessionSetup/SessionSetupModal'
 import CompletionModal from './components/CompletionModal/CompletionModal'
 import SolveModal from './components/SolveModal/SolveModal'
 import DrawSolveModal from './components/DrawSolveModal/DrawSolveModal'
-import AboutModal from './components/AboutModal/AboutModal' // New
+import SettingsModal from './components/SettingsModal/SettingsModal' // [NEW]
+import AboutModal from './components/AboutModal/AboutModal'
+import FocusGuard from './components/FocusMode/FocusGuard' // [NEW] Focus Mode
+import VisualDisplay from './components/VisualDisplay/VisualDisplay';
 import { executeOperation, checkSolved } from './services/equationSolver'
 import { parseVoiceCommand } from './services/operationParser'
 import { generateProblem } from './services/problemGenerator'
+import { generateSessionPDF } from './services/SessionManager'
 import { useAudioRecorder } from './utils/useAudioRecorder'
 import { updateProgress } from './utils/progressTracker'
 import problemBank from './data/problemBank.json'
 import { useDarkMode } from './utils/useDarkMode'
-import { generateBlankGridPDF, generateSolutionPDF, generateSessionPDF } from './utils/pdfGenerator'
+import { generateBlankGridPDF, generateSolutionPDF } from './utils/pdfGenerator'
 import { speakText } from './services/ttsService'
 import { extractEquation } from './services/ocrService'
 import * as math from 'mathjs' // Re-enabling mathjs
 import './App.css'
 
+import ReferencePanel from './components/ReferencePanel/ReferencePanel' // [NEW]
+
 function App() {
   // --- State ---
   const [currentProblem, setCurrentProblem] = useState(null);
+  const [problemQueue, setProblemQueue] = useState([]); // [NEW] Queue for multi-problem sets
   const [steps, setSteps] = useState([]);
   const [currentEquation, setCurrentEquation] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  // State for new features
+  const [showSettings, setShowSettings] = useState(false);
+  const [showRefPanel, setShowRefPanel] = useState(false); // [NEW] Reference Panel
+  const [visualSettings, setVisualSettings] = useState({
+    useDyslexicFont: false,
+    lineHeight: 1.5,
+    syntaxHighlighting: false,
+    backgroundStyle: 'plain' // [NEW] plain, grid, dots
+  });
 
   // UI Visibility State
   const [showOperationPanel, setShowOperationPanel] = useState(false);
@@ -44,6 +60,7 @@ function App() {
   const [showSessionSetup, setShowSessionSetup] = useState(true);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [showAbout, setShowAbout] = useState(false); // New State
+  const [showSessionSummary, setShowSessionSummary] = useState(false);
 
   // Session/Problem State
   const [isSolved, setIsSolved] = useState(false);
@@ -76,9 +93,48 @@ function App() {
     setShowSolveModal(false);
   }
 
+  // --- Multi-Problem Queue Logic ---
+  const handleProblemComplete = () => {
+    // 1. Add current to session history (handled by explicit solve usually, but ensure it's saved)
+    const updatedSession = [...sessionProblems];
+    // (Note: `handleExplicitSolve` already adds to sessionProblems. We just need to handle the UI flow here.)
+
+    // 2. Check Queue
+    if (problemQueue.length > 0) {
+      if (confirm(`Problem Complete! Ready for the next problem? (${problemQueue.length} remaining)`)) {
+        const nextProblem = problemQueue[0];
+        const remaining = problemQueue.slice(1);
+        setProblemQueue(remaining);
+        loadProblem(nextProblem);
+      } else {
+        // User wants to pause/stop
+        setShowCompletionModal(false);
+        setShowSessionSetup(true);
+      }
+    } else {
+      // Standard finish
+      setShowCompletionModal(true);
+    }
+  };
+
+  // Overwrite the specific "Next Problem" handler passed to CompletionModal
+  function handleNextProblem() {
+    if (problemQueue.length > 0) {
+      const nextProblem = problemQueue[0];
+      setProblemQueue(problemQueue.slice(1));
+      loadProblem(nextProblem);
+    } else {
+      // Default behavior: New random/custom
+      setShowCompletionModal(false);
+      setIsSolved(false);
+      setSteps([]);
+      setShowSessionSetup(true);
+    }
+  }
+
   function createCustomProblem(equation) {
     return {
-      id: `custom-${Date.now()}`,
+      id: `custom-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       topic: "Custom",
       subtopic: "User Entry",
       difficulty: "custom",
@@ -94,17 +150,76 @@ function App() {
     if (intent && intent.action === "cancel") return;
 
     if (intent) {
-      if (intent.action === "custom") {
-        console.log("Action: custom", intent); // DEBUG
-        // Redundancy Fix: If we have a confident equation (contains =), load directly
-        if (intent.skipModal && intent.initialValue && intent.initialValue.includes('=')) {
-          console.log("Skipping modal for custom problem"); // DEBUG
-          const problem = createCustomProblem(intent.initialValue);
-          loadProblem(problem);
-        } else {
-          setInitialCustomValue(intent.initialValue || "");
-          setInitialCustomMode("type");
-          setShowCustomProblem(true);
+      if (intent.action === "custom" || intent.action === "analyze-file") {
+        let inputData = intent.initialValue || intent.fileData || "";
+
+        // Multi-Problem Detection (Simple Heuristic: split by newlines)
+        // If input has multiple lines that look like equations, queue them.
+        const lines = inputData.split(/\n/).map(l => l.trim()).filter(l => l.length > 0);
+
+        if (lines.length > 1 && intent.skipModal) {
+          // Queue Mode
+          const problems = lines.map(line => createCustomProblem(line));
+          const first = problems[0];
+          const rest = problems.slice(1);
+
+          setProblemQueue(rest);
+          loadProblem(first);
+          return;
+        }
+
+        // ... existing logic for single problem ...
+        if (intent.action === "custom") {
+          // Redundancy Fix: If we have a confident equation (contains =), load directly
+          if (intent.skipModal && intent.initialValue && intent.initialValue.includes('=')) {
+            // Check for multiple equations separated by newline in the "initialValue" too
+            const potentialMulti = intent.initialValue.split('\n').filter(l => l.trim().length > 0);
+            if (potentialMulti.length > 1) {
+              const problems = potentialMulti.map(l => createCustomProblem(l));
+              setProblemQueue(problems.slice(1));
+              loadProblem(problems[0]);
+              return;
+            }
+
+            console.log("Skipping modal for custom problem"); // DEBUG
+            const problem = createCustomProblem(intent.initialValue);
+            loadProblem(problem);
+          } else {
+            setInitialCustomValue(intent.initialValue || "");
+            setInitialCustomMode("type");
+            setShowCustomProblem(true);
+          }
+        } else if (intent.action === "analyze-file") {
+          // ... file handling ...
+          if (intent.mimeType === 'text/plain') {
+            // If it's a huge block of text, try to split
+            const lines = intent.fileData.split('\n').filter(l => l.trim());
+            if (lines.length > 1) {
+              // Ask user? For now, just load first and queue rest if they look like math
+              // Simplified: Just pre-fill modal for single problem to be safe, 
+              // OR we could implement a "Parse Queue" modal. 
+              // Sticking to single for text upload to allow editing, UNLESS explicit multi-problem intent
+            }
+
+            setInitialCustomValue(intent.fileData || "");
+            setInitialCustomMode("type");
+            setShowCustomProblem(true);
+            return;
+          }
+
+          setIsProcessing(true);
+          try {
+            const equation = await extractEquation(intent.fileData, intent.mimeType);
+            setInitialCustomValue(equation);
+            setShowCustomProblem(true);
+          } catch (error) {
+            alert("Could not analyze file. Please try again or type manually.");
+            console.error(error);
+            setInitialCustomValue("");
+            setShowCustomProblem(true);
+          } finally {
+            setIsProcessing(false);
+          }
         }
       } else if (intent.action === "draw") {
         setInitialCustomValue("");
@@ -112,74 +227,35 @@ function App() {
         setShowCustomProblem(true);
       } else if (intent.action === "library") {
         setShowLibrary(true);
-      } else if (intent.action === "analyze-file") {
-        console.log("Action: analyze-file", intent); // DEBUG
-        // Crash Fix: Handle text input directly without OCR
-        if (intent.mimeType === 'text/plain') {
-          console.log("Handling text/plain directly"); // DEBUG
-          // Treating text upload as a custom problem input
-          // We show the modal so they can verify/edit the text
-          setInitialCustomValue(intent.fileData || "");
-          setInitialCustomMode("type");
-          setShowCustomProblem(true);
-          return;
-        }
-
-        setIsProcessing(true);
-        try {
-          const equation = await extractEquation(intent.fileData, intent.mimeType);
-          setInitialCustomValue(equation);
-          setShowCustomProblem(true);
-        } catch (error) {
-          alert("Could not analyze file. Please try again or type manually.");
-          console.error(error);
-          setInitialCustomValue("");
-          setShowCustomProblem(true);
-        } finally {
-          setIsProcessing(false);
-        }
       } else if (intent.action === "magic") {
+        // ... existing magic logic ...
         console.log("Action: magic", intent.query); // DEBUG
         setIsProcessing(true);
-        import('./services/intentParser').then(async ({ parseSessionIntent }) => {
+
+        // Dynamic import for Gemini Service
+        import('./services/geminiService').then(async ({ generateMathProblem }) => {
           try {
-            const result = await parseSessionIntent(intent.query);
-            console.log("Intent Parser Result:", result); // DEBUG
-            setIsProcessing(false);
+            const isEquation = /[=<>]/.test(intent.query) || /^[\d\w\s\+\-\*\/]+$/.test(intent.query) && intent.query.length < 15;
 
-            if (result) {
-              // Priority override: If the user typed an equation, handle it as custom
-              // This prevents "2x=4" from generating a random Algebra problem
-              if (intent.query.includes('=') || result.action === "custom") {
-                const equation = result.equation || intent.query;
-                handleSetupComplete({
-                  action: "custom",
-                  initialValue: equation,
-                  skipModal: equation.includes('=') // Auto-skip if it looks like an equation
-                });
-                return;
-              }
-
-              handleSetupComplete(result);
-            } else {
-              // Fallback for unrecognized intent, assume custom
-              console.log("Fallback to custom"); // DEBUG
-              const autoSkip = intent.query.includes('=');
+            if (isEquation && intent.query.includes('=')) {
               handleSetupComplete({
                 action: "custom",
                 initialValue: intent.query,
-                skipModal: autoSkip
+                skipModal: true
               });
+              setIsProcessing(false);
+              return;
             }
+
+            // Call AI
+            const problem = await generateMathProblem(intent.query);
+            loadProblem(problem);
           } catch (err) {
-            console.error(err);
+            console.error("AI Gen Error:", err);
+            alert("Could not generate problem. Please try again.");
+          } finally {
             setIsProcessing(false);
-            handleSetupComplete({ action: "custom", initialValue: intent.query });
           }
-        }).catch(err => {
-          console.error("Failed to load intent parser:", err);
-          setIsProcessing(false);
-          handleSetupComplete({ action: "custom", initialValue: intent.query });
         });
       } else if (intent.course) {
         const problem = generateProblem(intent.course, intent.unit, intent.subtopic);
@@ -187,6 +263,22 @@ function App() {
       }
     }
   }
+
+  // Apply Visual Settings
+  useEffect(() => {
+    document.body.style.fontFamily = visualSettings.useDyslexicFont ? 'OpenDyslexic, sans-serif' : '';
+    document.body.style.lineHeight = visualSettings.lineHeight;
+    // Syntax highlighting handled in components via context or prop (simplest is prop drill or just CSS class injection on body for global overrides?)
+    // Actually, standard math display components need to respect this. 
+    // For now, let's just apply the body classes.
+    if (visualSettings.useDyslexicFont) {
+      document.body.classList.add('dyslexic-font');
+    } else {
+      document.body.classList.remove('dyslexic-font');
+    }
+
+    document.documentElement.style.setProperty('--math-line-height', visualSettings.lineHeight);
+  }, [visualSettings]);
 
   // Deep linking logic
   useEffect(() => {
@@ -445,6 +537,15 @@ function App() {
     setShowSessionSetup(true);
   }
 
+  function handleHint() {
+    if (!currentProblem) return;
+
+    // Simple alert for now, or use a customized Toast/Modal
+    const hints = currentProblem.hints || ["Try to isolate the variable.", "Check your arithmetic."];
+    const randomHint = hints[Math.floor(Math.random() * hints.length)];
+    alert(`💡 Hint: ${randomHint}`);
+  }
+
   return (
     <div className={`app-container ${isDarkMode ? 'dark-mode' : ''}`}>
       <header className="app-header">
@@ -453,12 +554,18 @@ function App() {
           <h1>DysgraphiMath</h1>
         </div>
         <div className="header-controls">
-          {sessionProblems.length > 0 && <span className="session-badge">{sessionProblems.length} Solved</span>}
+          {sessionProblems.length > 0 && (
+            <button className="nav-btn session-badge" onClick={() => setShowSessionSummary(true)} title="End Session & Report">
+              <span style={{ fontWeight: 'bold' }}>{sessionProblems.length} Solved (End)</span>
+            </button>
+          )}
           <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
             {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
           </button>
+          <button className="nav-btn" onClick={() => setShowSettings(true)} title="Visual Settings"><Type size={16} /></button>
           <button className="nav-btn" onClick={() => setShowCustomProblem(true)}><PlusCircle size={16} /> New Problem</button>
           <button className="nav-btn" onClick={() => setShowSessionSetup(true)}><Sparkles size={16} /> Magic Start</button>
+          <button className="nav-btn" onClick={() => setShowRefPanel(true)} title="Formula Sheet"><BookOpen size={16} /> Ref</button>
           <button className="nav-btn" onClick={() => setShowLibrary(true)}><Library size={16} /> Library</button>
           <button className="nav-btn" onClick={generateBlankGridPDF} title="Print Blank Grid"><Printer size={16} /> Grid</button>
           <button className="nav-btn tutor-btn" onClick={() => setShowTutor(true)}><Bot size={16} /> Ask Tutor</button>
@@ -484,9 +591,9 @@ function App() {
       {showCompletionModal && (
         <CompletionModal
           problems={sessionProblems}
-          onNextProblem={handleNextProblem}
+          onNextProblem={handleNextProblem} // Modified to check queue
           onFinishSession={handleFinishSession}
-          onNext={handleNextProblem}
+          onNext={handleNextProblem} // Redundant prop often used
           onFinish={handleFinishSession}
           onClose={() => setShowCompletionModal(false)}
           studentName={studentName}
@@ -496,7 +603,7 @@ function App() {
 
       <main className="main-content-centered">
         {currentProblem ? (
-          <div className="workspace">
+          <div className={`workspace bg-${visualSettings.backgroundStyle}`}>
             <ProblemDisplay
               problem={currentProblem}
               isSolved={isSolved}
@@ -505,18 +612,28 @@ function App() {
               onSpeakProblem={() => speakText(currentProblem?.text)}
             />
 
-            {viewMode === 'steps' ? (
+            {/* Dynamic Problem View based on Type */}
+            {(currentProblem.type === 'visual' || currentProblem.type === 'geometry') ? (
+              <VisualDisplay
+                problem={currentProblem}
+                onUpdate={(data) => {
+                  // Optional: auto-save visual data to session state if needed
+                  console.log("Visual update:", data);
+                }}
+              />
+            ) : (currentProblem.type === 'graphing' || viewMode === 'graph') ? (
+              <GraphDisplay
+                currentEquation={currentEquation}
+                history={steps}
+                problem={currentProblem}
+              />
+            ) : (
               <StepsDisplay
                 steps={steps}
                 currentEquation={currentEquation}
                 isSolved={isSolved}
                 problem={currentProblem}
-              />
-            ) : (
-              <GraphDisplay
-                currentEquation={currentEquation}
-                history={steps}
-                problem={currentProblem}
+                onOperation={handleManualOperation} // [NEW] Connect drag-and-drop
               />
             )}
 
@@ -542,7 +659,8 @@ function App() {
               canUndo={steps.length > 0}
               onReadAloud={() => speakText(currentEquation)}
               onShowSolve={() => setShowSolveModal(true)}
-              onShowDraw={() => setShowDrawSolveModal(true)} // New prop connected
+              onShowDraw={() => setShowDrawSolveModal(true)}
+              onHint={handleHint} // [NEW] Link hint
             />
           </div>
         ) : (
@@ -608,7 +726,56 @@ function App() {
         />
       )}
 
+      {showSessionSummary && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h2>Session Complete</h2>
+            <div className="form-group">
+              <label>Student Name (for Report):</label>
+              <input
+                type="text"
+                value={studentName}
+                onChange={e => setStudentName(e.target.value)}
+                placeholder="Enter name..."
+                className="param-input"
+              />
+            </div>
+            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
+              <button onClick={() => setShowSessionSummary(false)} className="action-btn secondary">
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  generateSessionPDF(sessionProblems, studentName);
+                  setShowSessionSummary(false);
+                  setSessionProblems([]); // Clear session after download
+                }}
+                className="action-btn primary"
+              >
+                Download PDF Report
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <SettingsModal
+        isOpen={showSettings}
+        onClose={() => setShowSettings(false)}
+        settings={visualSettings}
+        onUpdateSettings={(key, val) => setVisualSettings(prev => ({ ...prev, [key]: val }))}
+      />
+
       {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
+
+      {/* Focus Mode Guard */}
+      <FocusGuard />
+
+      <ReferencePanel
+        isOpen={showRefPanel}
+        onClose={() => setShowRefPanel(false)}
+        problem={currentProblem}
+      />
     </div>
   )
 }

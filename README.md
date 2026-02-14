@@ -3,8 +3,12 @@
 A smart digital math notebook designed to assist students with dysgraphia.
 
 ## Features
-*   **Smart Grid**: Auto-aligning grid for vertical arithmetic.
-*   **AI Assistant**: Upload images or use voice commands to set up problems automatically (powered by Google Gemini).
+*   **Curriculum Aligned**: Full support for Illustrative Mathematics (Grades 6-8, Algebra 1/2, Geometry).
+*   **Accessible Design**: OpenDyslexic font support, adjustable spacing, and high-contrast visuals.
+*   **Digital Session Reports**: Generate PDF reports of student work, including steps and thinking.
+*   **AI-Powered**: "Magic Start" generates problems on demand; Voice-to-Math transcription.
+*   **Scaffolded Learning**: Built-in Reference Shelf and Hint system.
+*   **iPad Ready**: Installable as a PWA for a distration-free, app-like experience.
 *   **Tutor Mode**: An AI tutor that understands the context of your grid and guides you through problems.
 *   **Tools**: Built-in calculator and PDF export for submitting work.
 

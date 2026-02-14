@@ -1,98 +1,660 @@
 {
-    "Linear Equations": [
-        {
-            "id": "le-001",
-            "problemText": "Solve: x + 7 = 15",
-            "initialEquation": "x + 7 = 15",
-            "solution": 8,
-            "topic": "Linear Equations",
-            "subtopic": "One-Step",
-            "difficulty": "intro",
-            "hints": [
-                "What operation would isolate x?",
-                "You need to undo the addition of 7"
-            ]
-        },
-        {
-            "id": "le-002",
-            "problemText": "Solve: 3x = 21",
-            "initialEquation": "3x = 21",
-            "solution": 7,
-            "topic": "Linear Equations",
-            "subtopic": "One-Step",
-            "difficulty": "intro"
-        },
-        {
-            "id": "le-003",
-            "problemText": "Solve: 2x + 5 = 17",
-            "initialEquation": "2x + 5 = 17",
-            "solution": 6,
-            "topic": "Linear Equations",
-            "subtopic": "Two-Step",
-            "difficulty": "practice"
-        },
-        {
-            "id": "le-004",
-            "problemText": "Solve: 4x - 3 = 2x + 9",
-            "initialEquation": "4x - 3 = 2x + 9",
-            "solution": 6,
-            "topic": "Linear Equations",
-            "subtopic": "Variables Both Sides",
-            "difficulty": "challenge"
-        },
-        {
-            "id": "le-005",
-            "problemText": "Solve: x - 4 = 10",
-            "initialEquation": "x - 4 = 10",
-            "solution": 14,
-            "topic": "Linear Equations",
-            "subtopic": "One-Step",
-            "difficulty": "intro"
-        },
-        {
-            "id": "le-006",
-            "problemText": "Solve: x / 2 = 5",
-            "initialEquation": "x / 2 = 5",
-            "solution": 10,
-            "topic": "Linear Equations",
-            "subtopic": "One-Step",
-            "difficulty": "intro"
-        },
-        {
-            "id": "le-007",
-            "problemText": "Solve: 3x - 7 = 8",
-            "initialEquation": "3x - 7 = 8",
-            "solution": 5,
-            "topic": "Linear Equations",
-            "subtopic": "Two-Step",
-            "difficulty": "practice"
-        },
-        {
-            "id": "le-008",
-            "problemText": "Solve: 2(x + 3) = 10",
-            "initialEquation": "2(x + 3) = 10",
-            "solution": 2,
-            "topic": "Linear Equations",
-            "subtopic": "Multi-Step",
-            "difficulty": "practice"
-        },
-        {
-            "id": "le-009",
-            "problemText": "Solve: 5x + 3 = 3x + 11",
-            "initialEquation": "5x + 3 = 3x + 11",
-            "solution": 4,
-            "topic": "Linear Equations",
-            "subtopic": "Variables Both Sides",
-            "difficulty": "challenge"
-        },
-        {
-            "id": "le-010",
-            "problemText": "Solve: 2x + 3 + x = 12",
-            "initialEquation": "2x + 3 + x = 12",
-            "solution": 3,
-            "topic": "Linear Equations",
-            "subtopic": "Multi-Step",
-            "difficulty": "practice"
-        }
-    ]
+    "Grade 6": {
+        "Unit 1: Area and Surface Area": [
+            {
+                "id": "g6-u1-static-1",
+                "topic": "Grade 6",
+                "subtopic": "Area of Parallelograms",
+                "type": "visual",
+                "difficulty": "intro",
+                "problemText": "Find the area of a parallelogram with base 6 and height 4.",
+                "initialEquation": "6 * 4 = x",
+                "solution": 24,
+                "visualData": {
+                    "points": [
+                        {
+                            "x": 0,
+                            "y": 0
+                        },
+                        {
+                            "x": 6,
+                            "y": 0
+                        },
+                        {
+                            "x": 8,
+                            "y": 4
+                        },
+                        {
+                            "x": 2,
+                            "y": 4
+                        }
+                    ],
+                    "lines": [],
+                    "shapes": []
+                }
+            }
+        ],
+        "Unit 2: Introducing Ratios": [
+            {
+                "id": "g6-u2-static-1",
+                "topic": "Grade 6",
+                "subtopic": "Ratio Concepts",
+                "type": "equation",
+                "difficulty": "intro",
+                "problemText": "For every 2 red marbles, there are 3 blue marbles. If there are 8 red marbles, how many blue marbles are there?",
+                "initialEquation": "2/3 = 8/x",
+                "solution": 12
+            }
+        ],
+        "Unit 3: Unit Rates and Percentages": [
+            {
+                "id": "g6-u3-static-1",
+                "topic": "Grade 6",
+                "subtopic": "Unit Price",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "If 4 tickets cost $200, what is the cost per ticket?",
+                "initialEquation": "200 / 4 = x",
+                "solution": 50
+            }
+        ],
+        "Unit 4: Dividing Fractions": [
+            {
+                "id": "g6-u4-static-1",
+                "topic": "Grade 6",
+                "subtopic": "Fraction Division",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "How many 1/2 cup servings are in 3 cups of rice?",
+                "initialEquation": "3 / (1/2) = x",
+                "solution": 6
+            }
+        ],
+        "Unit 5: Arithmetic in Base Ten": [
+            {
+                "id": "g6-u5-static-1",
+                "topic": "Grade 6",
+                "subtopic": "Decimal Operations",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Calculate: 12.5 + 3.75",
+                "initialEquation": "12.5 + 3.75 = x",
+                "solution": 16.25
+            }
+        ],
+        "Unit 6: Expressions and Equations": [
+            {
+                "id": "g6-u6-static-1",
+                "topic": "Grade 6",
+                "subtopic": "Writing Expressions",
+                "type": "equation",
+                "difficulty": "intro",
+                "problemText": "Write an expression for '3 more than twice x'.",
+                "initialEquation": "2x + 3",
+                "solution": null
+            }
+        ],
+        "Unit 7: Rational Numbers": [
+            {
+                "id": "g6-u7-static-1",
+                "topic": "Grade 6",
+                "subtopic": "Negative Numbers",
+                "type": "number-line",
+                "difficulty": "intro",
+                "problemText": "Which is smaller: -5 or -2?",
+                "initialEquation": "-5 < -2",
+                "solution": null
+            }
+        ],
+        "Unit 8: Data Sets and Distributions": [
+            {
+                "id": "g6-u8-static-1",
+                "topic": "Grade 6",
+                "subtopic": "Mean",
+                "type": "statistics",
+                "difficulty": "practice",
+                "problemText": "Find the mean of these numbers: 2, 4, 6, 8, 10",
+                "initialEquation": "(2+4+6+8+10)/5 = x",
+                "solution": 6
+            }
+        ],
+        "Unit 9: Putting it All Together": [
+            {
+                "id": "g6-u9-static-1",
+                "topic": "Grade 6",
+                "subtopic": "Review",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Solve: 3x - 5 = 10",
+                "initialEquation": "3x - 5 = 10",
+                "solution": 5
+            }
+        ]
+    },
+    "Grade 7": {
+        "Unit 1: Scale Drawings": [
+            {
+                "id": "g7-u1-static-1",
+                "topic": "Grade 7",
+                "subtopic": "Scale Factor",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "A map scale is 1 inch = 5 miles. How many miles is 3 inches?",
+                "initialEquation": "3 * 5 = x",
+                "solution": 15
+            }
+        ],
+        "Unit 2: Introducing Proportional Relationships": [
+            {
+                "id": "g7-u2-static-1",
+                "topic": "Grade 7",
+                "subtopic": "Constant of Proportionality",
+                "type": "equation",
+                "difficulty": "intro",
+                "problemText": "If y = 5x, what is the constant of proportionality?",
+                "initialEquation": "k = 5",
+                "solution": 5
+            }
+        ],
+        "Unit 3: Measuring Circles": [
+            {
+                "id": "g7-u3-static-1",
+                "topic": "Grade 7",
+                "subtopic": "Circumference",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Find the circumference of a circle with diameter 10 (use pi=3.14).",
+                "initialEquation": "3.14 * 10 = x",
+                "solution": 31.4
+            }
+        ],
+        "Unit 4: Proportional Relationships and Percentages": [
+            {
+                "id": "g7-u4-static-1",
+                "topic": "Grade 7",
+                "subtopic": "Percent Increase",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "A $50 item is marked up 20%. What is the new price?",
+                "initialEquation": "50 + (0.20 * 50) = x",
+                "solution": 60
+            }
+        ],
+        "Unit 5: Rational Number Arithmetic": [
+            {
+                "id": "g7-u5-static-1",
+                "topic": "Grade 7",
+                "subtopic": "Adding Integers",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Calculate: -5 + 8",
+                "initialEquation": "-5 + 8 = x",
+                "solution": 3
+            }
+        ],
+        "Unit 6: Expressions, Equations, and Inequalities": [
+            {
+                "id": "g7-u6-static-1",
+                "topic": "Grade 7",
+                "subtopic": "Two-Step Equations",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Solve: 2x + 4 = 12",
+                "initialEquation": "2x + 4 = 12",
+                "solution": 4
+            }
+        ],
+        "Unit 7: Angles, Triangles, and Prisms": [
+            {
+                "id": "g7-u7-static-1",
+                "topic": "Grade 7",
+                "subtopic": "Complementary Angles",
+                "type": "visual",
+                "difficulty": "practice",
+                "problemText": "Two angles are complementary. One is 40 degrees. What is the other?",
+                "initialEquation": "90 - 40 = x",
+                "solution": 50
+            }
+        ],
+        "Unit 8: Probability and Sampling": [
+            {
+                "id": "g7-u8-static-1",
+                "topic": "Grade 7",
+                "subtopic": "Probability",
+                "type": "equation",
+                "difficulty": "intro",
+                "problemText": "What is the probability of rolling a 3 on a 6-sided die?",
+                "initialEquation": "1/6",
+                "solution": 0.166
+            }
+        ],
+        "Unit 9: Putting it All Together": [
+            {
+                "id": "g7-u9-static-1",
+                "topic": "Grade 7",
+                "subtopic": "Review",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Evaluate: -3(4) - 2",
+                "initialEquation": "-12 - 2 = x",
+                "solution": -14
+            }
+        ]
+    },
+    "Grade 8": {
+        "Unit 1: Rigid Transformations and Congruence": [
+            {
+                "id": "g8-u1-static-1",
+                "topic": "Grade 8",
+                "subtopic": "Translations",
+                "type": "visual",
+                "difficulty": "intro",
+                "problemText": "Translate the point (2,3) right 2 units and up 1 unit.",
+                "initialEquation": "(2+2, 3+1) = (x, y)",
+                "solution": null
+            }
+        ],
+        "Unit 2: Dilations, Similarity, and Introducing Slope": [
+            {
+                "id": "g8-u2-static-1",
+                "topic": "Grade 8",
+                "subtopic": "Slope",
+                "type": "visual",
+                "difficulty": "practice",
+                "problemText": "Find the slope of the line passing through (0,0) and (2,4).",
+                "initialEquation": "(4-0)/(2-0) = x",
+                "solution": 2
+            }
+        ],
+        "Unit 3: Linear Relationships": [
+            {
+                "id": "g8-u3-static-1",
+                "topic": "Grade 8",
+                "subtopic": "y-intercept",
+                "type": "graphing",
+                "difficulty": "practice",
+                "problemText": "Identify the y-intercept of y = 2x + 3",
+                "initialEquation": "b = 3",
+                "solution": 3
+            }
+        ],
+        "Unit 4: Linear Equations and Linear Systems": [
+            {
+                "id": "g8-u4-static-1",
+                "topic": "Grade 8",
+                "subtopic": "Systems",
+                "type": "equation",
+                "difficulty": "challenge",
+                "problemText": "Solve system: y = 2x and y = x + 1",
+                "initialEquation": "2x = x + 1",
+                "solution": 1
+            }
+        ],
+        "Unit 5: Functions and Volume": [
+            {
+                "id": "g8-u5-static-1",
+                "topic": "Grade 8",
+                "subtopic": "Volume Cylinder",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Volume of cylinder with r=3, h=10 (use pi=3.14)",
+                "initialEquation": "3.14 * 3^2 * 10 = x",
+                "solution": 282.6
+            }
+        ],
+        "Unit 6: Associations in Data": [
+            {
+                "id": "g8-u6-static-1",
+                "topic": "Grade 8",
+                "subtopic": "Scatter Plots",
+                "type": "graphing",
+                "difficulty": "intro",
+                "problemText": "Does the data show positive or negative association?",
+                "initialEquation": "Positive",
+                "solution": null
+            }
+        ],
+        "Unit 7: Exponents and Scientific Notation": [
+            {
+                "id": "g8-u7-static-1",
+                "topic": "Grade 8",
+                "subtopic": "Exponents",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Simplify: 2^3 * 2^4",
+                "initialEquation": "2^(3+4) = x",
+                "solution": 128
+            }
+        ],
+        "Unit 8: Pythagorean Theorem and Irrational Numbers": [
+            {
+                "id": "g8-u8-static-1",
+                "topic": "Grade 8",
+                "subtopic": "Pythagoras",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Find hypotenuse if legs are 3 and 4.",
+                "initialEquation": "3^2 + 4^2 = c^2",
+                "solution": 5
+            }
+        ],
+        "Unit 9: Putting it All Together": [
+            {
+                "id": "g8-u9-static-1",
+                "topic": "Grade 8",
+                "subtopic": "Review",
+                "type": "equation",
+                "difficulty": "challenge",
+                "problemText": "Solve: 2(x+1) = 3x",
+                "initialEquation": "2x + 2 = 3x",
+                "solution": 2
+            }
+        ]
+    },
+    "Algebra 1": {
+        "Unit 1: One-Variable Statistics": [
+            {
+                "id": "alg1-u1-static-1",
+                "topic": "Algebra 1",
+                "subtopic": "IQR",
+                "type": "statistics",
+                "difficulty": "practice",
+                "problemText": "Find the IQR of: 1, 3, 5, 7, 9",
+                "initialEquation": "7 - 3 = x",
+                "solution": 4
+            }
+        ],
+        "Unit 2: Linear Equations, Inequalities, and Systems": [
+            {
+                "id": "alg1-u2-static-1",
+                "topic": "Algebra 1",
+                "subtopic": "Linear Inequalities",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Solve: 2x < 10",
+                "initialEquation": "x < 5",
+                "solution": 5
+            }
+        ],
+        "Unit 3: Two-Variable Statistics": [
+            {
+                "id": "alg1-u3-static-1",
+                "topic": "Algebra 1",
+                "subtopic": "Correlation",
+                "type": "graphing",
+                "difficulty": "intro",
+                "problemText": "Describe the correlation coefficient r = 0.9",
+                "initialEquation": "Strong Positive",
+                "solution": null
+            }
+        ],
+        "Unit 4: Functions": [
+            {
+                "id": "alg1-u4-static-1",
+                "topic": "Algebra 1",
+                "subtopic": "Domain Range",
+                "type": "graphing",
+                "difficulty": "intro",
+                "problemText": "Find f(2) if f(x) = x^2 + 1",
+                "initialEquation": "2^2 + 1 = x",
+                "solution": 5
+            }
+        ],
+        "Unit 5: Introduction to Exponential Functions": [
+            {
+                "id": "alg1-u5-static-1",
+                "topic": "Algebra 1",
+                "subtopic": "Growth",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Bacteria doubles every hour. Start: 100. After 3 hours?",
+                "initialEquation": "100 * 2^3 = x",
+                "solution": 800
+            }
+        ],
+        "Unit 6: Introduction to Quadratic Functions": [
+            {
+                "id": "alg1-u6-static-1",
+                "topic": "Algebra 1",
+                "subtopic": "Vertex Form",
+                "type": "equation",
+                "difficulty": "intro",
+                "problemText": "Identify vertex of y = (x-2)^2 + 3",
+                "initialEquation": "(2, 3)",
+                "solution": null
+            }
+        ],
+        "Unit 7: Quadratic Equations": [
+            {
+                "id": "alg1-u7-static-1",
+                "topic": "Algebra 1",
+                "subtopic": "Quadratic Formula",
+                "type": "equation",
+                "difficulty": "challenge",
+                "problemText": "Solve x^2 - 4x - 5 = 0 using formula.",
+                "initialEquation": "x = (4 +/- sqrt(16 - 4(1)(-5)))/2",
+                "solution": 5
+            }
+        ],
+        "Unit 8: Putting it All Together": [
+            {
+                "id": "alg1-u8-static-1",
+                "topic": "Algebra 1",
+                "subtopic": "Final Review",
+                "type": "equation",
+                "difficulty": "challenge",
+                "problemText": "Solve system: y=x^2, y=x+2",
+                "initialEquation": "x^2 = x + 2",
+                "solution": 2
+            }
+        ]
+    },
+    "Geometry": {
+        "Unit 1: Constructions and Rigid Transformations": [
+            {
+                "id": "geo-u1-static-1",
+                "topic": "Geometry",
+                "subtopic": "Reflections",
+                "type": "visual",
+                "difficulty": "intro",
+                "problemText": "Reflect point (2,1) across x-axis.",
+                "initialEquation": "(2, -1)",
+                "solution": null
+            }
+        ],
+        "Unit 2: Congruence": [
+            {
+                "id": "geo-u2-static-1",
+                "topic": "Geometry",
+                "subtopic": "SAS",
+                "type": "visual",
+                "difficulty": "intro",
+                "problemText": "Are these triangles congruent by SAS?",
+                "initialEquation": "Yes/No",
+                "solution": null
+            }
+        ],
+        "Unit 3: Similarity": [
+            {
+                "id": "geo-u3-static-1",
+                "topic": "Geometry",
+                "subtopic": "Dilations",
+                "type": "visual",
+                "difficulty": "practice",
+                "problemText": "Dilate triangle by scale factor 2.",
+                "initialEquation": "New coords = Old * 2",
+                "solution": null
+            }
+        ],
+        "Unit 4: Right Triangle Trigonometry": [
+            {
+                "id": "geo-u4-static-1",
+                "topic": "Geometry",
+                "subtopic": "Tan Ratio",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Find tan(A) if opp=3, adj=4.",
+                "initialEquation": "3/4 = x",
+                "solution": 0.75
+            }
+        ],
+        "Unit 5: Solid Geometry": [
+            {
+                "id": "geo-u5-static-1",
+                "topic": "Geometry",
+                "subtopic": "Cavalieri's Principle",
+                "type": "visual",
+                "difficulty": "concept",
+                "problemText": "Do these stacks of coins have same volume?",
+                "initialEquation": "Yes",
+                "solution": null
+            }
+        ],
+        "Unit 6: Coordinate Geometry": [
+            {
+                "id": "geo-u6-static-1",
+                "topic": "Geometry",
+                "subtopic": "Distance",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Distance between (0,0) and (3,4).",
+                "initialEquation": "sqrt(3^2 + 4^2) = x",
+                "solution": 5
+            }
+        ],
+        "Unit 7: Circles": [
+            {
+                "id": "geo-u7-static-1",
+                "topic": "Geometry",
+                "subtopic": "Arc Length",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Arc length of 90 deg sector with r=2.",
+                "initialEquation": "(90/360) * 2 * pi * 2 = x",
+                "solution": 3.14
+            }
+        ],
+        "Unit 8: Conditional Probability": [
+            {
+                "id": "geo-u8-static-1",
+                "topic": "Geometry",
+                "subtopic": "Independence",
+                "type": "equation",
+                "difficulty": "challenge",
+                "problemText": "P(A)=0.5, P(B)=0.2. Find P(A and B) if independent.",
+                "initialEquation": "0.5 * 0.2 = x",
+                "solution": 0.1
+            }
+        ],
+        "Unit 9: Putting it All Together": [
+            {
+                "id": "geo-u9-static-1",
+                "topic": "Geometry",
+                "subtopic": "Review",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Volume of sphere radius 3.",
+                "initialEquation": "(4/3) * pi * 3^3 = x",
+                "solution": 113.04
+            }
+        ]
+    },
+    "Algebra 2": {
+        "Unit 1: Sequences and Functions": [
+            {
+                "id": "alg2-u1-static-1",
+                "topic": "Algebra 2",
+                "subtopic": "Geometric Seq",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Find 5th term: 2, 6, 18...",
+                "initialEquation": "2 * 3^4 = x",
+                "solution": 162
+            }
+        ],
+        "Unit 2: Polynomials and Rational Functions": [
+            {
+                "id": "alg2-u2-static-1",
+                "topic": "Algebra 2",
+                "subtopic": "Polynomials",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Expand (x+2)(x-3)",
+                "initialEquation": "x^2 - x - 6",
+                "solution": null
+            }
+        ],
+        "Unit 3: Complex Numbers and Rational Exponents": [
+            {
+                "id": "alg2-u3-static-1",
+                "topic": "Algebra 2",
+                "subtopic": "Complex Numbers",
+                "type": "equation",
+                "difficulty": "challenge",
+                "problemText": "Simplify: i^2",
+                "initialEquation": "-1",
+                "solution": -1
+            }
+        ],
+        "Unit 4: Exponential Equations and Logarithms": [
+            {
+                "id": "alg2-u4-static-1",
+                "topic": "Algebra 2",
+                "subtopic": "Logs",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Solve: 2^x = 8",
+                "initialEquation": "x = 3",
+                "solution": 3
+            }
+        ],
+        "Unit 5: Transformations of Functions": [
+            {
+                "id": "alg2-u5-static-1",
+                "topic": "Algebra 2",
+                "subtopic": "Shifts",
+                "type": "graphing",
+                "difficulty": "practice",
+                "problemText": "Describe shift: f(x) + 2",
+                "initialEquation": "Up 2",
+                "solution": null
+            }
+        ],
+        "Unit 6: Trigonometric Functions": [
+            {
+                "id": "alg2-u6-static-1",
+                "topic": "Algebra 2",
+                "subtopic": "Unit Circle",
+                "type": "equation",
+                "difficulty": "practice",
+                "problemText": "Value of sin(90 deg)",
+                "initialEquation": "1",
+                "solution": 1
+            }
+        ],
+        "Unit 7: Statistical Inferences": [
+            {
+                "id": "alg2-u7-static-1",
+                "topic": "Algebra 2",
+                "subtopic": "Normal Dist",
+                "type": "statistics",
+                "difficulty": "challenge",
+                "problemText": "% data within 1 std dev?",
+                "initialEquation": "68%",
+                "solution": 68
+            }
+        ],
+        "Unit 8: Putting it All Together": [
+            {
+                "id": "alg2-u8-static-1",
+                "topic": "Algebra 2",
+                "subtopic": "Final",
+                "type": "equation",
+                "difficulty": "challenge",
+                "problemText": "Solve log(x) = 2",
+                "initialEquation": "10^2 = x",
+                "solution": 100
+            }
+        ]
+    }
 }
