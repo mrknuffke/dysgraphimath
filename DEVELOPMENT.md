@@ -32,6 +32,11 @@ VITE_GEMINI_API_KEY=your_api_key_here
 5.  **Visual Settings:** Global visual preferences (font, spacing, background) are stored in `visualSettings` state in `App.jsx` and applied via a `useEffect` hook to the document body.
 6.  **PWA Configuration:** Managed via `vite-plugin-pwa` in `vite.config.js`. The plugin auto-generates the service worker at build time.
 
+## Key Components Added (v0.2.1)
+- **`SessionSetupModal` (Refactored)** — Unified entry point for textual, vocal, visual, and file-based problem input.
+- **`mathRenderer.js`** — Utility for converting plain text math notation (carets) to HTML superscripts.
+- **`DrawingCanvas` (Responsive)** — Improved resizing logic for tablet devices.
+
 ## Key Components Added (v0.2.0)
 - **`ReferencePanel`** — Slide-out formula shelf, matched to problem topic.
 - **`SettingsModal`** — Visual accessibility settings (font, spacing, background).

@@ -129,24 +129,37 @@ export function checkSolved(equation, expectedSolution) {
         const right = parts[1].trim();
 
         // Check if left side is just a variable (like "x" or "y")
-        // This regex matches a single letter, optionally followed by nothing else.
         const variablePattern = /^[a-z]$/i;
 
+        // --- Null-solution fallback (custom problems) ---
+        // If no expected solution, check if equation is in solved form: var = number
+        if (expectedSolution === null || expectedSolution === undefined) {
+            try {
+                if (variablePattern.test(left)) {
+                    const val = math.evaluate(right);
+                    return typeof val === 'number' && isFinite(val);
+                }
+                if (variablePattern.test(right)) {
+                    const val = math.evaluate(left);
+                    return typeof val === 'number' && isFinite(val);
+                }
+            } catch {
+                // Not evaluable — not solved yet
+            }
+            return false;
+        }
+
         if (variablePattern.test(left)) {
-            // Evaluate right side to handle cases like "x = 10/2" or "x = 5"
-            // We need to be careful about comparing floating point numbers
             const value = math.evaluate(right);
 
-            // Handle object solutions (systems of equations) - though current logic is for single variable
             if (typeof expectedSolution === 'object') {
-                // Complex handling for systems would go here, for now assumes scalar
                 return false;
             }
 
             return Math.abs(value - expectedSolution) < 0.01;
         }
 
-        // Also check if it's "Solution = x" format or "5 = x"
+        // Also check if it's "5 = x" format
         if (variablePattern.test(right)) {
             const value = math.evaluate(left);
             return Math.abs(value - expectedSolution) < 0.01;

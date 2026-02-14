@@ -43,4 +43,8 @@ Remaining features and improvements to make DysgraphiMath as useful as possible 
 - **Drag-and-Drop Math:** Interactive equation manipulation.
 - **Image & PDF Upload:** Upload photos of handwritten problems or PDFs for OCR processing.
 - **About Modal:** Application overview with usage instructions and credits.
+- **Unified "New Problem" Modal:** Consolidated entry point for all problem types (Magic, Draw, File, Library), replacing the separate "Magic Start" button.
+- **Improved Math Accessibility:** high-contrast colors for math tokens and proper superscript rendering in the library.
+- **Responsive iPad Canvas:** Drawing canvas now adapts to screen size for better usability on tablets.
+- **Solve Modal Layout Fix:** corrected input field overlap on smaller screens.
 - **PWA Support:** Installable on iPad home screen (standalone mode, no browser chrome).

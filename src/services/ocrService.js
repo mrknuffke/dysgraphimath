@@ -20,14 +20,13 @@ export const extractEquation = async (fileBase64, mimeType = "image/png") => {
 
     const prompt = `
     Analyze this file and extract the main mathematical equation presented.
-    
     Rules:
-    1. Return ONLY the equation. No other text, no "Here is the equation", no markdown formatting like ** or \`\`.
-    2. Format it for a standard math parser (e.g., use "*" for multiplication, "/" for division).
-    3. If there are multiple lines, combine them logically or just take the main equation.
-    4. If it's a word problem, extract the core equation if possible, or return the text of the problem.
-    5. Correct any obvious OCR errors related to math (e.g., "l" instead of "1", "O" instead of "0").
-    6. If it's a PDF with multiple problems, extract the FIRST one found.
+    1. Return ALL distinct mathematical equations found in the image.
+    2. Separate each equation with a newline character.
+    3. Format for standard math parsers (use "*" for multiplication, "/" for division).
+    4. If it's a word problem, extract the core equation(s).
+    5. Correct any obvious OCR errors (l -> 1, O -> 0).
+    6. Do not include numbering (like "1.", "a)") or other text. Just the raw equations.
     `;
 
     const filePart = {

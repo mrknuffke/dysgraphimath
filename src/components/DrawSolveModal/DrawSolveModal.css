@@ -15,7 +15,10 @@
 .draw-solve-modal {
     background: white;
     width: 95%;
-    max-width: 600px;
+    max-width: 900px;
+    /* Increased for iPad */
+    height: 85vh;
+    /* Fixed height for better canvas control */
     border-radius: 16px;
     display: flex;
     flex-direction: column;
@@ -65,16 +68,22 @@
 .draw-solve-body {
     padding: 1rem;
     background: #1a1a1a;
-    /* Dark branding for draw mode */
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    flex: 1;
+    /* Grow to fill modal */
+    overflow: hidden;
 }
 
 .canvas-wrapper {
+    flex: 1;
+    /* Grow to fill body minus controls */
     border: 2px dashed #495057;
     border-radius: 12px;
     overflow: hidden;
+    position: relative;
+    /* Context for absolute canvas if needed, though usually fixed */
 }
 
 .draw-solve-controls {

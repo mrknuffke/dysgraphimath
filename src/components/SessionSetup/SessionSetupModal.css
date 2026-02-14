@@ -52,106 +52,95 @@
     font-size: 1.05rem;
 }
 
-.setup-actions {
+/* Action Grid */
+.action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    width: 100%;
+    margin-bottom: 2rem;
+}
+
+.action-card {
     display: flex;
     flex-direction: column;
-    gap: 1.2rem;
-    width: 100%;
-}
-
-.setup-option-btn {
-    display: flex;
     align-items: center;
-    gap: 1.5rem;
+    justify-content: center;
+    gap: 0.5rem;
     padding: 1.5rem;
-    border: 2px solid transparent;
-    border-radius: 16px;
     background: var(--bg-primary);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
-    text-align: left;
-    width: 100%;
+    transition: all 0.2s;
+    color: var(--text-secondary);
+    position: relative;
 }
 
-.setup-option-btn:hover {
+.action-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-}
-
-.setup-option-btn.primary {
     border-color: var(--accent-primary);
+    color: var(--accent-primary);
     background: var(--accent-light);
 }
 
-.setup-option-btn.primary:hover {
+.action-card.primary {
+    grid-column: span 2;
+    flex-direction: row;
     background: var(--accent-primary);
     color: white;
-}
-
-/* Force text colors on hover for primary */
-.setup-option-btn.primary:hover .btn-text strong,
-.setup-option-btn.primary:hover .btn-text span {
-    color: white;
-}
-
-.setup-option-btn.primary-alt {
-    border-color: #be4bdb;
-    background: #f3d9fa;
-    color: #862e9c;
-}
-
-.setup-option-btn.primary-alt .btn-icon {
-    color: #be4bdb;
-}
-
-.setup-option-btn.primary-alt:hover {
-    background: #be4bdb;
-    color: white;
-}
-
-.setup-option-btn.primary-alt:hover .btn-icon {
-    color: white;
-}
-
-/* Force text colors for primary-alt to verify contrast */
-.setup-option-btn.primary-alt .btn-text strong,
-.setup-option-btn.primary-alt .btn-text span {
-    color: #862e9c;
-}
-
-.setup-option-btn.primary-alt:hover .btn-text strong,
-.setup-option-btn.primary-alt:hover .btn-text span {
-    color: white;
-}
-
-
-.setup-option-btn.secondary {
-    border-color: var(--border-color);
-}
-
-.setup-option-btn.secondary:hover {
-    border-color: var(--text-secondary);
-    background: var(--bg-tertiary);
-}
-
-.btn-icon {
-    font-size: 2rem;
-}
-
-.btn-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-}
-
-.btn-text strong {
+    border: none;
     font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.action-card.primary:hover {
+    background: var(--accent-hover);
+    color: white;
+}
+
+.action-card.secondary {
+    grid-column: span 2;
+    flex-direction: row;
+    background: var(--bg-tertiary);
+    border-color: transparent;
+}
+
+.action-card.secondary:hover {
+    background: var(--border-color);
     color: var(--text-primary);
 }
 
-.btn-text span {
-    font-size: 0.9rem;
-    color: var(--text-secondary);
+.action-card span {
+    font-weight: 600;
+}
+
+.magic-start-arrow {
+    position: absolute;
+    right: 0.8rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--accent-primary);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.magic-start-arrow:disabled {
+    background: var(--border-color);
+    cursor: not-allowed;
+}
+
+.magic-start-arrow:hover:not(:disabled) {
+    transform: translateY(-50%) scale(1.1);
 }
 
 /* Magic Start Styles */

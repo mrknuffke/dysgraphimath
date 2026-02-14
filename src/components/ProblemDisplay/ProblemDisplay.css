@@ -35,3 +35,27 @@
     font-size: 0.8rem;
     font-weight: 600;
 }
+
+/* Math Token Colors - High Contrast */
+.math-var {
+    color: #007bff;
+    /* Blue */
+}
+
+.math-const {
+    color: #212529;
+    /* Dark Gray/Black for numbers */
+    font-weight: 600;
+}
+
+.math-op {
+    color: #495057;
+    /* Darker Gray for operators */
+    margin: 0 0.1em;
+}
+
+.math-func {
+    color: #6f42c1;
+    /* Purple */
+    font-weight: 600;
+}

@@ -86,9 +86,35 @@ function App() {
   const { isDarkMode, toggleDarkMode } = useDarkMode();
   const { isRecording, startRecording, stopRecording } = useAudioRecorder();
 
+  // --- Helpers ---
+
+  function detectVariable(equation) {
+    if (!equation) return 'x';
+    const knownNonVars = new Set(['e', 'i', 'f', 'g']);
+    const varMatches = [];
+    // Match single letters that look like variables (not inside function names)
+    const regex = /\b([a-z])\b(?!\s*\()/gi;
+    let m;
+    while ((m = regex.exec(equation)) !== null) {
+      const letter = m[1].toLowerCase();
+      if (!knownNonVars.has(letter)) {
+        varMatches.push(letter);
+      }
+    }
+    // Prefer x, y, z, then first found
+    for (const pref of ['x', 'y', 'z', 'n', 'a', 'b', 'c']) {
+      if (varMatches.includes(pref)) return pref;
+    }
+    return varMatches[0] || 'x';
+  }
+
   // --- Handlers ---
 
   function loadProblem(problem) {
+    // Auto-detect variable if not set
+    if (!problem.variable) {
+      problem.variable = detectVariable(problem.initialEquation);
+    }
     setCurrentProblem(problem);
     setCurrentEquation(problem.initialEquation);
     setSteps([]);
@@ -128,13 +154,15 @@ function App() {
   function handleNextProblem() {
     if (problemQueue.length > 0) {
       const nextProblem = problemQueue[0];
-      setProblemQueue(problemQueue.slice(1));
+      setProblemQueue(prev => prev.slice(1));
       loadProblem(nextProblem);
     } else {
       // Default behavior: New random/custom
       setShowCompletionModal(false);
       setIsSolved(false);
       setSteps([]);
+      setCurrentProblem(null);
+      setCurrentEquation("");
       setShowSessionSetup(true);
     }
   }
@@ -216,9 +244,28 @@ function App() {
 
           setIsProcessing(true);
           try {
-            const equation = await extractEquation(intent.fileData, intent.mimeType);
-            setInitialCustomValue(equation);
-            setShowCustomProblem(true);
+            const equationsText = await extractEquation(intent.fileData, intent.mimeType);
+
+            // Split by newlines and filter empty lines
+            const equations = equationsText.split('\n')
+              .map(l => l.trim())
+              .filter(l => l.length > 0);
+
+            if (equations.length > 1) {
+              const problems = equations.map(eq => createCustomProblem(eq));
+              setProblemQueue(problems.slice(1));
+              loadProblem(problems[0]);
+
+              // Show toast
+              const toast = document.createElement('div');
+              toast.className = 'voice-toast';
+              toast.textContent = `Loaded ${equations.length} problems from file`;
+              document.body.appendChild(toast);
+              setTimeout(() => toast.remove(), 3000);
+            } else {
+              setInitialCustomValue(equations[0] || "");
+              setShowCustomProblem(true);
+            }
           } catch (error) {
             alert("Could not analyze file. Please try again or type manually.");
             console.error(error);
@@ -349,11 +396,22 @@ function App() {
           const result = await parseVoiceCommand(audioBlob, currentEquation);
 
           if (result.isValid) {
-            setPendingVoiceCommand({
-              operation: result.operation,
-              value: result.value,
-              description: `Confirm: ${result.operation.replace(/_/g, " ")} ${result.value || ""}`
-            });
+            // Execute immediately without confirmation
+            const description = `${result.operation.replace(/_/g, " ")} ${result.value || ""}`;
+
+            if (result.operation === 'solve') {
+              handleExplicitSolve(result.value, "Voice command");
+            } else {
+              handleManualOperation(result.operation, result.value);
+            }
+
+            // Show toast feedback (could be enhanced with a real toast component later)
+            const toast = document.createElement('div');
+            toast.className = 'voice-toast';
+            toast.textContent = `Executed: ${description}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+
           } else {
             alert(`Could not understand: ${result.reason || "Please try again."}`);
           }
@@ -392,38 +450,61 @@ function App() {
 
     let userValue;
     try {
-      userValue = math.evaluate(value);
+      userValue = math.evaluate(String(value));
     } catch (e) {
       alert("Invalid number or expression.");
       return;
     }
 
     let isCorrect = false;
+    const variable = currentProblem.variable || detectVariable(currentProblem.initialEquation);
 
     if (currentProblem.solution !== null && currentProblem.solution !== undefined) {
       isCorrect = Math.abs(userValue - currentProblem.solution) < 0.01;
     } else {
+      // Custom problem — verify by substitution into the ORIGINAL equation
       try {
-        const equation = currentEquation;
-        const sides = equation.split('=');
+        const origEquation = currentProblem.initialEquation;
+        const sides = origEquation.split('=');
         if (sides.length === 2) {
-          const variable = currentProblem.variable || 'x';
           const scope = { [variable]: userValue };
+          // Clean up math notation for evaluation
+          const cleanSide = (s) => s.trim()
+            .replace(/−/g, '-')
+            .replace(/×/g, '*')
+            .replace(/÷/g, '/');
 
-          const leftVal = math.evaluate(sides[0], scope);
-          const rightVal = math.evaluate(sides[1], scope);
+          const leftVal = math.evaluate(cleanSide(sides[0]), scope);
+          const rightVal = math.evaluate(cleanSide(sides[1]), scope);
 
           isCorrect = Math.abs(leftVal - rightVal) < 0.01;
         }
       } catch (err) {
-        console.error(err);
-        alert("Could not verify equation. Please check syntax.");
-        return;
+        console.error("Verification error:", err);
+        // If we can't verify via substitution, try current equation state
+        try {
+          const curSides = currentEquation.split('=');
+          if (curSides.length === 2) {
+            const scope = { [variable]: userValue };
+            const leftVal = math.evaluate(curSides[0].trim().replace(/−/g, '-'), scope);
+            const rightVal = math.evaluate(curSides[1].trim().replace(/−/g, '-'), scope);
+            isCorrect = Math.abs(leftVal - rightVal) < 0.01;
+          }
+        } catch {
+          // Last resort: if already in var=number form, check directly
+          const finalCheck = `${variable} = ${value}`;
+          if (checkSolved(finalCheck, null)) {
+            isCorrect = true;
+          } else {
+            alert("Could not verify. Try using the step-by-step tools to reach the answer.");
+            return;
+          }
+        }
       }
     }
 
     if (isCorrect) {
-      const finalEquation = `${currentProblem.variable || 'x'} = ${value}`;
+      const finalEquation = `${variable} = ${value}`;
       const newStep = {
         equation: finalEquation,
         description: explanation ? `Solved: ${explanation}` : "Solved explicitly",
@@ -448,7 +529,7 @@ function App() {
       setSessionProblems(prev => [...prev, solvedProblem]);
       setShowCompletionModal(true);
     } else {
-      alert(`That doesn't seem right. Expected left and right sides to match.`);
+      alert(`That doesn't seem right. Try checking your work.`);
     }
   }
 
@@ -526,6 +607,8 @@ function App() {
     setShowCompletionModal(false);
     setIsSolved(false);
     setSteps([]);
+    setCurrentProblem(null);
+    setCurrentEquation("");
     setShowSessionSetup(true);
   }
 
@@ -580,8 +663,7 @@ function App() {
             {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
           </button>
           <button className="nav-btn" onClick={() => setShowSettings(true)} title="Visual Settings"><Type size={16} /></button>
-          <button className="nav-btn" onClick={() => setShowCustomProblem(true)}><PlusCircle size={16} /> New Problem</button>
-          <button className="nav-btn" onClick={() => setShowSessionSetup(true)}><Sparkles size={16} /> Magic Start</button>
+          <button className="nav-btn" onClick={() => setShowSessionSetup(true)}><PlusCircle size={16} /> New Problem</button>
           <button className="nav-btn" onClick={() => setShowRefPanel(true)} title="Formula Sheet"><BookOpen size={16} /> Ref</button>
           <button className="nav-btn" onClick={() => setShowLibrary(true)}><Library size={16} /> Library</button>
           <button className="nav-btn" onClick={generateBlankGridPDF} title="Print Blank Grid"><Printer size={16} /> Grid</button>
@@ -630,11 +712,47 @@ function App() {
             />
 
             {/* Dynamic Problem View based on Type */}
+            {/* Queue Indicator */}
+            {problemQueue.length > 0 && (
+              <div className="queue-indicator" style={{
+                marginBottom: '1rem',
+                padding: '0.5rem',
+                background: '#e9ecef',
+                borderRadius: '8px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                fontSize: '0.9rem',
+                color: '#495057'
+              }}>
+                <span><strong>Next up:</strong> {problemQueue.length} problem{problemQueue.length !== 1 ? 's' : ''} remaining</span>
+                <button
+                  onClick={() => {
+                    if (confirm("Skip current problem?")) {
+                      const next = problemQueue[0];
+                      setProblemQueue(prev => prev.slice(1));
+                      loadProblem(next);
+                    }
+                  }}
+                  style={{
+                    background: 'none',
+                    border: '1px solid #ced4da',
+                    borderRadius: '4px',
+                    padding: '2px 8px',
+                    cursor: 'pointer',
+                    fontSize: '0.8rem'
+                  }}
+                >
+                  Skip →
+                </button>
+              </div>
+            )}
+
+            {/* Dynamic Problem View based on Type */}
             {(currentProblem.type === 'visual' || currentProblem.type === 'geometry') ? (
               <VisualDisplay
                 problem={currentProblem}
                 onUpdate={(data) => {
-                  // Optional: auto-save visual data to session state if needed
                   console.log("Visual update:", data);
                 }}
               />
@@ -650,7 +768,7 @@ function App() {
                 currentEquation={currentEquation}
                 isSolved={isSolved}
                 problem={currentProblem}
-                onOperation={handleManualOperation} // [NEW] Connect drag-and-drop
+                onOperation={handleManualOperation}
               />
             )}
 

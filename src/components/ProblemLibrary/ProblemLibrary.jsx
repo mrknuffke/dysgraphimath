@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Dices, Zap, Link2, Check } from 'lucide-react';
+import { renderMathText } from '../../utils/mathRenderer';
 import './ProblemLibrary.css';
 import problemBank from '../../data/problemBank.json';
 import { generateProblem, imCurriculum } from '../../services/problemGenerator';
@@ -186,7 +187,10 @@ const ProblemLibrary = ({ onSelectProblem, onClose }) => {
                                 getFilteredProblems().map(problem => (
                                     <div key={problem.id} className="problem-card" onClick={() => onSelectProblem(problem)}>
                                         <div className="problem-subtopic">{problem.subtopic}</div>
-                                        <div className="problem-text">{problem.problemText}</div>
+                                        <div
+                                            className="problem-text"
+                                            dangerouslySetInnerHTML={{ __html: renderMathText(problem.problemText) }}
+                                        />
                                         <div className="card-footer">
                                             <span className={`difficulty-badge ${problem.difficulty}`}>
                                                 {problem.difficulty}

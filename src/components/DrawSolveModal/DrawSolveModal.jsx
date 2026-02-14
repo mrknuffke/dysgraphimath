@@ -50,7 +50,7 @@ const DrawSolveModal = ({ isOpen, onClose, onSolve, currentEquation }) => {
                     <div className="canvas-wrapper">
                         <DrawingCanvas
                             ref={canvasRef}
-                            height="300px"
+                            height="100%"
                             strokeColor="white"
                         />
                     </div>

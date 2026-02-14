@@ -1,6 +1,5 @@
 ---
 trigger: always_on
-glob:
-description:
 ---
 
+Before constructing new things, consult DEVELOPMENT.md to make sure your work adheres to development principles.   
