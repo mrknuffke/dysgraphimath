@@ -1,30 +1,41 @@
 # DysgraphiMath
 
-A smart digital math notebook designed to assist students with dysgraphia.
+A smart digital math notebook designed to assist students with dysgraphia. Separates mathematical thinking from motor demand.
 
-## Features (v2.1)
-*   **Stepwise Solver**: An AI-driven math engine that handles the mechanics of solving, allowing students to drive the logic via natural language commands.
-*   **Multi-Modal Input**: Use **Voice** ("Subtract 5"), **Text**, **Drawing**, or **Photo Upload** to input and solve problems.
-*   **Multi-Problem Sessions**: Queue up multiple problems from a single upload and solve them one by one with auto-save and progress tracking.
-*   **Accessible Design**: Built for dysgraphia with OpenDyslexic font, adjustable spacing, high-contrast visuals, and a clutter-free interface.
-*   **Digital Session Reports**: Generates professional PDFs of student work, including every step taken and their "thinking process" notes.
-*   **Scaffolded Learning**: Includes a context-aware **Reference Shelf**, **Hint System**, and an AI **Coach** to unblock students without giving answers.
-*   **iPad Ready**: Installable as a PWA for a distraction-free, app-like experience.
+## Three Modes
+
+### Clean Up My Work
+Upload a photo of handwritten math work and get a clean, editable digital version. AI-powered handwriting recognition preserves layout, diagrams, and crossed-out work. Export as PDF or copy to clipboard.
+
+### Solve Step-by-Step
+An AI-driven stepwise solver. Students drive the logic via natural language commands ("subtract 5", "divide by 2") while the engine handles formatting and arithmetic. Supports voice, text, drawing, and photo input.
+
+### Grid Paper
+Generate printable grid or dot paper (A4/A3) with configurable cell sizes. Upload a problem set to create gridded worksheets with one problem per page and work space below.
+
+## Features
+- **Multi-Modal Input**: Voice, Text, Drawing, and Photo Upload
+- **Multi-Problem Sessions**: Queue up problems from a single upload and solve them one by one
+- **Accessible Design**: OpenDyslexic font, adjustable spacing, high-contrast syntax highlighting, workspace backgrounds (plain/grid/dots)
+- **Session Reports**: Compact 2-column PDF reports of all work done in a session
+- **Scaffolded Learning**: Reference Shelf, Hint System, and AI Coach
+- **Student Name**: Captured once on the landing page, used across all PDF outputs
+- **iPad Ready**: Installable as a PWA for a distraction-free experience
 
 ## Setup
-1.  Clone the repository.
-2.  Install dependencies:
-    ```bash
-    npm install
-    ```
-3.  Create a `.env` file with your API key:
-    ```
-    VITE_GEMINI_API_KEY=AIzaSy...
-    ```
-4.  Run development server:
-    ```bash
-    npm run dev
-    ```
+1. Clone the repository.
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Create a `.env` file with your API key:
+   ```
+   VITE_GEMINI_API_KEY=AIzaSy...
+   ```
+4. Run development server:
+   ```bash
+   npm run dev
+   ```
 
 ## Deployment
 See [deployment.md](./deployment.md) for instructions on deploying to Vercel.

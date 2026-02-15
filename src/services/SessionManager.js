@@ -1,159 +1,198 @@
 import { jsPDF } from "jspdf";
 
-// Internal state for the session
-let sessionData = {
-    startTime: new Date(),
-    studentName: "",
-    completedProblems: []
-};
+/**
+ * Generates a compact session report PDF with a 2-column layout on A4.
+ * Each problem shows its steps compactly, with problems clearly separated.
+ *
+ * @param {Array} sessionProblems - Array of { problem, steps, finalEquation, explanation }
+ * @param {string} studentName - Student name (optional)
+ */
+export const generateSessionPDF = (sessionProblems, studentName = "") => {
+    if (!sessionProblems || sessionProblems.length === 0) {
+        alert("No problems to include in the report.");
+        return;
+    }
 
-export const startSession = (studentName = "") => {
-    sessionData = {
-        startTime: new Date(),
-        studentName: studentName,
-        completedProblems: []
-    };
-};
-
-export const addCompletedProblem = (problem, steps, finalAnswer, isCorrect, explanation = "") => {
-    sessionData.completedProblems.push({
-        problem,
-        steps: [...steps], // Copy steps
-        finalAnswer,
-        isCorrect,
-        explanation,
-        timestamp: new Date()
-    });
-};
-
-export const getSessionData = () => sessionData;
-
-export const generateSessionPDF = (studentName, problems = [], results = {}) => {
-    const doc = new jsPDF();
+    const doc = new jsPDF({ format: 'a4' });
+    const pageWidth = doc.internal.pageSize.getWidth(); // 210mm
+    const pageHeight = doc.internal.pageSize.getHeight(); // 297mm
+    const margin = 12;
+    const colGap = 8;
+    const colWidth = (pageWidth - margin * 2 - colGap) / 2;
     const name = studentName || "Student";
-    const dateStr = new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString();
+    const dateStr = new Date().toLocaleDateString();
 
-    // -- Header --
-    doc.setFontSize(22);
-    doc.setTextColor(40, 40, 40);
-    doc.text("DysgraphiMath Report", 20, 20);
+    // Draw header on first page
+    let headerHeight = 0;
+    const drawHeader = () => {
+        doc.setFontSize(16);
+        doc.setTextColor(51, 154, 240);
+        doc.setFont("helvetica", "bold");
+        doc.text("DysgraphiMath Session Report", pageWidth / 2, margin + 6, { align: "center" });
 
-    doc.setFontSize(12);
-    doc.setTextColor(100, 100, 100);
-    doc.text(`Student: ${name}`, 20, 30);
-    doc.text(`Date: ${dateStr}`, 150, 30);
+        doc.setFontSize(9);
+        doc.setTextColor(100);
+        doc.setFont("helvetica", "normal");
+        doc.text(`Student: ${name}`, margin, margin + 14);
+        doc.text(`Date: ${dateStr}`, pageWidth - margin, margin + 14, { align: "right" });
+        doc.text(`Problems: ${sessionProblems.length}`, pageWidth / 2, margin + 14, { align: "center" });
 
-    doc.setLineWidth(0.5);
-    doc.line(20, 35, 190, 35);
+        doc.setDrawColor(200);
+        doc.setLineWidth(0.3);
+        doc.line(margin, margin + 18, pageWidth - margin, margin + 18);
 
-    let y = 45;
+        headerHeight = margin + 22;
+    };
 
-    // -- Problems --
-    // Convert map to array if needed, or iterate
-    const problemList = Array.isArray(problems) ? problems : [];
+    drawHeader();
 
-    problemList.forEach((problem, index) => {
-        // Check page break
-        if (y > 250) {
-            doc.addPage();
-            y = 20;
+    // Track current position in 2-column layout
+    let col = 0; // 0 = left, 1 = right
+    let yLeft = headerHeight;
+    let yRight = headerHeight;
+
+    const getX = (colIdx) => margin + colIdx * (colWidth + colGap);
+
+    const newPage = () => {
+        doc.addPage('a4');
+        yLeft = margin + 4;
+        yRight = margin + 4;
+        col = 0;
+    };
+
+    // Render each problem compactly
+    sessionProblems.forEach((item, index) => {
+        const { problem, steps = [], finalEquation, explanation } = item;
+
+        // Pick the column with more remaining space
+        col = yLeft <= yRight ? 0 : 1;
+        let y = col === 0 ? yLeft : yRight;
+
+        // Check if we need a new page
+        if (y + 30 > pageHeight - 15) {
+            // Try other column
+            const otherCol = col === 0 ? 1 : 0;
+            const otherY = otherCol === 0 ? yLeft : yRight;
+            if (otherY + 30 <= pageHeight - 15) {
+                col = otherCol;
+                y = otherY;
+            } else {
+                newPage();
+                col = 0;
+                y = yLeft;
+            }
         }
 
-        const result = results[problem.id];
-        const steps = result?.history || [];
-        const isCorrect = result?.status === 'completed';
-        const finalEquation = result?.currentState?.equation || result?.currentState || "";
+        const x = getX(col);
 
-        // Problem Header
-        doc.setFontSize(14);
-        doc.setTextColor(0, 0, 0);
-        doc.text(`Problem ${index + 1}: ${problem.topic || "Math Problem"}`, 20, y);
+        // Problem header box
+        doc.setFillColor(245, 247, 250);
+        doc.roundedRect(x, y, colWidth, 10, 2, 2, 'F');
 
-        // Difficulty/Subtopic
-        doc.setFontSize(10);
-        doc.setTextColor(100, 100, 100);
-        doc.text(`${problem.subtopic || problem.id} • ${problem.type || ""}`, 20, y + 5);
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(51, 154, 240);
+        doc.text(`#${index + 1}`, x + 3, y + 6.5);
 
-        // Status Badge
-        doc.setFontSize(10);
-        if (isCorrect) {
-            doc.setTextColor(0, 128, 0);
-            doc.text("[ Solved ]", 150, y);
-        } else {
-            doc.setTextColor(180, 50, 50);
-            doc.text("[ In Progress/Skipped ]", 150, y);
+        doc.setFontSize(8);
+        doc.setTextColor(60);
+        const topicText = problem.subtopic || problem.topic || "Problem";
+        doc.text(topicText, x + 12, y + 6.5);
+
+        // Solved badge
+        if (finalEquation && /^[a-zA-Z]\s*=\s*-?\d/.test(finalEquation.replace(/\s+/g, ' '))) {
+            doc.setTextColor(64, 192, 87);
+            doc.setFontSize(7);
+            doc.text("SOLVED", x + colWidth - 3, y + 6.5, { align: "right" });
         }
+
         y += 12;
 
-        // Problem Text/Equation
-        if (problem.initialEquation) {
-            doc.setFontSize(11);
-            doc.setTextColor(60, 60, 60);
-            const eqText = typeof problem.initialEquation === 'object'
-                ? JSON.stringify(problem.initialEquation)
-                : problem.initialEquation;
-            doc.text(`Start: ${eqText}`, 20, y);
-            y += 8;
-        }
+        // Starting equation
+        doc.setFont("courier", "bold");
+        doc.setFontSize(9);
+        doc.setTextColor(0);
+        const startEq = problem.initialEquation || "";
+        const startLines = doc.splitTextToSize(startEq, colWidth - 6);
+        startLines.forEach(line => {
+            if (y > pageHeight - 15) { newPage(); y = yLeft; }
+            doc.text(line, x + 3, y);
+            y += 4;
+        });
+        y += 1;
 
-        // Work/Steps
+        // Steps - compact
         if (steps.length > 0) {
-            doc.setFontSize(10);
-            doc.setTextColor(0, 0, 0);
-            doc.text("Steps Taken:", 20, y);
-            y += 5;
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(7.5);
 
             steps.forEach((step, sIdx) => {
-                if (y > 270) { doc.addPage(); y = 20; }
-                doc.setTextColor(80, 80, 80);
+                if (y > pageHeight - 15) { newPage(); y = yLeft; }
 
-                // Handle new step structure: { command, stateAfter, explanation, ... }
-                const cmd = step.command || "Action";
-                const resultEq = step.stateAfter?.equation || step.stateAfter || "";
-                const reason = step.explanation || "";
+                // Step description
+                doc.setTextColor(100);
+                const desc = `${sIdx + 1}. ${step.description || step.operation || "Step"}`;
+                const descLines = doc.splitTextToSize(desc, colWidth - 10);
+                descLines.forEach(dl => {
+                    doc.text(dl, x + 5, y);
+                    y += 3.2;
+                });
 
-                // Format: 1. Command -> Result (Reason)
-                const line1 = `${sIdx + 1}. ${cmd}`;
-                doc.setFont("helvetica", "bold");
-                doc.text(line1, 25, y);
-
+                // Step equation
+                doc.setFont("courier", "bold");
+                doc.setTextColor(0);
+                doc.setFontSize(8);
+                const eq = step.equation || "";
+                const eqLines = doc.splitTextToSize(eq, colWidth - 10);
+                eqLines.forEach(el => {
+                    doc.text(el, x + 7, y);
+                    y += 3.5;
+                });
                 doc.setFont("helvetica", "normal");
-                const line2 = `   → ${typeof resultEq === 'object' ? JSON.stringify(resultEq) : resultEq}`;
-                doc.text(line2, 25, y + 4);
-
-                if (reason) {
-                    doc.setFont("helvetica", "italic");
-                    doc.setFontSize(9);
-                    doc.text(`   "${reason}"`, 25, y + 8);
-                    doc.setFontSize(10);
-                    doc.setFont("helvetica", "normal");
-                    y += 12;
-                } else {
-                    y += 8;
-                }
+                doc.setFontSize(7.5);
+                y += 0.5;
             });
-        } else {
-            doc.setFontSize(10);
-            doc.setTextColor(150, 150, 150);
-            doc.text("No steps recorded.", 20, y);
-            y += 8;
         }
 
-        y += 5;
-        doc.setDrawColor(200, 200, 200);
-        doc.line(20, y, 190, y);
-        y += 10;
+        // Final answer
+        if (finalEquation) {
+            if (y > pageHeight - 15) { newPage(); y = yLeft; }
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(8.5);
+            doc.setTextColor(64, 192, 87);
+            doc.text(`Result: ${finalEquation}`, x + 3, y);
+            y += 4;
+        }
+
+        // Explanation if present
+        if (explanation) {
+            doc.setFont("helvetica", "italic");
+            doc.setFontSize(7);
+            doc.setTextColor(80);
+            const expLines = doc.splitTextToSize(`"${explanation}"`, colWidth - 10);
+            expLines.forEach(el => {
+                if (y > pageHeight - 15) { newPage(); y = yLeft; }
+                doc.text(el, x + 5, y);
+                y += 3;
+            });
+            y += 1;
+        }
+
+        // Bottom separator
+        y += 2;
+        doc.setDrawColor(220);
+        doc.setLineWidth(0.2);
+        doc.line(x, y, x + colWidth, y);
+        y += 4;
+
+        // Update column position
+        if (col === 0) yLeft = y; else yRight = y;
     });
 
-    // Summary Footer
-    if (y > 250) { doc.addPage(); y = 20; }
-    // Calculate total correct
-    const correctCount = problemList.filter(p => results[p.id]?.status === 'completed').length;
+    // Footer on last page
+    doc.setFontSize(7);
+    doc.setTextColor(150);
+    doc.text("Generated by DysgraphiMath", pageWidth / 2, pageHeight - 5, { align: "center" });
 
-    doc.setFontSize(12);
-    doc.setTextColor(0, 0, 0);
-    doc.text(`Total Problems: ${problemList.length}`, 20, y + 10);
-    doc.text(`Correct: ${correctCount} / ${problemList.length}`, 20, y + 16);
-
-    doc.save(`math-work-${name.replace(/\s+/g, '_')}-${Date.now()}.pdf`);
+    doc.save(`DysgraphiMath_Session_${name.replace(/\s+/g, '_')}_${Date.now()}.pdf`);
 };

@@ -1,37 +1,44 @@
-# Dysgraphia Accessibility Roadmap
+# DysgraphiMath Roadmap
 
-## Current Capabilities (v2.1)
-The following features are fully implemented and live in the current version of DysgraphiMath.
+## Current Capabilities
 
 ### Core Architecture
-- **Stepwise Solver**: AI-driven engine that handles the mechanics of solving, allowing students to focus on logic.
-- **Multi-Modal Input**: Unified Command Bar for Voice, Text, Drawing, and Photo input.
-- **Multi-Problem Sessions**: Queue management for batch-processing assignments (PDF/Image upload or multi-line text).
-- **Manual Completion Flow**: Non-intrusive workflow allowing students to control when to finish or advance.
-- **State Management**: Robust history tracking with Undo/Redo via `ProblemContext`.
+- **Three-Mode Landing Page**: Students choose between Clean Up, Solve, or Grid Paper modes from a card-based home screen
+- **Student Name**: Captured once on landing page, persisted to localStorage, used across all PDF outputs
+- **Dark Mode**: System-wide toggle available on every screen
+- **PWA**: Installable as an app for distraction-free use on iPad and other devices
 
-### Input & Accessibility
-- **Voice Control**: Speech-to-text for mathematical commands ("Subtract 5", "Solve for x").
-- **Handwriting Recognition**: Digitizes handwritten math from photos or the drawing canvas.
-- **Visual Settings**:
-    - **Dyslexia Support**: OpenDyslexic font and adjustable line height.
-    - **High Contrast**: Syntax highlighting for variables and operators.
-    - **Backgrounds**: Grid, Dots, or Plain paper styles.
-- **Reference Shelf**: Context-aware formula sheets for Algebra and Geometry.
+### Mode 1: Clean Up My Work
+- **Handwriting OCR**: Upload a photo/scan of handwritten work, AI converts to clean digital text
+- **Side-by-Side Review**: Original image next to editable cleaned text
+- **Layout Preservation**: Maintains numbering, diagrams (as bracket descriptions), crossed-out work (as strikethrough)
+- **Export**: Copy to clipboard or download as PDF
 
-### Scaffolding & Coaching
-- **Gemini Tutor**: Conversational sidebar for concept explanation.
-- **Coaching Mode**: "I'm Stuck" button provides step-by-step guidance without revealing answers.
-- **Hint System**: Suggests the next logical move.
+### Mode 2: Solve Step-by-Step
+- **Stepwise Solver**: AI-driven engine that handles the mechanics of solving
+- **Multi-Modal Input**: Unified Command Bar for Voice, Text, Drawing, and Photo input
+- **Multi-Problem Sessions**: Queue management for batch-processing assignments with back/forward navigation
+- **Operations Panel**: Categorized clickable math operations (basic, powers/roots, logs/trig, algebra including distribute and expand)
+- **Visual Settings**: Dyslexia-friendly font, adjustable line spacing, syntax highlighting toggle, workspace backgrounds (plain/grid/dots)
+- **Reference Shelf**: Context-aware formula sheets
+- **Coaching Mode**: "I'm Stuck" guidance without revealing answers
+- **Session Reports**: Compact 2-column A4 PDF with all problems and steps
 
-### Output
-- **Session Reports**: PDF generation including:
-    - Student Name and Date.
-    - Step-by-step history of every problem.
-    - Success/Failure status.
-    - "Explain Your Thinking" notes.
+### Mode 3: Grid Paper
+- **Blank Grid/Dot Paper**: A4 or A3, boxes or dots, configurable cell sizes (5/8/12mm), multi-page
+- **Worksheet Maker**: Upload a problem set (photo/PDF), AI extracts problems, generates one-problem-per-page worksheets with grid work space below
+
+### Accessibility
+- **OpenDyslexic Font**: CDN-loaded, togglable via Visual Settings
+- **Line Height Control**: Adjustable via range slider
+- **Syntax Highlighting**: Color-coded variables, operators, and functions (togglable)
+- **Workspace Backgrounds**: Plain, grid lines, or dot paper
+- **High Contrast**: Dark mode with adjusted color palette
 
 ---
 
 ## Upcoming Features
-- **Mode 1: Work Cleanup & Digitization**: A dedicated mode that takes student work (photos/scans) and cleans it up into a clear, digital format for export, focusing on legibility and presentation rather than solving.
+- **Saved Sessions**: Persist session data to allow resuming work across browser sessions
+- **Teacher Dashboard**: View student progress and session reports
+- **Expanded Problem Types**: System of equations, graphing, geometry proofs
+- **Collaborative Mode**: Share workspace state between student and teacher in real time

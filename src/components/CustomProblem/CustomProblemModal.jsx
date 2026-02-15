@@ -77,11 +77,7 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
         setIsProcessing(true);
         try {
             const base64Data = canvasRef.current.getDataUrl();
-            console.log("Canvas Base64 Length:", base64Data.length);
-            // console.log("Canvas Base64 Preview:", base64Data.substring(0, 50) + "...");
-
             const equation = await extractEquationFromImage(base64Data);
-            console.log("OCR Result:", equation);
 
             if (!equation || equation.length === 0) {
                 alert("OCR returned empty result. Please try writing larger or clearer.");

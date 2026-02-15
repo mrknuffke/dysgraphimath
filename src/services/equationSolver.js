@@ -40,24 +40,24 @@ export function executeOperation(currentEquation, operation) {
                 description = `Divided both sides by ${operation.value}`;
                 break;
 
-            case "distribute":
-                // Force specialized simplification rules for expansion?
-                // math.simplify(expr, [rules]) can be used.
-                // Standard simplify should combine constant factors.
-                newLeft = math.simplify(leftStr).toString();
-                // ... same right side logic ...
-                try {
-                    const rightSimplified = math.simplify(rightStr).toString();
-                    if (rightSimplified !== rightStr) {
-                        newRight = rightSimplified;
-                    } else {
-                        newRight = rightStr;
+            case "distribute": {
+                // Use rationalize to expand products (e.g., 2(x+3) -> 2x+6)
+                const expandExpr = (expr) => {
+                    try {
+                        return math.rationalize(expr).toString();
+                    } catch {
+                        try {
+                            return math.simplify(expr).toString();
+                        } catch {
+                            return expr;
+                        }
                     }
-                } catch {
-                    newRight = rightStr;
-                }
+                };
+                newLeft = expandExpr(leftStr);
+                newRight = expandExpr(rightStr);
                 description = "Distributed";
                 break;
+            }
 
             case "combine_like_terms":
                 newLeft = math.simplify(leftStr).toString();

@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FileDown, Mic, Square, ArrowRight, Sparkles } from 'lucide-react';
-import { generateSolutionPDF } from '../../utils/pdfGenerator';
+import { Mic, Square, ArrowRight, Sparkles } from 'lucide-react';
 import DraggableEquation from '../EquationDisplay/DraggableEquation';
 import { transcribeCommand } from '../../services/operationParser';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
@@ -182,12 +181,6 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation }
                         <span className="checkmark">✓</span>
                         <span className="solution-text">Solution found!</span>
                         <div className="final-answer">{currentEquation}</div>
-                        <button
-                            className="pdf-btn"
-                            onClick={() => generateSolutionPDF(problem, steps, currentEquation)}
-                        >
-                            <FileDown size={16} /> Download PDF Solution
-                        </button>
                     </div>
                 )}
                 <div ref={bottomRef} />

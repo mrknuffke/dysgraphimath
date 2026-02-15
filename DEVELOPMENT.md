@@ -1,13 +1,14 @@
 # DysgraphiMath Development Notes
 
 ## Technology Stack
-- **Framework:** React + Vite
-- **Styling:** Vanilla CSS (CSS Modules approach with global vars)
+- **Framework:** React 19 + Vite
+- **Styling:** Vanilla CSS with CSS custom properties (design system via `index.css`)
 - **PDF Generation:** `jspdf`
 - **Math Engine:** `mathjs`
 - **Icons:** `lucide-react`
 - **PWA:** `vite-plugin-pwa` (manifest + service worker generation)
-- **Accessibility:** OpenDyslexic font (CDN), configurable backgrounds
+- **Accessibility:** OpenDyslexic font (CDN), configurable backgrounds, syntax highlighting toggle
+- **AI:** Google Gemini 2.0-flash via `@google/generative-ai`
 
 ## AI Service Configuration
 This project uses Google's Gemini models via the `@google/generative-ai` SDK.
@@ -15,66 +16,124 @@ This project uses Google's Gemini models via the `@google/generative-ai` SDK.
 ### Current Model Usage
 - **Math Solver (`src/services/geminiService.js`):** Uses `gemini-2.0-flash`.
   - **CRITICAL:** Do not downgrade this model. 1.5-flash causes 404 errors.
-  - Core engine for `classifyProblem` and `executeMathStep`.
-  - Handles command parsing and state transitions.
+  - Core engine for `classifyProblem`, `executeMathStep`, `coachStudent`, and `cleanupHandwriting`.
 - **Intent Parsing (`src/services/intentParser.js`):** Uses `gemini-2.0-flash`.
   - Used for "Magic Start" to interpret natural language requests.
-  - Used for Audio Transcription (fast, low latency).
+  - Used for Audio Transcription.
 - **Tutor (`src/services/geminiTutor.js`):** Uses `gemini-2.0-flash`.
-  - Used for the conversational tutor sidebar.
-  - Selected for stability in instructional contexts.
+  - Conversational tutor sidebar.
 
 ### Environment Variables
 Ensure `.env` contains:
+```
 VITE_GEMINI_API_KEY=your_api_key_here
+```
 
-## Key Architectural Decisions
-1.  **Modal-First UI:** To reduce visual clutter, complex interactions (Setup, Drawing, Solving) happen in focused modals overlaying the workspace.
-2.  **Session-Based State:** Problems are solved one by one, but accumulated in a `sessionProblems` array in `App.jsx`. The PDF is generated from this array at the *end* of the session.
-3.  **No Backend (Currently):** All state is local React state. No database interaction yet.
-4.  **ProblemContext:** v2 uses a React Context (`src/context/ProblemContext.jsx`) to manage the active problem state, history, and display configuration globally.
-4.  **Reference Data Pattern:** Topic-based reference data lives in `src/data/referenceData.js` and is matched to problems by topic/subtopic. Add new topics by extending the `referenceData` object.
-5.  **Visual Settings:** Global visual preferences (font, spacing, background) are stored in `visualSettings` state in `App.jsx` and applied via a `useEffect` hook to the document body.
-6.  **PWA Configuration:** Managed via `vite-plugin-pwa` in `vite.config.js`. The plugin auto-generates the service worker at build time.
-7.  **Multi-Problem Queue logic:** Uses a `queueRef` in `App.jsx` to maintain a live reference to the `problemQueue` for event handlers (`handleNextProblem`), preventing stale closure issues during rapid state updates.
+## Application Architecture
 
-## Key Components Added (v0.2.1)
-- **`SessionSetupModal` (Refactored)** — Unified entry point for textual, vocal, visual, and file-based problem input.
-- **`mathRenderer.js`** — Utility for converting plain text math notation (carets) to HTML superscripts.
-- **`DrawingCanvas` (Responsive)** — Improved resizing logic for tablet devices.
+### Mode System
+The app uses a single-page conditional rendering approach (no router):
+- `activeMode` state in `App.jsx`: `null` (landing page) | `'cleanup'` | `'solver'` | `'grid'`
+- Each mode renders its own header + content area
+- `ModeSelector` is the landing page with mode cards and student name input
 
-## Key Components Added (v2.1 Refactor)
-- **`CommandBar`** — Unified input interface replacing separate controls for text/voice/draw.
-- **`ProblemContext`** — Centralized state management replacing `ProblemLibrary` prop drilling.
-- **`CustomProblemModal`** — Enhanced with multi-line editor and full-text OCR for "Cleanup Mode".
-- **`SessionSetupModal`** — Streamlined entry point for all modes (Magic, Draw, Scan).
+### Key State in App.jsx
+- `activeMode` — current mode or null for landing page
+- `currentProblem` / `problemQueue` — solver mode active problem and queue
+- `sessionProblems` — accumulated solved problems for PDF report
+- `problemHistory` — stack for back-navigation (separate from sessionProblems)
+- `visualSettings` — font, line height, syntax highlighting, background style
+- `studentName` — persisted to localStorage, used across all modes
 
-## Key Components Added (v0.2.0)
-- **`ReferencePanel`** — Slide-out formula shelf, matched to problem topic.
-- **`SettingsModal`** — Visual accessibility settings (font, spacing, background).
-- **`SessionManager`** — PDF report generation from session history.
-- **`VisualDisplay`** — Canvas-based display for geometry/visual problems.
-- **`FocusGuard`** — Tab-switching protection for focus mode.
+### Multi-Problem Queue
+Uses a `queueRef` to maintain a live reference to `problemQueue` for event handlers, preventing stale closure issues during rapid state updates.
+
+### Problem Navigation
+- `handleNextProblem`: pushes current problem to `problemHistory`, pops next from queue
+- `handlePrevProblem`: pushes current problem to front of queue, pops from `problemHistory`
+- `hasPrev` checks `problemHistory.length > 0` (works for both solved and unsolved problems)
+
+## Key Components
+
+### Landing Page
+- **`ModeSelector`** — Full-page landing with three mode cards, student name input, About link, dark mode toggle
+
+### Mode 1: Clean Up My Work
+- **`CleanupMode`** — Three-phase workflow: upload (drag/drop) → processing (Gemini vision) → review (side-by-side editable)
+- Uses `cleanupHandwriting()` from `geminiService.js`
+- Export via `generateCleanupPDF()` from `pdfGenerator.js`
+
+### Mode 2: Solve Step-by-Step
+- **`CommandBar`** — Unified input for text/voice/draw commands
+- **`StepsDisplay`** — Shows equation steps with color-coded math notation
+- **`OperationPanel`** — Categorized clickable math operations (basic, powers, logs/trig, algebra)
+- **`ProblemDisplay`** — Problem header with equation display
+- **`SessionSetupModal`** — Entry point for all input methods (Magic, Draw, Scan, Type)
+- **`CompletionModal`** — Session completion with PDF export
+- **`SettingsModal`** — Visual accessibility settings (font, spacing, background, syntax highlighting)
+- **`ReferencePanel`** — Slide-out formula shelf matched to problem topic
+- **`SolveModal`** / **`DrawSolveModal`** — Explicit solve and draw-to-solve interfaces
+
+### Mode 3: Grid Paper
+- **`GridMode`** — Two-panel layout: grid paper settings + worksheet maker
+- Uses `generateGridPaperPDF()` and `generateWorksheetPDF()` from `pdfGenerator.js`
+- Worksheet maker uses `extractEquation()` from OCR service
+
+### Shared
+- **`AboutModal`** — About page with per-mode user guides (clickable), beta notice, contact/ko-fi links
+- **`ErrorBoundary`** — Catches React errors gracefully
+- **`ReloadPrompt`** — PWA update notification
+
+## Services
+
+### `geminiService.js`
+- `generateMathProblem(topic, gradeLevel)` — AI problem generation
+- `classifyProblem(input, imageContext)` — Problem classification
+- `executeMathStep(currentState, command, problemType)` — AI-powered step execution
+- `coachStudent(problem, steps, currentEquation)` — Coaching hints
+- `cleanupHandwriting(base64Data, mimeType)` — Full-page handwriting OCR
+
+### `equationSolver.js`
+- `executeOperation(currentEquation, operation)` — Local mathjs-based step execution
+- `checkSolved(equation, expectedSolution)` — Solution verification
+- Operations: add/subtract/multiply/divide both sides, distribute, combine like terms, simplify, factor, expand, powers, roots, logs, trig
+
+### `SessionManager.js`
+- `generateSessionPDF(sessionProblems, studentName)` — Compact 2-column A4 session report
+
+### `pdfGenerator.js`
+- `generateSolutionPDF` — Single problem PDF
+- `generateSessionPDF` — Full session report (legacy, prefer SessionManager)
+- `generateCleanupPDF` — Cleanup mode export
+- `generateGridPaperPDF` — Blank grid/dot paper
+- `generateWorksheetPDF` — Problem worksheets with grid work space
+- `generateBlankGridPDF` — Simple grid (legacy)
+
+## Visual Settings System
+Settings stored in `visualSettings` state, applied via `useEffect` on document body:
+- `useDyslexicFont` — toggles `.dyslexic-font` class on body
+- `lineHeight` — sets body line-height and `--math-line-height` CSS variable
+- `syntaxHighlighting` — toggles `.no-syntax` class to disable math color coding
+- `backgroundStyle` — applied as `bg-${style}` class on workspace div
 
 ## Future Maintenance
-- **Model Upgrades:** When upgrading Gemini models, check both `intentParser.js` and `geminiTutor.js`.
-- **PDF Formatting:** Pagination logic is manually handled in `src/utils/pdfGenerator.js` and `src/services/SessionManager.js`. If layout breaks, check the `yPos` checks.
-- **Visual Display:** Use `react-konva` for all canvas interactions. Keep state logic in the parent component where possible.
+- **Model Upgrades:** When upgrading Gemini models, check `geminiService.js`, `intentParser.js`, and `geminiTutor.js`.
+- **PDF Formatting:** Pagination logic is manually handled in `pdfGenerator.js` and `SessionManager.js`. If layout breaks, check `yPos` checks.
 - **Reference Data:** To add formula sheets for new topics, extend `src/data/referenceData.js`.
 
 ## Construction Routine
 **Before starting work:**
-1.  Read `DEVELOPMENT.md` (this file) to check for architectural rules.
-2.  Read `ROADMAP.md` to confirm the next feature's priority and requirements.
-3.  Check `package.json` for available scripts and dependencies.
+1. Read `DEVELOPMENT.md` (this file) to check for architectural rules.
+2. Read `ROADMAP.md` to confirm the next feature's priority and requirements.
+3. Check `package.json` for available scripts and dependencies.
 
 ## Pre-Commit Routine
 **Before committing changes:**
-1.  **Update Documentation:**
-    - Update `DEVELOPMENT.md` if any new technologies or patterns were introduced.
-    - Update `ROADMAP.md` if features were completed or priorities shifted.
-2.  **Verify UI Standards:**
-    - **No Emoji Icons:** Use `lucide-react` icons for all UI elements. Do not use raw emojis.
-3.  **Lint & Test:**
-    - Run `npm run lint` (if available) or check for obvious syntax errors.
-    - Verify the feature works in the local browser.
+1. **Update Documentation:**
+   - Update `DEVELOPMENT.md` if any new technologies or patterns were introduced.
+   - Update `ROADMAP.md` if features were completed or priorities shifted.
+2. **Verify UI Standards:**
+   - **No Emoji Icons:** Use `lucide-react` icons for all UI elements. Do not use raw emojis.
+3. **Lint & Test:**
+   - Run `npm run lint` (if available) or check for obvious syntax errors.
+   - Verify the feature works in the local browser.

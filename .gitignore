@@ -115,5 +115,11 @@ dist
 .yarn/install-state.gz
 .pnp.*
 
+# Build artifacts
+dev-dist/
+
+# Backup files
+*.bak
+
 # Mac
 .DS_Store

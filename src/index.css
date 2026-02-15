@@ -119,6 +119,21 @@ input:checked+.slider:before {
   background-image: radial-gradient(#4b5563 1.5px, transparent 1.5px);
 }
 
+/* Dyslexia-friendly font override */
+body.dyslexic-font,
+body.dyslexic-font * {
+  font-family: 'OpenDyslexic', 'Open Dyslexic', sans-serif !important;
+}
+
+/* Syntax highlighting toggle - hide color coding when disabled */
+body.no-syntax .math-var,
+body.no-syntax .math-func,
+body.no-syntax .math-op,
+body.no-syntax .math-const {
+  color: inherit;
+  font-weight: inherit;
+}
+
 body.dark-mode {
   --bg-primary: #121212;
   --bg-secondary: #1e1e1e;

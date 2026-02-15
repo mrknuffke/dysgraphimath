@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Pencil, Moon, Sun, Sparkles, Printer, Bot, NotebookPen, TrendingUp, PlusCircle, Type, BookOpen, Lightbulb, ArrowLeft } from 'lucide-react'
+import { Moon, Sun, PlusCircle, Type, BookOpen, ArrowLeft } from 'lucide-react'
 import ProblemDisplay from './components/ProblemDisplay/ProblemDisplay'
 import StepsDisplay from './components/StepsDisplay/StepsDisplay'
 import OperationPanel, { OPERATIONS } from "./components/OperationPanel/OperationPanel";
@@ -22,7 +22,7 @@ import { generateSessionPDF } from './services/SessionManager'
 import { useAudioRecorder } from './utils/useAudioRecorder'
 import { updateProgress } from './utils/progressTracker'
 import { useDarkMode } from './utils/useDarkMode'
-import { generateBlankGridPDF, generateSolutionPDF } from './utils/pdfGenerator'
+
 import { speakText } from './services/ttsService'
 import { extractEquation } from './services/ocrService'
 import * as math from 'mathjs' // Re-enabling mathjs
@@ -64,14 +64,12 @@ function App() {
 
   // UI Visibility State
   const [showOperationPanel, setShowOperationPanel] = useState(false);
-  const [showTutor, setShowTutor] = useState(false);
   const [showCustomProblem, setShowCustomProblem] = useState(false);
   const [showDrawSolveModal, setShowDrawSolveModal] = useState(false);
   const [showSolveModal, setShowSolveModal] = useState(false);
   const [showSessionSetup, setShowSessionSetup] = useState(true);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
-  const [showCoaching, setShowCoaching] = useState(false);
   const [pinnedOps, setPinnedOps] = useState(() => {
     try { return JSON.parse(localStorage.getItem('pinnedOps')) || []; }
     catch { return []; }
@@ -129,7 +127,6 @@ function App() {
     setCurrentEquation(problem.initialEquation);
     setSteps([]);
     setIsSolved(false);
-    setIsSolved(false);
     setShowCustomProblem(false);
     setShowCompletionModal(false);
     setShowOperationPanel(false);
@@ -137,30 +134,6 @@ function App() {
   }
 
   // --- Multi-Problem Queue Logic ---
-  const handleProblemComplete = () => {
-    // 1. Add current to session history (handled by explicit solve usually, but ensure it's saved)
-    const updatedSession = [...sessionProblems];
-    // (Note: `handleExplicitSolve` already adds to sessionProblems. We just need to handle the UI flow here.)
-
-    // 2. Check Queue
-    if (problemQueue.length > 0) {
-      if (confirm(`Problem Complete! Ready for the next problem? (${problemQueue.length} remaining)`)) {
-        const nextProblem = problemQueue[0];
-        const remaining = problemQueue.slice(1);
-        setProblemQueue(remaining);
-        loadProblem(nextProblem);
-      } else {
-        // User wants to pause/stop
-        setShowCompletionModal(false);
-        setShowSessionSetup(true);
-      }
-    } else {
-      // Standard finish
-      setShowCompletionModal(true);
-    }
-  };
-
-  // Overwrite the specific "Next Problem" handler passed to CompletionModal
   function handleNextProblem() {
     const queue = queueRef.current;
 
@@ -203,7 +176,6 @@ function App() {
   }
 
   async function handleSetupComplete(intent) {
-    console.log("handleSetupComplete called with intent:", intent); // DEBUG
     setShowSessionSetup(false);
     if (intent && intent.action === "cancel") return;
 
@@ -242,8 +214,6 @@ function App() {
               loadProblem(problems[0]);
               return;
             }
-
-            console.log("Skipping modal for custom problem"); // DEBUG
             const problem = createCustomProblem(intent.initialValue);
             loadProblem(problem);
           } else {
@@ -307,8 +277,6 @@ function App() {
         setInitialCustomMode("draw");
         setShowCustomProblem(true);
       } else if (intent.action === "magic") {
-        // ... existing magic logic ...
-        console.log("Action: magic", intent.query); // DEBUG
         setIsProcessing(true);
 
         // Dynamic import for Gemini Service
@@ -345,18 +313,10 @@ function App() {
 
   // Apply Visual Settings
   useEffect(() => {
-    document.body.style.fontFamily = visualSettings.useDyslexicFont ? 'OpenDyslexic, sans-serif' : '';
+    document.body.classList.toggle('dyslexic-font', visualSettings.useDyslexicFont);
     document.body.style.lineHeight = visualSettings.lineHeight;
-    // Syntax highlighting handled in components via context or prop (simplest is prop drill or just CSS class injection on body for global overrides?)
-    // Actually, standard math display components need to respect this. 
-    // For now, let's just apply the body classes.
-    if (visualSettings.useDyslexicFont) {
-      document.body.classList.add('dyslexic-font');
-    } else {
-      document.body.classList.remove('dyslexic-font');
-    }
-
     document.documentElement.style.setProperty('--math-line-height', visualSettings.lineHeight);
+    document.body.classList.toggle('no-syntax', !visualSettings.syntaxHighlighting);
   }, [visualSettings]);
 
   // Legacy hash routing removed.
@@ -421,10 +381,7 @@ function App() {
     setPendingVoiceCommand(null);
   }
 
-  function handleVoiceCommand(command) {
-    // Wrapper for voice commands from control panel if needed
-    // Currently ControlPanel calls handlers directly or via props
-  }
+
 
   function handleExplicitSolve(value, explanation) {
     if (!currentProblem) return;
@@ -890,9 +847,7 @@ function App() {
                 {(currentProblem.type === 'visual' || currentProblem.type === 'geometry') ? (
                   <VisualDisplay
                     problem={currentProblem}
-                    onUpdate={(data) => {
-                      console.log("Visual update:", data);
-                    }}
+                    onUpdate={() => {}}
                   />
                 ) : (currentProblem.type === 'graphing' || viewMode === 'graph') ? (
                   <GraphDisplay
@@ -977,14 +932,6 @@ function App() {
             />
           )}
 
-          {showTutor && (
-            <TutorModal
-              problem={currentProblem}
-              currentEquation={currentEquation}
-              steps={steps}
-              onClose={() => setShowTutor(false)}
-            />
-          )}
 
           {showCustomProblem && (
             <CustomProblemModal
@@ -1047,15 +994,6 @@ function App() {
             settings={visualSettings}
             onUpdateSettings={(key, val) => setVisualSettings(prev => ({ ...prev, [key]: val }))}
           />
-
-          {showCoaching && currentProblem && (
-            <CoachingPanel
-              problem={currentProblem}
-              steps={steps}
-              currentEquation={currentEquation}
-              onClose={() => setShowCoaching(false)}
-            />
-          )}
 
           <FocusGuard />
 
