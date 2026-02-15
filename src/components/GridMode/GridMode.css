@@ -1,0 +1,296 @@
+.grid-mode-container {
+  flex: 1;
+  display: flex;
+  gap: 2rem;
+  padding: 2rem;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  align-items: flex-start;
+}
+
+/* Settings Panel */
+.grid-settings,
+.grid-worksheet {
+  flex: 1;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 1.5rem;
+}
+
+.grid-settings h2,
+.grid-worksheet h2 {
+  font-size: 1.2rem;
+  color: var(--text-primary);
+  margin: 0 0 1.25rem;
+}
+
+.grid-settings-row {
+  margin-bottom: 1.25rem;
+}
+
+.grid-settings-row label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.grid-toggle-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.grid-toggle {
+  flex: 1;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.grid-toggle:hover {
+  border-color: #10b981;
+}
+
+.grid-toggle.active {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+  font-weight: 600;
+}
+
+.grid-dim {
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+.grid-toggle.active .grid-dim {
+  color: #10b981;
+  opacity: 0.7;
+}
+
+/* Page counter */
+.grid-page-control {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.grid-page-control button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.grid-page-control button:hover:not(:disabled) {
+  border-color: #10b981;
+}
+
+.grid-page-control button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.grid-page-control span {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  min-width: 28px;
+  text-align: center;
+}
+
+/* Generate button */
+.grid-generate-btn {
+  width: 100%;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 10px;
+  background: #10b981;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.2s;
+  margin-top: 0.5rem;
+}
+
+.grid-generate-btn:hover {
+  background: #059669;
+  transform: translateY(-1px);
+}
+
+/* Worksheet Section */
+.grid-worksheet-desc {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+.grid-drop-zone {
+  border: 2px dashed var(--border-color);
+  border-radius: 12px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--text-secondary);
+}
+
+.grid-drop-zone:hover,
+.grid-drop-zone.active {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.05);
+}
+
+.grid-drop-zone svg {
+  color: #10b981;
+  margin-bottom: 0.5rem;
+}
+
+.grid-drop-zone p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.grid-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  background: rgba(250, 82, 82, 0.1);
+  color: var(--error);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+/* Problems Preview */
+.grid-problems-count {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin: 0 0 0.75rem;
+}
+
+.grid-problems-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.grid-problem-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.grid-problem-num {
+  font-size: 0.85rem;
+  color: var(--text-tertiary);
+  font-weight: 600;
+  min-width: 22px;
+}
+
+.grid-problem-input {
+  flex: 1;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.grid-problem-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+
+.grid-problem-remove {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: none;
+  color: var(--text-tertiary);
+  font-size: 1.2rem;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s;
+}
+
+.grid-problem-remove:hover {
+  color: var(--error);
+}
+
+.grid-worksheet-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.grid-worksheet-actions .grid-generate-btn {
+  flex: 1;
+}
+
+.grid-clear-btn {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.grid-clear-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--text-tertiary);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .grid-mode-container {
+    flex-direction: column;
+    padding: 1rem;
+  }
+
+  .grid-settings,
+  .grid-worksheet {
+    width: 100%;
+  }
+}

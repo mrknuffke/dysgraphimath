@@ -295,3 +295,48 @@ export const executeMathStep = async (currentState, command, problemType) => {
         };
     }
 };
+
+/**
+ * Cleans up a handwritten page image into formatted digital text.
+ * Unlike extractEquation (which pulls out individual equations for solving),
+ * this preserves the full layout: notes, diagrams, labels, work shown.
+ *
+ * @param {string} base64Data - Clean base64 image data (no data: prefix)
+ * @param {string} mimeType - The MIME type (image/png, image/jpeg, application/pdf)
+ * @returns {Promise<string>} The cleaned-up text representation of the page
+ */
+export const cleanupHandwriting = async (base64Data, mimeType = 'image/png') => {
+    if (!model) throw new Error('Gemini not initialized. Check your API key.');
+
+    const prompt = `You are a handwriting-to-text converter for a student with dysgraphia.
+Analyze this image of handwritten student work and produce a clean, readable digital version.
+
+Rules:
+1. Preserve the FULL content of the page - every equation, note, label, diagram description, and annotation.
+2. Maintain the logical layout and structure. Use line breaks and spacing to mirror the original organization.
+3. For math equations, use clean standard notation (e.g., 2x + 5 = 15, not handwriting artifacts).
+4. For diagrams or drawings, describe them in [brackets] (e.g., [Right triangle with sides labeled 3, 4, 5]).
+5. For crossed-out or erased work, include it with ~~strikethrough~~ notation so the student can see what they changed.
+6. Fix obvious spelling errors in written notes but preserve the student's own words and phrasing.
+7. If there are numbered problems, keep the numbering.
+8. Use plain text only - no markdown headers, no bold, no bullet formatting beyond what the student wrote.
+9. Be generous in interpretation - if something is ambiguous, make your best guess rather than omitting it.
+
+Output ONLY the cleaned text. No preamble, no explanation, no commentary.`;
+
+    const filePart = {
+        inlineData: {
+            data: base64Data,
+            mimeType: mimeType,
+        },
+    };
+
+    try {
+        const result = await model.generateContent([prompt, filePart]);
+        const response = result.response;
+        return response.text().trim();
+    } catch (error) {
+        console.error('Cleanup Error:', error);
+        throw new Error('Failed to clean up handwriting. Please try again.');
+    }
+};

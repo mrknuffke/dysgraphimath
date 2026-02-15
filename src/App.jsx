@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Pencil, Moon, Sun, Sparkles, Printer, Bot, NotebookPen, TrendingUp, PlusCircle, Info, Type, BookOpen, Lightbulb } from 'lucide-react'
+import { Pencil, Moon, Sun, Sparkles, Printer, Bot, NotebookPen, TrendingUp, PlusCircle, Type, BookOpen, Lightbulb, ArrowLeft } from 'lucide-react'
 import ProblemDisplay from './components/ProblemDisplay/ProblemDisplay'
 import StepsDisplay from './components/StepsDisplay/StepsDisplay'
 import OperationPanel, { OPERATIONS } from "./components/OperationPanel/OperationPanel";
@@ -29,9 +29,13 @@ import * as math from 'mathjs' // Re-enabling mathjs
 import './App.css'
 
 import ReferencePanel from './components/ReferencePanel/ReferencePanel' // [NEW]
+import ModeSelector from './components/ModeSelector/ModeSelector'
+import CleanupMode from './components/CleanupMode/CleanupMode'
+import GridMode from './components/GridMode/GridMode'
 
 function App() {
   // --- State ---
+  const [activeMode, setActiveMode] = useState(null); // null | 'cleanup' | 'solver'
   const [currentProblem, setCurrentProblem] = useState(null);
   const [problemQueue, setProblemQueue] = useState([]);
   const [steps, setSteps] = useState([]);
@@ -75,6 +79,7 @@ function App() {
   const [isSolved, setIsSolved] = useState(false);
   const [viewMode, setViewMode] = useState('steps'); // 'steps' or 'graph'
   const [sessionProblems, setSessionProblems] = useState([]);
+  const [problemHistory, setProblemHistory] = useState([]); // stack of {problem, steps, equation, isSolved} for back-navigation
   const [studentName, setStudentName] = useState(() => localStorage.getItem("studentName") || "");
 
   // Custom Problem Pre-fill State
@@ -155,13 +160,20 @@ function App() {
   // Overwrite the specific "Next Problem" handler passed to CompletionModal
   function handleNextProblem() {
     const queue = queueRef.current;
-    console.log("handleNextProblem called using Ref. Queue length:", queue.length);
+
+    // Save current problem to history stack for back-navigation
+    if (currentProblem) {
+      setProblemHistory(h => [...h, {
+        problem: currentProblem,
+        steps: steps,
+        equation: currentEquation,
+        isSolved: isSolved
+      }]);
+    }
 
     if (queue.length > 0) {
       const nextProblem = queue[0];
-      // Optimistic update of ref to prevent double clicks
       const remaining = queue.slice(1);
-
       setProblemQueue(remaining);
       loadProblem(nextProblem);
     } else {
@@ -346,11 +358,11 @@ function App() {
 
   // Legacy hash routing removed.
   useEffect(() => {
-    // Simple check to ensure we have a problem or show setup
-    if (!currentProblem && !showSessionSetup && !problemQueue.length) {
+    // Only auto-show setup when in solver mode
+    if (activeMode === 'solver' && !currentProblem && !showSessionSetup && !problemQueue.length && !isProcessing) {
       setShowSessionSetup(true);
     }
-  }, [currentProblem, showSessionSetup, problemQueue]);
+  }, [activeMode, currentProblem, showSessionSetup, problemQueue, isProcessing]);
 
   async function handleVoiceStep() {
     if (isRecording) {
@@ -646,13 +658,35 @@ function App() {
     }
   }
 
-  function handleNextProblem() {
+  // Duplicate handleNextProblem removed — the queue-aware version at line ~159 handles both cases
+
+  function handleManualComplete() {
+    // Save current problem to session
+    setSessionProblems(prev => [...prev, {
+      problem: currentProblem,
+      steps: steps,
+      finalEquation: currentEquation
+    }]);
+    setIsSolved(true);
+    setShowCompletionModal(true);
+  }
+
+  function handlePrevProblem() {
+    if (problemHistory.length === 0) return;
+    // Push current problem to front of queue
+    if (currentProblem) {
+      setProblemQueue(q => [currentProblem, ...q]);
+    }
+    // Pop last visited problem from history
+    const history = [...problemHistory];
+    const previous = history.pop();
+    setProblemHistory(history);
+    // Restore it
+    setCurrentProblem(previous.problem);
+    setSteps(previous.steps || []);
+    setCurrentEquation(previous.equation || previous.problem.initialEquation);
+    setIsSolved(previous.isSolved || false);
     setShowCompletionModal(false);
-    setIsSolved(false);
-    setSteps([]);
-    setCurrentProblem(null);
-    setCurrentEquation("");
-    setShowSessionSetup(true);
   }
 
   function handleFinishSession(explanation) {
@@ -667,6 +701,11 @@ function App() {
     setSessionProblems([]);
     setStudentName("");
     setShowCompletionModal(false);
+    // Clear current problem before showing setup so the modal can render
+    setCurrentProblem(null);
+    setCurrentEquation("");
+    setSteps([]);
+    setIsSolved(false);
     setShowSessionSetup(true);
   }
 
@@ -691,294 +730,343 @@ function App() {
 
   return (
     <div className={`app-container ${isDarkMode ? 'dark-mode' : ''}`}>
-      <header className="app-header">
-        <div className="logo-section">
-          <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 8 }} /></span>
-          <h1>DysgraphiMath</h1>
-        </div>
-        <div className="header-controls">
-          {sessionProblems.length > 0 && (
-            <button className="nav-btn session-badge" onClick={() => setShowSessionSummary(true)} title="End Session & Report">
-              <span style={{ fontWeight: 'bold' }}>{sessionProblems.length} Solved (End)</span>
-            </button>
-          )}
-          <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
-            {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-          <button className="nav-btn" onClick={() => setShowSettings(true)} title="Visual Settings"><Type size={16} /></button>
-          <button className="nav-btn" onClick={() => setShowSessionSetup(true)}><PlusCircle size={16} /> New Problem</button>
-          <button className="nav-btn" onClick={() => setShowRefPanel(true)} title="Formula Sheet"><BookOpen size={16} /> Ref</button>
-          <button className="nav-btn" onClick={generateBlankGridPDF} title="Print Blank Grid"><Printer size={16} /> Grid</button>
-          <button className="nav-btn tutor-btn" onClick={() => setShowTutor(true)}><Bot size={16} /> Ask Tutor</button>
-          <button className="nav-btn" onClick={() => setShowAbout(true)} title="About DysgraphiMath"><Info size={16} /></button>
-        </div>
-      </header>
-
-      <SolveModal
-        isOpen={showSolveModal}
-        onClose={() => setShowSolveModal(false)}
-        onSolve={handleExplicitSolve}
-        problem={currentProblem}
-      />
-
-      {/* New Draw Solve Modal */}
-      <DrawSolveModal
-        isOpen={showDrawSolveModal}
-        onClose={() => setShowDrawSolveModal(false)}
-        onSolve={handleDrawSolve}
-        currentEquation={currentEquation}
-      />
-
-      {showCompletionModal && (
-        <CompletionModal
-          problems={sessionProblems}
-          onNextProblem={handleNextProblem} // Modified to check queue
-          onFinishSession={handleFinishSession}
-          onNext={handleNextProblem} // Redundant prop often used
-          onFinish={handleFinishSession}
-          onClose={() => setShowCompletionModal(false)}
+      {activeMode === null ? (
+        /* ===== Landing Page ===== */
+        <ModeSelector
+          onSelectMode={setActiveMode}
+          onShowAbout={() => setShowAbout(true)}
+          isDarkMode={isDarkMode}
+          toggleDarkMode={toggleDarkMode}
           studentName={studentName}
-          setStudentName={setStudentName}
+          onStudentNameChange={(name) => {
+            setStudentName(name);
+            localStorage.setItem("studentName", name);
+          }}
         />
-      )}
-
-      <main className="main-content-centered">
-        {currentProblem ? (
-          <div className={`workspace bg-${visualSettings.backgroundStyle}`}>
-            <ProblemDisplay
-              problem={currentProblem}
-              isSolved={isSolved}
-              viewMode={viewMode}
-              onToggleView={() => setViewMode(viewMode === 'steps' ? 'graph' : 'steps')}
-              onSpeakProblem={() => speakText(currentProblem?.text)}
-            />
-
-            {/* Dynamic Problem View based on Type */}
-            {/* Queue Indicator */}
-            {problemQueue.length > 0 && (
-              <div className="queue-indicator" style={{
-                marginBottom: '1rem',
-                padding: '0.5rem',
-                background: '#e9ecef',
-                borderRadius: '8px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                fontSize: '0.9rem',
-                color: '#495057'
-              }}>
-                <span><strong>Next up:</strong> {problemQueue.length} problem{problemQueue.length !== 1 ? 's' : ''} remaining</span>
-                <button
-                  onClick={() => {
-                    if (confirm("Skip current problem?")) {
-                      const next = problemQueue[0];
-                      setProblemQueue(prev => prev.slice(1));
-                      loadProblem(next);
-                    }
-                  }}
-                  style={{
-                    background: 'none',
-                    border: '1px solid #ced4da',
-                    borderRadius: '4px',
-                    padding: '2px 8px',
-                    cursor: 'pointer',
-                    fontSize: '0.8rem'
-                  }}
-                >
-                  Skip →
+      ) : activeMode === 'cleanup' ? (
+        /* ===== Mode 1: Clean Up My Work ===== */
+        <>
+          <header className="app-header">
+            <div className="logo-section">
+              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 8 }} /></span>
+              <h1>DysgraphiMath</h1>
+            </div>
+            <div className="header-controls">
+              <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
+                <ArrowLeft size={16} /> Home
+              </button>
+              <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
+                {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+            </div>
+          </header>
+          <main className="main-content-centered">
+            <CleanupMode studentName={studentName} />
+          </main>
+        </>
+      ) : activeMode === 'grid' ? (
+        /* ===== Mode 3: Grid Paper ===== */
+        <>
+          <header className="app-header">
+            <div className="logo-section">
+              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 8 }} /></span>
+              <h1>DysgraphiMath</h1>
+            </div>
+            <div className="header-controls">
+              <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
+                <ArrowLeft size={16} /> Home
+              </button>
+              <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
+                {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+            </div>
+          </header>
+          <main className="main-content-centered">
+            <GridMode studentName={studentName} />
+          </main>
+        </>
+      ) : (
+        /* ===== Mode 2: Solve Step-by-Step (existing solver) ===== */
+        <>
+          <header className="app-header">
+            <div className="logo-section">
+              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 8 }} /></span>
+              <h1>DysgraphiMath</h1>
+            </div>
+            <div className="header-controls">
+              {sessionProblems.length > 0 && (
+                <button className="nav-btn session-badge" onClick={() => setShowSessionSummary(true)} title="End Session & Report">
+                  <span style={{ fontWeight: 'bold' }}>{sessionProblems.length} Solved (End)</span>
                 </button>
-              </div>
-            )}
+              )}
+              <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
+                {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+              <button className="nav-btn" onClick={() => setShowSettings(true)} title="Visual Settings"><Type size={16} /></button>
+              <button className="nav-btn" onClick={() => setShowSessionSetup(true)}><PlusCircle size={16} /> New Problem</button>
+              <button className="nav-btn" onClick={() => setShowRefPanel(true)} title="Formula Sheet"><BookOpen size={16} /> Ref</button>
+              <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
+                <ArrowLeft size={16} /> Home
+              </button>
+            </div>
+          </header>
 
-            {/* Dynamic Problem View based on Type */}
-            {(currentProblem.type === 'visual' || currentProblem.type === 'geometry') ? (
-              <VisualDisplay
-                problem={currentProblem}
-                onUpdate={(data) => {
-                  console.log("Visual update:", data);
-                }}
-              />
-            ) : (currentProblem.type === 'graphing' || viewMode === 'graph') ? (
-              <GraphDisplay
-                currentEquation={currentEquation}
-                history={steps}
-                problem={currentProblem}
-              />
-            ) : (
-              <StepsDisplay
-                steps={steps}
-                currentEquation={currentEquation}
-                isSolved={isSolved}
-                problem={currentProblem}
-                onOperation={handleManualOperation}
-              />
-            )}
-
-            {isProcessing && <div className="processing-indicator">Processing...</div>}
-
-            {pendingVoiceCommand && (
-              <VoiceConfirmationModal
-                command={pendingVoiceCommand}
-                onConfirm={confirmVoiceCommand}
-                onCancel={() => setPendingVoiceCommand(null)}
-              />
-            )}
-
-            {/* Replaced by CommandBar which should be here or above/below StepsDisplay */}
-            <CommandBar
-              onCommand={handleCommand}
-              onVoiceToggle={handleVoiceStep}
-              isRecording={isRecording}
-              isProcessing={isProcessing}
-              onDraw={() => setShowDrawSolveModal(true)}
-              onPhoto={() => setShowSessionSetup(true)}
-              onShowOperations={() => setShowOperationPanel(true)}
-              onUndo={undoLastStep}
-              canUndo={steps.length > 0}
-              onNext={handleNextProblem}
-              onPrev={() => { }} // TODO: Implement prev
-              onMarkSolved={() => {
-                setIsSolved(true);
-                // setShowCompletionModal(true); // Manual only
-              }}
-              hasPrev={sessionProblems.length > 0}
-              hasNext={problemQueue.length > 0}
-              isLikelySolved={currentEquation && /^[a-zA-Z]\s*=\s*-?\d+(\.\d+)?$/.test(currentEquation.replace(/\s+/g, ' '))}
-              onFinish={() => handleFinishSession(null)}
-            />
-          </div>
-        ) : (
-          <div className="empty-workspace">
-            {isProcessing ? (
-              <div className="empty-state-message">
-                <div className="processing-indicator" style={{ position: 'static', transform: 'none' }}>
-                  Generating Problem...
-                </div>
-              </div>
-            ) : (
-              <div className="empty-state-message">
-                <img src="/favicon.png" alt="DysgraphiMath" className="empty-icon" style={{ width: 80, height: 80, borderRadius: 16 }} />
-                <h3>Ready to Math?</h3>
-                <button className="primary-btn" onClick={() => setShowSessionSetup(true)}>Start New Session</button>
-              </div>
-            )}
-          </div>
-        )}
-      </main >
-
-      {showOperationPanel && (
-        <OperationPanel
-          onClose={() => setShowOperationPanel(false)}
-          onOperation={handleManualOperation}
-          pinnedOps={pinnedOps}
-          onTogglePin={togglePinnedOp}
-        />
-      )}
-
-
-
-      {
-        showTutor && (
-          <TutorModal
+          <SolveModal
+            isOpen={showSolveModal}
+            onClose={() => setShowSolveModal(false)}
+            onSolve={handleExplicitSolve}
             problem={currentProblem}
+          />
+
+          <DrawSolveModal
+            isOpen={showDrawSolveModal}
+            onClose={() => setShowDrawSolveModal(false)}
+            onSolve={handleDrawSolve}
             currentEquation={currentEquation}
-            steps={steps}
-            onClose={() => setShowTutor(false)}
           />
-        )
-      }
 
-      {
-        showCustomProblem && (
-          <CustomProblemModal
-            initialValue={initialCustomValue}
-            initialMode={initialCustomMode}
-            onClose={() => {
-              setShowCustomProblem(false);
-              setInitialCustomValue("");
-            }}
-            onSubmit={(p) => {
-              loadProblem(p);
-              setShowCustomProblem(false);
-            }}
-          />
-        )
-      }
+          {showCompletionModal && (
+            <CompletionModal
+              problems={sessionProblems}
+              onNextProblem={handleNextProblem}
+              onFinishSession={handleFinishSession}
+              onNext={handleNextProblem}
+              onFinish={handleFinishSession}
+              onClose={() => setShowCompletionModal(false)}
+              studentName={studentName}
+              setStudentName={setStudentName}
+            />
+          )}
 
-      {
-        showSessionSetup && !currentProblem && (
-          // SessionSetupModal is handling the initial state overlay
-          <SessionSetupModal
-            onSetupComplete={handleSetupComplete}
-            onClose={() => setShowSessionSetup(false)}
-          />
-        )
-      }
+          <main className="main-content-centered">
+            {currentProblem ? (
+              <div className={`workspace bg-${visualSettings.backgroundStyle}`}>
+                <ProblemDisplay
+                  problem={currentProblem}
+                  isSolved={isSolved}
+                  viewMode={viewMode}
+                  onToggleView={() => setViewMode(viewMode === 'steps' ? 'graph' : 'steps')}
+                  onSpeakProblem={() => speakText(currentProblem?.text)}
+                />
 
-      {
-        showSessionSummary && (
-          <div className="modal-overlay">
-            <div className="modal-content">
-              <h2>Session Complete</h2>
-              <div className="form-group">
-                <label>Student Name (for Report):</label>
-                <input
-                  type="text"
-                  value={studentName}
-                  onChange={e => setStudentName(e.target.value)}
-                  placeholder="Enter name..."
-                  className="param-input"
+                {problemQueue.length > 0 && (
+                  <div className="queue-indicator" style={{
+                    marginBottom: '1rem',
+                    padding: '0.5rem',
+                    background: '#e9ecef',
+                    borderRadius: '8px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    fontSize: '0.9rem',
+                    color: '#495057'
+                  }}>
+                    <span><strong>Next up:</strong> {problemQueue.length} problem{problemQueue.length !== 1 ? 's' : ''} remaining</span>
+                    <button
+                      onClick={() => {
+                        if (confirm("Skip current problem?")) {
+                          const next = problemQueue[0];
+                          setProblemQueue(prev => prev.slice(1));
+                          loadProblem(next);
+                        }
+                      }}
+                      style={{
+                        background: 'none',
+                        border: '1px solid #ced4da',
+                        borderRadius: '4px',
+                        padding: '2px 8px',
+                        cursor: 'pointer',
+                        fontSize: '0.8rem'
+                      }}
+                    >
+                      Skip →
+                    </button>
+                  </div>
+                )}
+
+                {(currentProblem.type === 'visual' || currentProblem.type === 'geometry') ? (
+                  <VisualDisplay
+                    problem={currentProblem}
+                    onUpdate={(data) => {
+                      console.log("Visual update:", data);
+                    }}
+                  />
+                ) : (currentProblem.type === 'graphing' || viewMode === 'graph') ? (
+                  <GraphDisplay
+                    currentEquation={currentEquation}
+                    history={steps}
+                    problem={currentProblem}
+                  />
+                ) : (
+                  <StepsDisplay
+                    steps={steps}
+                    currentEquation={currentEquation}
+                    isSolved={isSolved}
+                    problem={currentProblem}
+                    onOperation={handleManualOperation}
+                  />
+                )}
+
+                {isProcessing && <div className="processing-indicator">Processing...</div>}
+
+                {pendingVoiceCommand && (
+                  <VoiceConfirmationModal
+                    command={pendingVoiceCommand}
+                    onConfirm={confirmVoiceCommand}
+                    onCancel={() => setPendingVoiceCommand(null)}
+                  />
+                )}
+
+                <CommandBar
+                  onCommand={handleCommand}
+                  onVoiceToggle={handleVoiceStep}
+                  isRecording={isRecording}
+                  isProcessing={isProcessing}
+                  onDraw={() => setShowDrawSolveModal(true)}
+                  onPhoto={() => { setInitialCustomValue(""); setInitialCustomMode("type"); setShowCustomProblem(true); }}
+                  onShowOperations={() => setShowOperationPanel(true)}
+                  onUndo={undoLastStep}
+                  canUndo={steps.length > 0}
+                  onNext={handleNextProblem}
+                  onPrev={handlePrevProblem}
+                  onMarkSolved={handleManualComplete}
+                  hasPrev={problemHistory.length > 0}
+                  hasNext={problemQueue.length > 0}
+                  isLikelySolved={currentEquation && /^[a-zA-Z]\s*=\s*-?\d+(\.\d+)?$/.test(currentEquation.replace(/\s+/g, ' '))}
+                  onFinish={() => {
+                    // Save current work to session before finishing
+                    if (currentProblem) {
+                      setSessionProblems(prev => [...prev, {
+                        problem: currentProblem,
+                        steps: steps,
+                        finalEquation: currentEquation
+                      }]);
+                    }
+                    setShowSessionSummary(true);
+                  }}
                 />
               </div>
-              <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
-                <button onClick={() => setShowSessionSummary(false)} className="action-btn secondary">
-                  Cancel
-                </button>
-                <button
-                  onClick={() => {
-                    generateSessionPDF(sessionProblems, studentName);
-                    setShowSessionSummary(false);
-                    setSessionProblems([]); // Clear session after download
-                  }}
-                  className="action-btn primary"
-                >
-                  Download PDF Report
-                </button>
+            ) : (
+              <div className="empty-workspace">
+                {isProcessing ? (
+                  <div className="empty-state-message">
+                    <div className="processing-indicator" style={{ position: 'static', transform: 'none' }}>
+                      Loading problems...
+                    </div>
+                  </div>
+                ) : (
+                  <div className="empty-state-message">
+                    <img src="/favicon.png" alt="DysgraphiMath" className="empty-icon" style={{ width: 80, height: 80, borderRadius: 16 }} />
+                    <h3>Ready to Math?</h3>
+                    <button className="primary-btn" onClick={() => setShowSessionSetup(true)}>Start New Session</button>
+                  </div>
+                )}
+              </div>
+            )}
+          </main>
+
+          {showOperationPanel && (
+            <OperationPanel
+              onClose={() => setShowOperationPanel(false)}
+              onOperation={handleManualOperation}
+              pinnedOps={pinnedOps}
+              onTogglePin={togglePinnedOp}
+            />
+          )}
+
+          {showTutor && (
+            <TutorModal
+              problem={currentProblem}
+              currentEquation={currentEquation}
+              steps={steps}
+              onClose={() => setShowTutor(false)}
+            />
+          )}
+
+          {showCustomProblem && (
+            <CustomProblemModal
+              initialValue={initialCustomValue}
+              initialMode={initialCustomMode}
+              onClose={() => {
+                setShowCustomProblem(false);
+                setInitialCustomValue("");
+              }}
+              onSubmit={(p) => {
+                loadProblem(p);
+                setShowCustomProblem(false);
+              }}
+            />
+          )}
+
+          {showSessionSetup && !currentProblem && (
+            <SessionSetupModal
+              onSetupComplete={handleSetupComplete}
+              onClose={() => setShowSessionSetup(false)}
+            />
+          )}
+
+          {showSessionSummary && (
+            <div className="modal-overlay">
+              <div className="modal-content">
+                <h2>Session Complete</h2>
+                <div className="form-group">
+                  <label>Student Name (for Report):</label>
+                  <input
+                    type="text"
+                    value={studentName}
+                    onChange={e => setStudentName(e.target.value)}
+                    placeholder="Enter name..."
+                    className="param-input"
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
+                  <button onClick={() => setShowSessionSummary(false)} className="action-btn secondary">
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => {
+                      generateSessionPDF(sessionProblems, studentName);
+                      setShowSessionSummary(false);
+                      setSessionProblems([]);
+                    }}
+                    className="action-btn primary"
+                  >
+                    Download PDF Report
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        )
-      }
+          )}
 
-      <SettingsModal
-        isOpen={showSettings}
-        onClose={() => setShowSettings(false)}
-        settings={visualSettings}
-        onUpdateSettings={(key, val) => setVisualSettings(prev => ({ ...prev, [key]: val }))}
-      />
-
-      {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
-
-      {
-        showCoaching && currentProblem && (
-          <CoachingPanel
-            problem={currentProblem}
-            steps={steps}
-            currentEquation={currentEquation}
-            onClose={() => setShowCoaching(false)}
+          <SettingsModal
+            isOpen={showSettings}
+            onClose={() => setShowSettings(false)}
+            settings={visualSettings}
+            onUpdateSettings={(key, val) => setVisualSettings(prev => ({ ...prev, [key]: val }))}
           />
-        )
-      }
 
-      {/* Focus Mode Guard */}
-      <FocusGuard />
+          {showCoaching && currentProblem && (
+            <CoachingPanel
+              problem={currentProblem}
+              steps={steps}
+              currentEquation={currentEquation}
+              onClose={() => setShowCoaching(false)}
+            />
+          )}
 
-      <ReferencePanel
-        isOpen={showRefPanel}
-        onClose={() => setShowRefPanel(false)}
-        problem={currentProblem}
-      />
-    </div >
+          <FocusGuard />
+
+          <ReferencePanel
+            isOpen={showRefPanel}
+            onClose={() => setShowRefPanel(false)}
+            problem={currentProblem}
+          />
+        </>
+      )}
+
+      {/* About modal renders at top level — accessible from landing page */}
+      {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
+    </div>
   )
 }
 
