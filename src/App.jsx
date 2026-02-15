@@ -33,6 +33,7 @@ import ModeSelector from './components/ModeSelector/ModeSelector'
 import CleanupMode from './components/CleanupMode/CleanupMode'
 import GridMode from './components/GridMode/GridMode'
 import ReloadPrompt from './components/ReloadPrompt/ReloadPrompt'
+import { Analytics } from '@vercel/analytics/react'
 
 
 function App() {
@@ -1069,6 +1070,7 @@ function App() {
       {/* About modal renders at top level — accessible from landing page */}
       {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
       <ReloadPrompt />
+      <Analytics />
     </div>
   )
 }
