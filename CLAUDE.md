@@ -1,0 +1,91 @@
+# CLAUDE.md
+
+## Quick Start
+
+```bash
+npm install
+npm run dev        # Start dev server (Vite, usually http://localhost:5173)
+npm run build      # Production build — run this to verify before committing
+```
+
+Requires a `.env` file with `VITE_GEMINI_API_KEY=...` for AI features to work.
+
+## What This Project Is
+
+DysgraphiMath is a React 19 + Vite single-page app that helps students with dysgraphia do math. It has three modes: Clean Up My Work (handwriting OCR), Solve Step-by-Step (guided equation solver), and Grid Paper (printable worksheet generator). There is no router — mode switching is done via `activeMode` state in `App.jsx` (`null` | `'cleanup'` | `'solver'` | `'grid'`).
+
+## Critical Rules
+
+- **Gemini model:** Always use `gemini-2.0-flash`. Do NOT downgrade to 1.5-flash — it causes 404 errors.
+- **No emoji in UI:** Use `lucide-react` icons for all UI elements. Never use raw emoji characters.
+- **No router:** This is a single-page conditional render app. Don't add react-router.
+- **CSS approach:** Vanilla CSS with CSS custom properties defined in `src/index.css`. No CSS-in-JS, no Tailwind.
+- **Font override:** Dyslexia font uses `body.dyslexic-font` class with `!important` in `src/index.css`. Don't try to set it via inline styles — it won't override component styles.
+
+## Project Structure
+
+```
+src/
+├── App.jsx                  # Main component, all top-level state, mode routing
+├── App.css                  # Main layout styles
+├── index.css                # Design system (CSS variables, dark mode, body classes)
+├── main.jsx                 # Entry point (React root + PWA reload prompt)
+├── components/
+│   ├── ModeSelector/        # Landing page with mode cards + student name
+│   ├── CleanupMode/         # Mode 1: upload → process → review workflow
+│   ├── GridMode/            # Mode 3: grid paper + worksheet maker
+│   ├── CommandBar/          # Mode 2: unified text/voice/draw input
+│   ├── StepsDisplay/        # Mode 2: equation steps with color coding
+│   ├── OperationPanel/      # Mode 2: clickable math operations
+│   ├── ProblemDisplay/      # Mode 2: problem header + equation
+│   ├── SessionSetup/        # Mode 2: entry modal (Magic/Draw/Scan/Type)
+│   ├── CompletionModal/     # Mode 2: session end + PDF export
+│   ├── SettingsModal/       # Mode 2: visual accessibility settings
+│   ├── AboutModal/          # Shared: about page with per-mode user guides
+│   └── ErrorBoundary/       # Shared: React error boundary
+├── services/
+│   ├── geminiService.js     # All Gemini API calls (solver, OCR, coaching)
+│   ├── equationSolver.js    # Local mathjs-based equation operations
+│   ├── SessionManager.js    # Session PDF generation (2-column A4 layout)
+│   ├── geminiTutor.js       # Conversational tutor
+│   ├── intentParser.js      # NL intent parsing + audio transcription
+│   └── problemGenerator.js  # Problem generation
+├── utils/
+│   ├── pdfGenerator.js      # All other PDF generators (cleanup, grid, worksheet)
+│   └── colorCoder.jsx       # Math syntax highlighting
+├── context/
+│   └── AppContext.jsx        # React context (student name, dark mode)
+└── data/
+    └── referenceData.js      # Formula sheets for reference panel
+```
+
+## Key Patterns
+
+**State lives in App.jsx.** Most important state: `activeMode`, `currentProblem`, `problemQueue`, `sessionProblems`, `problemHistory`, `visualSettings`, `studentName`. Props are drilled down — no global state library.
+
+**Multi-problem queue** uses a `queueRef` (useRef) alongside `problemQueue` state to avoid stale closures in event handlers.
+
+**Visual settings** are applied via body classes and CSS variables in a `useEffect`:
+- `body.dyslexic-font` — OpenDyslexic font
+- `body.no-syntax` — disables math color coding
+- `body.style.lineHeight` — line spacing
+- `bg-plain` / `bg-grid` / `bg-dots` — workspace background classes
+
+**PDF generation** uses jsPDF with manual pagination. The session report in `SessionManager.js` uses a 2-column layout that tracks `yLeft`/`yRight` positions independently.
+
+## Before Committing
+
+1. Run `npm run build` and verify it succeeds
+2. Update `DEVELOPMENT.md` if you changed architecture or added technologies
+3. Update `ROADMAP.md` if you completed or added features
+4. Update `CHANGELOG.md` with a summary of changes
+5. Do NOT use emoji in commit messages or code
+6. Do NOT push without explicit user approval
+
+## Common Pitfalls
+
+- **Distribute operation** in `equationSolver.js` uses `math.rationalize()`, not `math.simplify()`. The latter doesn't expand products.
+- **SessionManager.js** signature is `generateSessionPDF(sessionProblems, studentName)` where `sessionProblems` is `Array<{problem, steps, finalEquation, explanation}>`. Don't swap the arguments.
+- **Modal close patterns:** Modals use click-on-overlay-to-close (`e.target === e.currentTarget` check). Make sure the overlay div has the click handler, not the modal content div.
+- **PWA service worker** (`vite-plugin-pwa`) generates files in `dev-dist/` during dev. This directory is gitignored.
+- **Vercel Analytics** is imported in `main.jsx`. It's a production dependency — don't remove it.
