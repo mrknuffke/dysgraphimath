@@ -32,6 +32,8 @@ import ReferencePanel from './components/ReferencePanel/ReferencePanel' // [NEW]
 import ModeSelector from './components/ModeSelector/ModeSelector'
 import CleanupMode from './components/CleanupMode/CleanupMode'
 import GridMode from './components/GridMode/GridMode'
+import ReloadPrompt from './components/ReloadPrompt/ReloadPrompt'
+
 
 function App() {
   // --- State ---
@@ -1066,6 +1068,7 @@ function App() {
 
       {/* About modal renders at top level — accessible from landing page */}
       {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
+      <ReloadPrompt />
     </div>
   )
 }

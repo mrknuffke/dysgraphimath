@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { RefreshCw, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import './ReloadPrompt.css';
 
 const ReloadPrompt = () => {
-    // interval of 0 means manual check only, but here we rely on the plugin's auto-detection
+    // With autoUpdate, we just need to handle the offline ready toast
     const {
         offlineReady: [offlineReady, setOfflineReady],
         needRefresh: [needRefresh, setNeedRefresh],
@@ -23,6 +23,12 @@ const ReloadPrompt = () => {
         setNeedRefresh(false);
     };
 
+    // If it needs refresh (which shouldn't happen often in autoUpdate, but just in case)
+    // we can just auto-trigger it or show a simple message. 
+    // For now, adhering to user request of "update the site", we'll verify if we need to force it.
+    // In autoUpdate, the browser should handle it. 
+
+    // We'll keep the toast only for "Ready to work offline" or if a surprisingly stuck update occurs.
     if (!offlineReady && !needRefresh) return null;
 
     return (
@@ -31,16 +37,12 @@ const ReloadPrompt = () => {
                 {offlineReady ? (
                     <span>App ready to work offline</span>
                 ) : (
-                    <span>New version available, click on reload button to update.</span>
+                    <span>Updating...</span>
                 )}
             </div>
+            {/* In autoUpdate, needRefresh is transient, but if it stays, let user click */}
             {needRefresh && (
-                <button
-                    className="reload-btn"
-                    onClick={() => updateServiceWorker(true)}
-                >
-                    <RefreshCw size={14} /> Reload
-                </button>
+                <button className="reload-btn" onClick={() => updateServiceWorker(true)}>Reload</button>
             )}
             <button className="close-btn" onClick={close}>
                 <X size={14} />
