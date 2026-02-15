@@ -194,8 +194,6 @@ export const generateSessionPDF = (problems, studentName) => {
         doc.setTextColor(64, 192, 87); // Success green
         doc.text(`Result: ${finalEquation}`, 20, yPos);
 
-        doc.text(`Result: ${finalEquation}`, 20, yPos);
-
         yPos += 15;
 
         // Render Explanation if present

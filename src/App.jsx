@@ -1,12 +1,8 @@
-import { useState, useEffect } from 'react'
-import { Pencil, Moon, Sun, Sparkles, Library, Printer, Bot, NotebookPen, TrendingUp, PlusCircle, Info, Type, BookOpen, Lightbulb } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { Pencil, Moon, Sun, Sparkles, Printer, Bot, NotebookPen, TrendingUp, PlusCircle, Info, Type, BookOpen, Lightbulb } from 'lucide-react'
 import ProblemDisplay from './components/ProblemDisplay/ProblemDisplay'
 import StepsDisplay from './components/StepsDisplay/StepsDisplay'
-import ControlPanel from './components/ControlPanel/ControlPanel'
-import OperationPanel from './components/OperationPanel/OperationPanel'
-import QuickOpsBar from './components/QuickOpsBar/QuickOpsBar'
-import ProblemLibrary from './components/ProblemLibrary/ProblemLibrary'
-import TutorModal from './components/Tutor/TutorModal'
+import OperationPanel, { OPERATIONS } from "./components/OperationPanel/OperationPanel";
 import CustomProblemModal from './components/CustomProblem/CustomProblemModal'
 import GraphDisplay from './components/GraphDisplay/GraphDisplay'
 import VoiceConfirmationModal from './components/VoiceConfirmation/VoiceConfirmationModal'
@@ -16,8 +12,8 @@ import SolveModal from './components/SolveModal/SolveModal'
 import DrawSolveModal from './components/DrawSolveModal/DrawSolveModal'
 import SettingsModal from './components/SettingsModal/SettingsModal'
 import AboutModal from './components/AboutModal/AboutModal'
+import CommandBar from './components/CommandBar/CommandBar'
 import FocusGuard from './components/FocusMode/FocusGuard'
-import CoachingPanel from './components/CoachingPanel/CoachingPanel'
 import VisualDisplay from './components/VisualDisplay/VisualDisplay';
 import { executeOperation, checkSolved } from './services/equationSolver'
 import { parseVoiceCommand } from './services/operationParser'
@@ -25,7 +21,6 @@ import { generateProblem } from './services/problemGenerator'
 import { generateSessionPDF } from './services/SessionManager'
 import { useAudioRecorder } from './utils/useAudioRecorder'
 import { updateProgress } from './utils/progressTracker'
-import problemBank from './data/problemBank.json'
 import { useDarkMode } from './utils/useDarkMode'
 import { generateBlankGridPDF, generateSolutionPDF } from './utils/pdfGenerator'
 import { speakText } from './services/ttsService'
@@ -38,8 +33,16 @@ import ReferencePanel from './components/ReferencePanel/ReferencePanel' // [NEW]
 function App() {
   // --- State ---
   const [currentProblem, setCurrentProblem] = useState(null);
-  const [problemQueue, setProblemQueue] = useState([]); // [NEW] Queue for multi-problem sets
+  const [problemQueue, setProblemQueue] = useState([]);
   const [steps, setSteps] = useState([]);
+
+  // Ref to track queue for event handlers to avoid stale closures
+  const queueRef = useRef(problemQueue);
+  useEffect(() => {
+    queueRef.current = problemQueue;
+  }, [problemQueue]);
+
+  // Force refresh check
   const [currentEquation, setCurrentEquation] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   // State for new features
@@ -54,7 +57,6 @@ function App() {
 
   // UI Visibility State
   const [showOperationPanel, setShowOperationPanel] = useState(false);
-  const [showLibrary, setShowLibrary] = useState(false);
   const [showTutor, setShowTutor] = useState(false);
   const [showCustomProblem, setShowCustomProblem] = useState(false);
   const [showDrawSolveModal, setShowDrawSolveModal] = useState(false);
@@ -73,7 +75,7 @@ function App() {
   const [isSolved, setIsSolved] = useState(false);
   const [viewMode, setViewMode] = useState('steps'); // 'steps' or 'graph'
   const [sessionProblems, setSessionProblems] = useState([]);
-  const [studentName, setStudentName] = useState("");
+  const [studentName, setStudentName] = useState(() => localStorage.getItem("studentName") || "");
 
   // Custom Problem Pre-fill State
   const [initialCustomValue, setInitialCustomValue] = useState("");
@@ -119,7 +121,7 @@ function App() {
     setCurrentEquation(problem.initialEquation);
     setSteps([]);
     setIsSolved(false);
-    setShowLibrary(false);
+    setIsSolved(false);
     setShowCustomProblem(false);
     setShowCompletionModal(false);
     setShowOperationPanel(false);
@@ -152,9 +154,15 @@ function App() {
 
   // Overwrite the specific "Next Problem" handler passed to CompletionModal
   function handleNextProblem() {
-    if (problemQueue.length > 0) {
-      const nextProblem = problemQueue[0];
-      setProblemQueue(prev => prev.slice(1));
+    const queue = queueRef.current;
+    console.log("handleNextProblem called using Ref. Queue length:", queue.length);
+
+    if (queue.length > 0) {
+      const nextProblem = queue[0];
+      // Optimistic update of ref to prevent double clicks
+      const remaining = queue.slice(1);
+
+      setProblemQueue(remaining);
       loadProblem(nextProblem);
     } else {
       // Default behavior: New random/custom
@@ -183,6 +191,10 @@ function App() {
     console.log("handleSetupComplete called with intent:", intent); // DEBUG
     setShowSessionSetup(false);
     if (intent && intent.action === "cancel") return;
+
+    if (intent && intent.studentName) {
+      setStudentName(intent.studentName);
+    }
 
     if (intent) {
       if (intent.action === "custom" || intent.action === "analyze-file") {
@@ -279,8 +291,6 @@ function App() {
         setInitialCustomValue("");
         setInitialCustomMode("draw");
         setShowCustomProblem(true);
-      } else if (intent.action === "library") {
-        setShowLibrary(true);
       } else if (intent.action === "magic") {
         // ... existing magic logic ...
         console.log("Action: magic", intent.query); // DEBUG
@@ -334,57 +344,13 @@ function App() {
     document.documentElement.style.setProperty('--math-line-height', visualSettings.lineHeight);
   }, [visualSettings]);
 
-  // Deep linking logic
+  // Legacy hash routing removed.
   useEffect(() => {
-    const handleHash = () => {
-      const hash = window.location.hash;
-      if (!hash || hash === '#/') {
-        // Default loading logic if needed, or do nothing and show setup
-        // But for this app, we might want to default to nothing if setup is shown
-        // However, existing logic loaded a default problem. Keeping consistent.
-        if (!showSessionSetup && !currentProblem) {
-          const initialProblem = problemBank["Linear Equations"][0];
-          setCurrentProblem(initialProblem);
-          setCurrentEquation(initialProblem.initialEquation);
-        }
-        return;
-      }
-
-      const parts = decodeURIComponent(hash.slice(1)).split('/').filter(Boolean);
-
-      if (parts[0] === 'library' && parts.length >= 2) {
-        setShowSessionSetup(false);
-        setShowLibrary(true);
-      } else if (parts[0] === 'problem' && parts[1]) {
-        const problemId = parts[1];
-        const allProblems = Object.values(problemBank).flat();
-        const found = allProblems.find(p => p.id === problemId);
-        if (found) {
-          setShowSessionSetup(false);
-          loadProblem(found);
-        } else {
-          const initialProblem = problemBank["Linear Equations"][0];
-          setCurrentProblem(initialProblem);
-          setCurrentEquation(initialProblem.initialEquation);
-        }
-      } else if (parts[0] === 'custom' && parts[1]) {
-        try {
-          const decoded = atob(parts[1]);
-          setShowSessionSetup(false);
-          setInitialCustomValue(decoded);
-          setShowCustomProblem(true);
-        } catch {
-          const initialProblem = problemBank["Linear Equations"][0];
-          setCurrentProblem(initialProblem);
-          setCurrentEquation(initialProblem.initialEquation);
-        }
-      }
-    };
-
-    handleHash();
-    window.addEventListener('hashchange', handleHash);
-    return () => window.removeEventListener('hashchange', handleHash);
-  }, []); // Empty dependency array intentionally
+    // Simple check to ensure we have a problem or show setup
+    if (!currentProblem && !showSessionSetup && !problemQueue.length) {
+      setShowSessionSetup(true);
+    }
+  }, [currentProblem, showSessionSetup, problemQueue]);
 
   async function handleVoiceStep() {
     if (isRecording) {
@@ -526,17 +492,90 @@ function App() {
         finalEquation: finalEquation,
         timestamp: Date.now()
       };
-      setSessionProblems(prev => [...prev, solvedProblem]);
-      setShowCompletionModal(true);
+      setSessionProblems(prev => {
+        const exists = prev.find(p => p.problem.id === currentProblem.id);
+        if (exists) return prev.map(p => p.problem.id === currentProblem.id ? solvedProblem : p);
+        return [...prev, solvedProblem];
+      });
+      // setShowCompletionModal(true); // User requested manual only
     } else {
       alert(`That doesn't seem right. Try checking your work.`);
     }
   }
 
-  function handleManualOperation(operationType, value) {
+
+  async function handleCommand(commandText) {
+    if (!commandText) return;
+
+    setIsProcessing(true);
     try {
+      // 1. Try to parse as a known voice/text command first for speed (Hybrid approach)
+      // This saves API calls for simple things like "add 5"
+      // We can use parseVoiceCommand logic but for text? 
+      // For now, let's just go straight to Gemini for text/voice natural language to be robust.
+      // Dynamic import to avoid loading Gemini unless needed? Or just use what we have.
+      const { executeMathStep } = await import('./services/geminiService');
+
+      const result = await executeMathStep(
+        { equation: currentEquation }, // Current state wrapper
+        commandText,
+        currentProblem?.type || 'linear_equation'
+      );
+
+      if (result.isValid) {
+        const newStep = {
+          equation: result.newState.equation || result.newState, // Handle both object and string return
+          description: result.explanation,
+          operation: 'command',
+          timestamp: Date.now()
+        };
+
+        // Update State
+        const newSteps = [...steps, newStep];
+        setSteps(newSteps);
+        setCurrentEquation(newStep.equation);
+
+        // Check solved
+        if (result.isSolved || checkSolved(newStep.equation, currentProblem?.solution)) {
+          setIsSolved(true);
+          updateProgress(currentProblem?.id, true, newSteps.length);
+
+          // Simplified: Just add to session history. No modal.
+          if (currentProblem) {
+            const solvedProblem = {
+              problem: currentProblem,
+              steps: newSteps,
+              finalEquation: newStep.equation,
+              timestamp: Date.now()
+            };
+            setSessionProblems(prev => {
+              // Avoid duplicates if user keeps clicking
+              const exists = prev.find(p => p.problem.id === currentProblem.id);
+              if (exists) return prev.map(p => p.problem.id === currentProblem.id ? solvedProblem : p);
+              return [...prev, solvedProblem];
+            });
+
+            // Optional: Toast or small indicator?
+            // For now, rely on "Likely Solved" visual state in CommandBar or ProblemDisplay
+          }
+        }
+      } else {
+        alert("I couldn't understand that command. Try rephrasing.");
+      }
+    } catch (error) {
+      console.error("Command Error:", error);
+      alert("Something went wrong executing that command.");
+    } finally {
+      setIsProcessing(false);
+    }
+  }
+
+  function handleManualOperation(opId, value) {
+    // Direct local execution for buttons (Fast)
+    try {
+      const opDef = OPERATIONS.find(o => o.id === opId);
       const operation = {
-        operation: operationType,
+        operation: opId,
         value: value
       };
 
@@ -545,7 +584,7 @@ function App() {
       const newStep = {
         equation: result.newEquation,
         description: result.description,
-        operation: operationType,
+        operation: opId,
         timestamp: Date.now()
       };
 
@@ -553,9 +592,9 @@ function App() {
       setSteps(newSteps);
       setCurrentEquation(result.newEquation);
 
-      if (checkSolved(result.newEquation, currentProblem.solution)) {
+      if (checkSolved(result.newEquation, currentProblem?.solution)) {
         setIsSolved(true);
-        updateProgress(currentProblem.id, true, newSteps.length);
+        updateProgress(currentProblem?.id, true, newSteps.length);
 
         const solvedProblem = {
           problem: currentProblem,
@@ -563,12 +602,16 @@ function App() {
           finalEquation: result.newEquation,
           timestamp: Date.now()
         };
-        setSessionProblems(prev => [...prev, solvedProblem]);
-        setShowCompletionModal(true);
+        setSessionProblems(prev => {
+          const exists = prev.find(p => p.problem.id === currentProblem.id);
+          if (exists) return prev.map(p => p.problem.id === currentProblem.id ? solvedProblem : p);
+          return [...prev, solvedProblem];
+        });
+        // setShowCompletionModal(true); // User requested manual only
       }
-
     } catch (error) {
-      alert(error.message);
+      console.error("Manual Op Error:", error);
+      alert("Could not perform operation. Check your input.");
     }
   }
 
@@ -665,7 +708,6 @@ function App() {
           <button className="nav-btn" onClick={() => setShowSettings(true)} title="Visual Settings"><Type size={16} /></button>
           <button className="nav-btn" onClick={() => setShowSessionSetup(true)}><PlusCircle size={16} /> New Problem</button>
           <button className="nav-btn" onClick={() => setShowRefPanel(true)} title="Formula Sheet"><BookOpen size={16} /> Ref</button>
-          <button className="nav-btn" onClick={() => setShowLibrary(true)}><Library size={16} /> Library</button>
           <button className="nav-btn" onClick={generateBlankGridPDF} title="Print Blank Grid"><Printer size={16} /> Grid</button>
           <button className="nav-btn tutor-btn" onClick={() => setShowTutor(true)}><Bot size={16} /> Ask Tutor</button>
           <button className="nav-btn" onClick={() => setShowAbout(true)} title="About DysgraphiMath"><Info size={16} /></button>
@@ -782,125 +824,131 @@ function App() {
               />
             )}
 
-            <QuickOpsBar
-              pinnedOps={pinnedOps}
-              onExecute={handleManualOperation}
-            />
-
-            <ControlPanel
-              onVoiceStep={handleVoiceStep}
-              onUndo={undoLastStep}
-              onReset={resetProblem}
-              onShowOperations={() => setShowOperationPanel(true)}
-              onExportPDF={() => generateSolutionPDF(currentProblem, steps)}
+            {/* Replaced by CommandBar which should be here or above/below StepsDisplay */}
+            <CommandBar
+              onCommand={handleCommand}
+              onVoiceToggle={handleVoiceStep}
               isRecording={isRecording}
               isProcessing={isProcessing}
-              isSolved={isSolved}
+              onDraw={() => setShowDrawSolveModal(true)}
+              onPhoto={() => setShowSessionSetup(true)}
+              onShowOperations={() => setShowOperationPanel(true)}
+              onUndo={undoLastStep}
               canUndo={steps.length > 0}
-              onReadAloud={() => speakText(currentEquation)}
-              onShowSolve={() => setShowSolveModal(true)}
-              onShowDraw={() => setShowDrawSolveModal(true)}
-              onHint={handleHint}
-              onCoach={() => setShowCoaching(true)}
+              onNext={handleNextProblem}
+              onPrev={() => { }} // TODO: Implement prev
+              onMarkSolved={() => {
+                setIsSolved(true);
+                // setShowCompletionModal(true); // Manual only
+              }}
+              hasPrev={sessionProblems.length > 0}
+              hasNext={problemQueue.length > 0}
+              isLikelySolved={currentEquation && /^[a-zA-Z]\s*=\s*-?\d+(\.\d+)?$/.test(currentEquation.replace(/\s+/g, ' '))}
+              onFinish={() => handleFinishSession(null)}
             />
           </div>
         ) : (
           <div className="empty-workspace">
-            {/* Placeholder for when no problem is active but modals are closed */}
-            <div className="empty-state-message">
-              <img src="/favicon.png" alt="DysgraphiMath" className="empty-icon" style={{ width: 80, height: 80, borderRadius: 16 }} />
-              <h3>Ready to Math?</h3>
-              <button className="primary-btn" onClick={() => setShowSessionSetup(true)}>Start New Session</button>
-            </div>
+            {isProcessing ? (
+              <div className="empty-state-message">
+                <div className="processing-indicator" style={{ position: 'static', transform: 'none' }}>
+                  Generating Problem...
+                </div>
+              </div>
+            ) : (
+              <div className="empty-state-message">
+                <img src="/favicon.png" alt="DysgraphiMath" className="empty-icon" style={{ width: 80, height: 80, borderRadius: 16 }} />
+                <h3>Ready to Math?</h3>
+                <button className="primary-btn" onClick={() => setShowSessionSetup(true)}>Start New Session</button>
+              </div>
+            )}
           </div>
         )}
-      </main>
+      </main >
 
       {showOperationPanel && (
         <OperationPanel
           onClose={() => setShowOperationPanel(false)}
-          onExecute={handleManualOperation}
+          onOperation={handleManualOperation}
           pinnedOps={pinnedOps}
           onTogglePin={togglePinnedOp}
         />
       )}
 
-      {showLibrary && (
-        <div className="library-overlay">
-          <ProblemLibrary
-            onSelectProblem={(p) => {
-              loadProblem(p);
-              setShowLibrary(false);
-            }}
-            onClose={() => setShowLibrary(false)}
+
+
+      {
+        showTutor && (
+          <TutorModal
+            problem={currentProblem}
+            currentEquation={currentEquation}
+            steps={steps}
+            onClose={() => setShowTutor(false)}
           />
-        </div>
-      )}
+        )
+      }
 
-      {showTutor && (
-        <TutorModal
-          problem={currentProblem}
-          currentEquation={currentEquation}
-          steps={steps}
-          onClose={() => setShowTutor(false)}
-        />
-      )}
+      {
+        showCustomProblem && (
+          <CustomProblemModal
+            initialValue={initialCustomValue}
+            initialMode={initialCustomMode}
+            onClose={() => {
+              setShowCustomProblem(false);
+              setInitialCustomValue("");
+            }}
+            onSubmit={(p) => {
+              loadProblem(p);
+              setShowCustomProblem(false);
+            }}
+          />
+        )
+      }
 
-      {showCustomProblem && (
-        <CustomProblemModal
-          initialValue={initialCustomValue}
-          initialMode={initialCustomMode}
-          onClose={() => {
-            setShowCustomProblem(false);
-            setInitialCustomValue("");
-          }}
-          onSubmit={(p) => {
-            loadProblem(p);
-            setShowCustomProblem(false);
-          }}
-        />
-      )}
+      {
+        showSessionSetup && !currentProblem && (
+          // SessionSetupModal is handling the initial state overlay
+          <SessionSetupModal
+            onSetupComplete={handleSetupComplete}
+            onClose={() => setShowSessionSetup(false)}
+          />
+        )
+      }
 
-      {showSessionSetup && !currentProblem && (
-        // SessionSetupModal is handling the initial state overlay
-        <SessionSetupModal
-          onSetupComplete={handleSetupComplete}
-          onClose={() => setShowSessionSetup(false)}
-        />
-      )}
-
-      {showSessionSummary && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <h2>Session Complete</h2>
-            <div className="form-group">
-              <label>Student Name (for Report):</label>
-              <input
-                type="text"
-                value={studentName}
-                onChange={e => setStudentName(e.target.value)}
-                placeholder="Enter name..."
-                className="param-input"
-              />
-            </div>
-            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
-              <button onClick={() => setShowSessionSummary(false)} className="action-btn secondary">
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  generateSessionPDF(sessionProblems, studentName);
-                  setShowSessionSummary(false);
-                  setSessionProblems([]); // Clear session after download
-                }}
-                className="action-btn primary"
-              >
-                Download PDF Report
-              </button>
+      {
+        showSessionSummary && (
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <h2>Session Complete</h2>
+              <div className="form-group">
+                <label>Student Name (for Report):</label>
+                <input
+                  type="text"
+                  value={studentName}
+                  onChange={e => setStudentName(e.target.value)}
+                  placeholder="Enter name..."
+                  className="param-input"
+                />
+              </div>
+              <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
+                <button onClick={() => setShowSessionSummary(false)} className="action-btn secondary">
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    generateSessionPDF(sessionProblems, studentName);
+                    setShowSessionSummary(false);
+                    setSessionProblems([]); // Clear session after download
+                  }}
+                  className="action-btn primary"
+                >
+                  Download PDF Report
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )
+      }
 
       <SettingsModal
         isOpen={showSettings}
@@ -911,14 +959,16 @@ function App() {
 
       {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
 
-      {showCoaching && currentProblem && (
-        <CoachingPanel
-          problem={currentProblem}
-          steps={steps}
-          currentEquation={currentEquation}
-          onClose={() => setShowCoaching(false)}
-        />
-      )}
+      {
+        showCoaching && currentProblem && (
+          <CoachingPanel
+            problem={currentProblem}
+            steps={steps}
+            currentEquation={currentEquation}
+            onClose={() => setShowCoaching(false)}
+          />
+        )
+      }
 
       {/* Focus Mode Guard */}
       <FocusGuard />
@@ -928,7 +978,7 @@ function App() {
         onClose={() => setShowRefPanel(false)}
         problem={currentProblem}
       />
-    </div>
+    </div >
   )
 }
 

@@ -45,8 +45,8 @@ const CompletionModal = ({ onNext, onFinish, onClose, studentName, setStudentNam
                     <div className="trophy-icon">
                         <Trophy size={48} />
                     </div>
-                    <h2>Problem Solved!</h2>
-                    <p>Great job! This problem has been added to your session.</p>
+                    <h2>Session Complete!</h2>
+                    <p>Great job! Here is your summary.</p>
                 </div>
 
                 <div className="completion-body">
@@ -86,10 +86,10 @@ const CompletionModal = ({ onNext, onFinish, onClose, studentName, setStudentNam
                     ) : (
                         <div className="action-buttons">
                             <button className="secondary-btn" onClick={handleFinishClick}>
-                                <FileDown size={18} /> Finish & Download
+                                <FileDown size={18} /> Finish & Download Report
                             </button>
-                            <button className="primary-btn" onClick={handleNext}>
-                                Next Problem <ArrowRight size={18} />
+                            <button className="primary-btn" onClick={onClose}>
+                                Close
                             </button>
                         </div>
                     )}

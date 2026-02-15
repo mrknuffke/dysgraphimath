@@ -11,7 +11,7 @@ Remaining features and improvements to make DysgraphiMath as useful as possible 
 - **Voice Interactions:**
   - "Vocal next step" sometimes hangs on "Processing..." indefinitely.
 - **Logic/State:**
-  - Reaching the final step (e.g. "x=5") via voice/draw doesn't always auto-trigger "Solved" state; currently requires manual entry in the specific "Solve" box.
+  - [Resolved in v2] Logic is now handled by Gemini with Stepwise Solver mode.
 
 ## Tutor Mode Revision
 - Tutor should be able to point a user toward a static problem or set of problems or unit that might be useful and have options load in the tutor window. Then if the user selects a problem or unit, it can work with them to approach solving it directly (after offering and being confirmed by user).
@@ -19,6 +19,12 @@ Remaining features and improvements to make DysgraphiMath as useful as possible 
 ---
 
 ## Completed Features
+- **v2 Stepwise Solver:** Replaced static problem library with dynamic LLM-driven solver.
+- **Work Cleanup / Digitization (Mode 1):** Scans handwritten work (photos/PDFs) into editable, digital math (multiline support) for clean formatting and solving.
+- **Multi-Modal Input:** Unified "Command Bar" for Text, Voice, Draw, and Photo inputs.
+- **Systems of Equations:** Full support for solving systems with natural language commands and systems view.
+- **Gemini 1.5 Flash Integration:** Faster, more accurate math step execution.
+- **State Management:** Centralized `ProblemContext` for robust history and undo/redo.
 - **Curriculum Depth:** 53 units across 6 courses with full generator coverage, 157 static problems with concept-based easy/medium/hard tiers, and all unit mappings filled.
 - **Auto Color Coding:** Tokenizer-based equation colorizer that highlights variables (blue), math functions (purple), and operators (gray) with light/dark mode support.
 - **Coaching Mode:** Opt-in "I'm Stuck" button opens a chat-like coaching panel powered by Gemini, walking students through problems step-by-step without giving answers.

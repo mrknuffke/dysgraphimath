@@ -21,6 +21,7 @@
     "react-dom": "^19.2.0",
     "react-konva": "^19.2.2",
     "recharts": "^3.7.0",
+    "uuid": "^13.0.0",
     "vite-plugin-pwa": "^1.2.0"
   },
   "devDependencies": {

@@ -29,10 +29,10 @@ const AboutModal = ({ onClose }) => {
                     <section>
                         <h3>How it works</h3>
                         <ul className="feature-list">
-                            <li><strong>Magic Start:</strong> Just say or type what you want to practice (e.g., "7th grade equations").</li>
-                            <li><strong>Voice Control:</strong> Speak your steps instead of writing them.</li>
-                            <li><strong>Digital Math:</strong> Manipulate equations by clicking, not scribbling.</li>
-                            <li><strong>Process over Product:</strong> We capture your thinking and reasoning, not just the final answer.</li>
+                            <li><strong>Magic Start:</strong> Just say or type what you want to practice (e.g., "System of equations").</li>
+                            <li><strong>Multi-Input:</strong> Type, Speak, Draw, or Upload a photo of your work.</li>
+                            <li><strong>AI Powered:</strong> Gemini helps you with the math mechanics while you focus on the logic.</li>
+                            <li><strong>Process over Product:</strong> We capture your thinking and reasoning, step-by-step.</li>
                         </ul>
                     </section>
 

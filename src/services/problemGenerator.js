@@ -1240,69 +1240,70 @@ export const generateProblem = (course, unit, subtopic) => {
 
 // Map specific units to their subtopics
 const manualUnitMappings = {
-    // Grade 6
-    "Unit 1: Area and Surface Area": ["Area of Polygons", "Surface Area of Prisms"],
-    "Unit 2: Introducing Ratios": ["Equivalent Ratios", "Ratio Tables"],
-    "Unit 3: Unit Rates and Percentages": ["Unit Rates", "Percentage of a Number"],
-    "Unit 4: Dividing Fractions": ["Fraction Division", "Mixed Number Division"],
-    "Unit 5: Arithmetic in Base Ten": ["Arithmetic Operations", "Decimal Operations"],
-    "Unit 6: Expressions and Equations": ["Writing Expressions", "One-Step Equations"],
-    "Unit 7: Rational Numbers": ["Absolute Value", "Rational Number Ordering"],
-    "Unit 8: Data Sets and Distributions": ["Mean & Median", "Box Plots"],
-    "Unit 9: Putting it All Together": ["Arithmetic Operations", "Equivalent Ratios", "Writing Expressions"],
-
-    // Grade 7
-    "Unit 1: Scale Drawings": ["Scale Factors", "Scale Drawings"],
-    "Unit 2: Introducing Proportional Relationships": ["Solving Proportions"],
-    "Unit 3: Measuring Circles": ["Circumference", "Area of Circles"],
-    "Unit 4: Proportional Relationships and Percentages": ["Percent Increase/Decrease"],
-    "Unit 5: Rational Number Arithmetic": ["Integer Operations"],
-    "Unit 6: Expressions, Equations, and Inequalities": ["Two-Step Equations", "Inequalities"],
-    "Unit 7: Angles, Triangles, and Prisms": ["Supplementary Angles", "Triangle Angles", "Surface Area"],
-    "Unit 8: Probability and Sampling": ["Simple Probability"],
-    "Unit 9: Putting it All Together": ["Solving Proportions", "Percent Increase/Decrease", "Integer Operations"],
-
-    // Grade 8
-    "Unit 1: Rigid Transformations and Congruence": ["Transformations", "Similar Triangles"],
-    "Unit 2: Dilations, Similarity, and Introducing Slope": ["Slope", "Similar Triangles"],
-    "Unit 3: Linear Relationships": ["Slope-Intercept Form"],
-    "Unit 4: Linear Equations and Linear Systems": ["Systems (Substitution)", "Systems (Elimination)"],
-    "Unit 5: Functions and Volume": ["Function Evaluation", "Volume of Cylinders"],
-    "Unit 6: Associations in Data": ["Line of Best Fit", "Scatter Plot Data"],
-    "Unit 7: Exponents and Scientific Notation": ["Properties of Exponents", "Scientific Notation"],
-    "Unit 8: Pythagorean Theorem and Irrational Numbers": ["Pythagorean Theorem"],
-    "Unit 9: Putting it All Together": ["Slope", "Systems (Substitution)", "Properties of Exponents"],
-
-    // Algebra 1
-    "Unit 1: One-Variable Statistics": ["Mean, Median, Mode"],
-    "Unit 2: Linear Equations, Inequalities, and Systems": ["One-Step Equations", "Two-Step Equations", "Variables on Both Sides", "Systems by Elimination", "Linear Inequalities"],
-    "Unit 3: Two-Variable Statistics": ["Correlation", "Scatter Plot Trends"],
-    "Unit 4: Functions": ["Function Evaluation", "Domain and Range"],
-    "Unit 5: Introduction to Exponential Functions": ["Exponential Growth"],
-    "Unit 6: Introduction to Quadratic Functions": ["Vertex Form", "Graphing Quadratics"],
-    "Unit 7: Quadratic Equations": ["Solving Quadratics (Factoring)", "Quadratic Formula"],
-    "Unit 8: Putting it All Together": ["Two-Step Equations", "Systems by Elimination", "Exponential Growth"],
-
-    // Geometry
-    "Unit 1: Constructions and Rigid Transformations": ["Triangle Congruence"],
-    "Unit 2: Congruence": ["Triangle Congruence"],
-    "Unit 3: Similarity": ["Similar Triangles"],
-    "Unit 4: Right Triangle Trigonometry": ["SOH-CAH-TOA"],
-    "Unit 5: Solid Geometry": ["Surface Area", "Volume"],
-    "Unit 6: Coordinate Geometry": ["Distance Formula", "Midpoint Formula"],
-    "Unit 7: Circles": ["Arc Length"],
-    "Unit 8: Conditional Probability": ["Independent Events", "Conditional Probability"],
-    "Unit 9: Putting it All Together": ["Distance Formula", "SOH-CAH-TOA", "Volume"],
-
-    // Algebra 2
-    "Unit 1: Sequences and Functions": ["Arithmetic Sequences", "Geometric Sequences"],
-    "Unit 2: Polynomials and Rational Functions": ["Factoring Quadratics", "Simplifying Rational Expressions"],
-    "Unit 3: Complex Numbers and Rational Exponents": ["Complex Arithmetic"],
-    "Unit 4: Exponential Equations and Logarithms": ["Exponential Growth/Decay", "Logarithms Intro"],
-    "Unit 5: Transformations of Functions": ["Function Transformations", "Shifts and Reflections"],
-    "Unit 6: Trigonometric Functions": ["Unit Circle Values"],
-    "Unit 7: Statistical Inferences": ["Normal Distribution", "Empirical Rule"],
-    "Unit 8: Putting it All Together": ["Factoring Quadratics", "Logarithms Intro", "Unit Circle Values"]
+    "Grade 6": {
+        "Unit 1: Area and Surface Area": ["Area of Polygons", "Surface Area of Prisms"],
+        "Unit 2: Introducing Ratios": ["Equivalent Ratios", "Ratio Tables"],
+        "Unit 3: Unit Rates and Percentages": ["Unit Rates", "Percentage of a Number"],
+        "Unit 4: Dividing Fractions": ["Fraction Division", "Mixed Number Division"],
+        "Unit 5: Arithmetic in Base Ten": ["Arithmetic Operations", "Decimal Operations"],
+        "Unit 6: Expressions and Equations": ["Writing Expressions", "One-Step Equations"],
+        "Unit 7: Rational Numbers": ["Absolute Value", "Rational Number Ordering"],
+        "Unit 8: Data Sets and Distributions": ["Mean & Median", "Box Plots"],
+        "Unit 9: Putting it All Together": ["Arithmetic Operations", "Equivalent Ratios", "Writing Expressions"]
+    },
+    "Grade 7": {
+        "Unit 1: Scale Drawings": ["Scale Factors", "Scale Drawings"],
+        "Unit 2: Introducing Proportional Relationships": ["Solving Proportions"],
+        "Unit 3: Measuring Circles": ["Circumference", "Area of Circles"],
+        "Unit 4: Proportional Relationships and Percentages": ["Percent Increase/Decrease"],
+        "Unit 5: Rational Number Arithmetic": ["Integer Operations"],
+        "Unit 6: Expressions, Equations, and Inequalities": ["Two-Step Equations", "Inequalities"],
+        "Unit 7: Angles, Triangles, and Prisms": ["Supplementary Angles", "Triangle Angles", "Surface Area"],
+        "Unit 8: Probability and Sampling": ["Simple Probability"],
+        "Unit 9: Putting it All Together": ["Solving Proportions", "Percent Increase/Decrease", "Integer Operations"]
+    },
+    "Grade 8": {
+        "Unit 1: Rigid Transformations and Congruence": ["Transformations", "Similar Triangles"],
+        "Unit 2: Dilations, Similarity, and Introducing Slope": ["Slope", "Similar Triangles"],
+        "Unit 3: Linear Relationships": ["Slope-Intercept Form"],
+        "Unit 4: Linear Equations and Linear Systems": ["Systems (Substitution)", "Systems (Elimination)"],
+        "Unit 5: Functions and Volume": ["Function Evaluation", "Volume of Cylinders"],
+        "Unit 6: Associations in Data": ["Line of Best Fit", "Scatter Plot Data"],
+        "Unit 7: Exponents and Scientific Notation": ["Properties of Exponents", "Scientific Notation"],
+        "Unit 8: Pythagorean Theorem and Irrational Numbers": ["Pythagorean Theorem"],
+        "Unit 9: Putting it All Together": ["Slope", "Systems (Substitution)", "Properties of Exponents"]
+    },
+    "Algebra 1": {
+        "Unit 1: One-Variable Statistics": ["Mean, Median, Mode"],
+        "Unit 2: Linear Equations, Inequalities, and Systems": ["One-Step Equations", "Two-Step Equations", "Variables on Both Sides", "Systems by Elimination", "Linear Inequalities"],
+        "Unit 3: Two-Variable Statistics": ["Correlation", "Scatter Plot Trends"],
+        "Unit 4: Functions": ["Function Evaluation", "Domain and Range"],
+        "Unit 5: Introduction to Exponential Functions": ["Exponential Growth"],
+        "Unit 6: Introduction to Quadratic Functions": ["Vertex Form", "Graphing Quadratics"],
+        "Unit 7: Quadratic Equations": ["Solving Quadratics (Factoring)", "Quadratic Formula"],
+        "Unit 8: Putting it All Together": ["Two-Step Equations", "Systems by Elimination", "Exponential Growth"]
+    },
+    "Geometry": {
+        "Unit 1: Constructions and Rigid Transformations": ["Triangle Congruence"],
+        "Unit 2: Congruence": ["Triangle Congruence"],
+        "Unit 3: Similarity": ["Similar Triangles"],
+        "Unit 4: Right Triangle Trigonometry": ["SOH-CAH-TOA"],
+        "Unit 5: Solid Geometry": ["Surface Area", "Volume"],
+        "Unit 6: Coordinate Geometry": ["Distance Formula", "Midpoint Formula"],
+        "Unit 7: Circles": ["Arc Length"],
+        "Unit 8: Conditional Probability": ["Independent Events", "Conditional Probability"],
+        "Unit 9: Putting it All Together": ["Distance Formula", "SOH-CAH-TOA", "Volume"]
+    },
+    "Algebra 2": {
+        "Unit 1: Sequences and Functions": ["Arithmetic Sequences", "Geometric Sequences"],
+        "Unit 2: Polynomials and Rational Functions": ["Factoring Quadratics", "Simplifying Rational Expressions"],
+        "Unit 3: Complex Numbers and Rational Exponents": ["Complex Arithmetic"],
+        "Unit 4: Exponential Equations and Logarithms": ["Exponential Growth/Decay", "Logarithms Intro"],
+        "Unit 5: Transformations of Functions": ["Function Transformations", "Shifts and Reflections"],
+        "Unit 6: Trigonometric Functions": ["Unit Circle Values"],
+        "Unit 7: Statistical Inferences": ["Normal Distribution", "Empirical Rule"],
+        "Unit 8: Putting it All Together": ["Factoring Quadratics", "Logarithms Intro", "Unit Circle Values"]
+    }
 };
 
 // Build the full curriculum object
@@ -1311,10 +1312,12 @@ export const imCurriculum = {};
 // 1. Initialize with all courses/units from JSON
 Object.keys(curriculumData).forEach(course => {
     imCurriculum[course] = {};
+    const courseMappings = manualUnitMappings[course] || {};
+
     if (Array.isArray(curriculumData[course])) {
         curriculumData[course].forEach(unit => {
-            // Use manual mapping if exists, otherwise default to "General Practice" (Generative)
-            imCurriculum[course][unit] = manualUnitMappings[unit] || ["General Practice"];
+            // Use manual mapping (from nested object) if exists, otherwise default
+            imCurriculum[course][unit] = courseMappings[unit] || ["General Practice"];
         });
     }
 });

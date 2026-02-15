@@ -112,7 +112,11 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
             solution: null // Solver will determine correctness by simplifying
         };
 
-        onSubmit(customProblem);
+        if (typeof onSubmit === 'function') {
+            onSubmit(customProblem);
+        } else {
+            console.error("onSubmit prop missing in CustomProblemModal");
+        }
     };
 
     return (
@@ -143,13 +147,22 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
                         <>
                             <div className="input-group">
                                 <label>Type your equation:</label>
-                                <input
-                                    type="text"
+                                <textarea
+                                    className="custom-equation-input"
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}
-                                    placeholder="e.g., 3x + 5 = 20"
+                                    placeholder="e.g., 2x + 5 = 15&#10;or for systems:&#10;2x + y = 10&#10;x - y = 2"
                                     autoFocus
-                                    onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+                                    rows={4}
+                                    style={{
+                                        width: '100%',
+                                        fontSize: '1.2rem',
+                                        padding: '1rem',
+                                        borderRadius: '8px',
+                                        border: '2px solid var(--border-color)',
+                                        fontFamily: 'monospace',
+                                        resize: 'vertical'
+                                    }}
                                 />
                             </div>
 

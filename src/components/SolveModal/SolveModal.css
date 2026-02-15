@@ -4,12 +4,14 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.3);
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-end;
+    /* Bottom alignment */
     z-index: 2000;
-    backdrop-filter: blur(4px);
+    padding-bottom: 2rem;
+    /* Spacing from bottom */
 }
 
 .solve-modal {
@@ -17,11 +19,24 @@
     padding: 2rem;
     border-radius: 20px;
     width: 90%;
-    max-width: 450px;
+    max-width: 500px;
     position: relative;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.2);
     border: 1px solid var(--border-color);
     text-align: center;
+    animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
 }
 
 .solve-modal h2 {
@@ -34,24 +49,16 @@
     margin-bottom: 1.5rem;
 }
 
-/* Removed duplicate .input-wrapper rule */
-
-.input-wrapper:focus-within {
-    border-color: var(--accent-primary);
-    box-shadow: 0 0 0 3px var(--accent-light);
-}
-
-.input-wrapper.recording {
-    border-color: #ef4444;
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
-}
-
 .prefix {
     font-size: 1.5rem;
     font-weight: 600;
     color: var(--text-secondary);
+    white-space: nowrap;
+    /* Prevent wrapping */
     margin-right: 0.5rem;
     font-family: 'JetBrains Mono', monospace;
+    flex-shrink: 0;
+    /* Prevent shrinking */
 }
 
 .input-wrapper {
@@ -65,25 +72,6 @@
     transition: all 0.2s;
     position: relative;
     gap: 0.5rem;
-    /* Ensure space between elements */
-}
-
-/* Override previous absolute positioning which caused overlap */
-.mic-btn {
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--text-tertiary);
-    padding: 0.5rem;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s;
-    position: static;
-    /* Make it flow naturally */
-    flex-shrink: 0;
-    /* Don't let it shrink */
 }
 
 .solve-modal input {
@@ -95,9 +83,29 @@
     color: var(--text-primary);
     outline: none;
     font-family: 'JetBrains Mono', monospace;
-    padding-right: 0;
-    /* Remove padding since mic is now flex item */
+    padding-right: 2.5rem;
+    /* Space for mic button */
     width: 100%;
+    min-width: 0;
+}
+
+.mic-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-tertiary);
+    padding: 0.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    position: absolute;
+    /* Absolute positioning within wrapper */
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
 .explanation-header {

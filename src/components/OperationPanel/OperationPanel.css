@@ -15,11 +15,13 @@
 .operation-panel {
     background: var(--bg-secondary);
     width: 90%;
-    max-width: 500px;
+    max-width: 600px;
     border-radius: 16px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
     padding: 2rem;
     animation: slideUp 0.3s ease-out;
+    max-height: 85vh;
+    overflow-y: auto;
 }
 
 @keyframes slideUp {
@@ -38,14 +40,37 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
     border-bottom: 1px solid var(--border-color);
     padding-bottom: 1rem;
+    position: relative;
 }
 
 .panel-header h3 {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: 1.4rem;
+    color: var(--text-primary);
+    flex-grow: 1;
+    text-align: center;
+}
+
+.back-nav-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    position: absolute;
+    left: 0;
+}
+
+.back-nav-btn:hover {
+    background: var(--bg-tertiary);
     color: var(--text-primary);
 }
 
@@ -62,10 +87,48 @@
     color: var(--text-secondary);
 }
 
-.operations-list {
+/* Category Grid */
+.category-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 1rem;
+}
+
+.category-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    background: var(--bg-primary);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+}
+
+.category-card:hover {
+    background: var(--bg-tertiary);
+    border-color: var(--accent-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.cat-label {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.cat-arrow {
+    color: var(--text-tertiary);
+}
+
+/* Operations List */
+.operations-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
 }
 
 .operation-btn {
@@ -73,7 +136,7 @@
     background: var(--bg-primary);
     border: 2px solid var(--border-color);
     border-radius: 12px;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     text-align: left;
     cursor: pointer;
     transition: all 0.2s;
@@ -99,7 +162,7 @@
 }
 
 .pin-btn {
-    padding: 0 10px;
+    padding: 0 12px;
     background: var(--bg-primary);
     border: 2px solid var(--border-color);
     border-radius: 12px;
@@ -108,6 +171,7 @@
     transition: all 0.2s;
     display: flex;
     align-items: center;
+    justify-content: center;
 }
 
 .pin-btn:hover {
@@ -121,6 +185,7 @@
     color: var(--accent-primary);
 }
 
+/* Value Input */
 .value-input-container {
     display: flex;
     flex-direction: column;
@@ -131,6 +196,7 @@
     margin: 0;
     font-size: 1.2rem;
     color: var(--text-secondary);
+    text-align: center;
 }
 
 .input-group input {
@@ -142,6 +208,7 @@
     outline: none;
     background: var(--bg-primary);
     color: var(--text-primary);
+    text-align: center;
 }
 
 .input-group input:focus {
@@ -163,6 +230,7 @@
     font-weight: 600;
     cursor: pointer;
     border: none;
+    transition: filter 0.2s;
 }
 
 .execute-btn {

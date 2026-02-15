@@ -1,15 +1,26 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-const genAI = API_KEY ? new GoogleGenerativeAI(API_KEY) : null;
+let genAI = null;
+
+try {
+    if (API_KEY) {
+        genAI = new GoogleGenerativeAI(API_KEY);
+    } else {
+        console.warn("VITE_GEMINI_API_KEY is missing. Tutor disabled.");
+    }
+} catch (e) {
+    console.error("Error initializing AI:", e);
+}
 
 export const getTutorResponse = async (problem, steps, currentEquation, userMessage) => {
-    if (!genAI) throw new Error("Missing API Key");
+    if (!genAI) return "I'm sorry, my brain connection is missing (API Key).";
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" }); // Use stable model
+    try {
+        const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" }); // Use stable model
 
-    // Construct Context
-    const context = `
+        // Construct Context
+        const context = `
     You are a friendly, patient, and encouraging AI Math Tutor for "DysgraphiMath".
     Your student has dysgraphia/dyslexia, so keep answers SHORT, CLEAR, and easy to read.
     avoid huge blocks of text. Use bullet points if needed.
@@ -35,7 +46,6 @@ export const getTutorResponse = async (problem, steps, currentEquation, userMess
     4. Be encouraging!
     `;
 
-    try {
         const result = await model.generateContent(context);
         const response = result.response;
         return response.text();

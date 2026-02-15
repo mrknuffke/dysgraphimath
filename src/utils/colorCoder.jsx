@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import React from 'react';
 
 /**
@@ -24,21 +25,64 @@ export const colorizeEquation = (equation) => {
     // Known single-letter variables (avoid coloring unit abbreviations)
     const knownVars = new Set(['x', 'y', 'z', 'a', 'b', 'c', 'd', 'n', 'r', 't', 'f', 'θ']);
     // Known math functions
-    const mathFuncs = new Set(['sin', 'cos', 'tan', 'log', 'sqrt', 'abs', 'min', 'max']);
+    // const mathFuncs = new Set(['sin', 'cos', 'tan', 'log', 'sqrt', 'abs', 'min', 'max']);
 
     // Tokenize the equation preserving all characters
     const tokens = [];
     let remaining = equation;
     let key = 0;
+    let prevWasLetter = false; // Track if previous character was a letter
 
     while (remaining.length > 0) {
-        // Try math function first (longest match)
+        // Try exponent/superscript first
+        // Matches ^{...} or ^x (single char)
+        if (remaining.startsWith('^')) {
+            let content = '';
+            let skip = 0;
+
+            if (remaining[1] === '{') {
+                // Find closing brace
+                const closingIndex = remaining.indexOf('}');
+                if (closingIndex > -1) {
+                    content = remaining.slice(2, closingIndex);
+                    skip = closingIndex + 1; // ^ { ... }
+                } else {
+                    // Malformed, treat as operator
+                    tokens.push(<span key={key++} className="math-op">^</span>);
+                    remaining = remaining.slice(1);
+                    prevWasLetter = false;
+                    continue;
+                }
+            } else if (remaining[1]) {
+                // Single char
+                content = remaining[1];
+                skip = 2; // ^ x
+            } else {
+                // Trailing ^
+                tokens.push(<span key={key++} className="math-op">^</span>);
+                remaining = remaining.slice(1);
+                prevWasLetter = false;
+                continue;
+            }
+
+            tokens.push(
+                <sup key={key++} className="math-sup">
+                    {colorizeEquation(content)}
+                </sup>
+            );
+            remaining = remaining.slice(skip);
+            prevWasLetter = false;
+            continue;
+        }
+
+        // Try math function (longest match)
         const funcMatch = remaining.match(/^(sin|cos|tan|log|sqrt|abs|min|max|π)/i);
-        if (funcMatch) {
+        if (funcMatch && !prevWasLetter) {
             tokens.push(
                 <span key={key++} className="math-func">{funcMatch[0]}</span>
             );
             remaining = remaining.slice(funcMatch[0].length);
+            prevWasLetter = false;
             continue;
         }
 
@@ -49,31 +93,36 @@ export const colorizeEquation = (equation) => {
                 <span key={key++} className="math-const">{numMatch[0]}</span>
             );
             remaining = remaining.slice(numMatch[0].length);
+            prevWasLetter = false;
             continue;
         }
 
-        // Try operator
-        const opMatch = remaining.match(/^([+\-×÷*/=<>≤≥²³^|])/);
+        // Try operator (without ^ since we handle it above)
+        const opMatch = remaining.match(/^([+\-×÷*/=<>≤≥²³|])/);
         if (opMatch) {
             tokens.push(
                 <span key={key++} className="math-op">{opMatch[0]}</span>
             );
             remaining = remaining.slice(opMatch[0].length);
+            prevWasLetter = false;
             continue;
         }
 
-        // Try single-letter variable (not followed by a letter — i.e., standalone)
+        // Try single-letter variable (must be standalone: not preceded by a letter, not followed by a letter)
         const varMatch = remaining.match(/^([a-zθ])(?![a-zA-Z])/i);
-        if (varMatch && knownVars.has(varMatch[1].toLowerCase())) {
+        if (varMatch && !prevWasLetter && knownVars.has(varMatch[1].toLowerCase())) {
             tokens.push(
                 <span key={key++} className="math-var">{varMatch[0]}</span>
             );
             remaining = remaining.slice(varMatch[0].length);
+            prevWasLetter = false; // standalone var, next char is not a letter
             continue;
         }
 
-        // Plain character (whitespace, parens, etc.)
-        tokens.push(remaining[0]);
+        // Plain character (whitespace, parens, letters in words, etc.)
+        const ch = remaining[0];
+        prevWasLetter = /[a-zA-Z]/.test(ch);
+        tokens.push(ch);
         remaining = remaining.slice(1);
     }
 

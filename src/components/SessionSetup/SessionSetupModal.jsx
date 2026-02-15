@@ -1,30 +1,29 @@
 import React from 'react';
-import { Pencil, Mic, Rocket, FileText, Camera, FileDown, Sparkles, Library } from 'lucide-react';
+import { Pencil, Mic, Rocket, FileText, Camera, FileDown, Sparkles, Library, Calculator, TrendingUp, Brain, CaseSensitive } from 'lucide-react';
 import './SessionSetupModal.css';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 
-const SessionSetupModal = ({ onSetupComplete }) => {
+const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
     // State
     const [magicInput, setMagicInput] = React.useState("");
+    const [nameInput, setNameInput] = React.useState(() => localStorage.getItem("studentName") || "");
     const [isTranscribing, setIsTranscribing] = React.useState(false);
     const [statusMessage, setStatusMessage] = React.useState("");
+    const [isDragActive, setIsDragActive] = React.useState(false);
+
+    React.useEffect(() => {
+        if (nameInput) {
+            localStorage.setItem("studentName", nameInput);
+        }
+    }, [nameInput]);
 
     // File input refs
-    const imageInputRef = React.useRef(null);
-    const pdfInputRef = React.useRef(null);
-
+    const fileInputRef = React.useRef(null);
     const { isRecording, startRecording, stopRecording } = useAudioRecorder();
-
-    const suggestions = [
-        { label: "Solve a Linear Equation", action: "custom", value: "2x + 5 = 15", icon: "🔢" },
-        { label: "Graphing Practice", action: "custom", value: "y = 2x - 4", icon: "📈" },
-        { label: "Draw a Problem", action: "draw", value: null, icon: "✏️" },
-        { label: "Try a Word Problem", action: "magic", value: "Algebra word problem involving age", icon: "🧠" },
-    ];
 
     const handleMagicSubmit = async () => {
         if (!magicInput.trim()) return;
-        onSetupComplete({ action: "magic", query: magicInput });
+        onSetupComplete({ action: "magic", query: magicInput, studentName: nameInput });
     };
 
     const handleMicClick = async () => {
@@ -65,19 +64,41 @@ const SessionSetupModal = ({ onSetupComplete }) => {
         }
     };
 
-    const handleFileUploadSelector = (e) => {
-        const file = e.target.files[0];
+    const handleFile = (file) => {
         if (!file) return;
-
         const reader = new FileReader();
         reader.onloadend = () => {
             onSetupComplete({
                 action: "analyze-file",
                 fileData: reader.result,
-                mimeType: file.type
+                mimeType: file.type,
+                studentName: nameInput
             });
         };
         reader.readAsDataURL(file);
+    }
+
+    const handleFileUploadSelector = (e) => {
+        handleFile(e.target.files[0]);
+    };
+
+    const handleDrag = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.type === "dragenter" || e.type === "dragover") {
+            setIsDragActive(true);
+        } else if (e.type === "dragleave") {
+            setIsDragActive(false);
+        }
+    };
+
+    const handleDrop = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragActive(false);
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleFile(e.dataTransfer.files[0]);
+        }
     };
 
     return (
@@ -87,13 +108,24 @@ const SessionSetupModal = ({ onSetupComplete }) => {
                 <div className="logo-badge"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 56, height: 56, borderRadius: 12 }} /></div>
 
                 <h2>Ready to Work?</h2>
-                <p>Type a problem, topic, or upload a worksheet to get started.</p>
+                <p>Type, speak, or paste problems to get started.</p>
+
+                <div className="name-input-group" style={{ marginBottom: '1.5rem', width: '100%' }}>
+                    <input
+                        type="text"
+                        className="magic-input"
+                        style={{ fontSize: '1.1rem', padding: '0.8rem', width: '100%' }}
+                        placeholder="Enter Student Name (Optional)"
+                        value={nameInput}
+                        onChange={(e) => setNameInput(e.target.value)}
+                    />
+                </div>
 
                 <div className={`magic-input-wrapper ${isRecording ? 'recording' : ''}`}>
                     <input
                         type="text"
                         className="magic-input"
-                        placeholder={isRecording ? "Listening..." : isTranscribing ? "Transcribing..." : "Type a problem or topic..."}
+                        placeholder={isRecording ? "Listening..." : isTranscribing ? "Transcribing..." : "Type, paste, or speak problems..."}
                         value={magicInput}
                         onChange={(e) => setMagicInput(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleMagicSubmit()}
@@ -106,70 +138,53 @@ const SessionSetupModal = ({ onSetupComplete }) => {
                     >
                         <Mic size={20} />
                     </button>
-                    <button className="magic-start-arrow" onClick={handleMagicSubmit} disabled={!magicInput.trim()}>
-                        <Rocket size={20} />
-                    </button>
+                    {/* Arrow button removed from here */}
                 </div>
+
+                <button
+                    className="primary-btn full-width"
+                    style={{ marginTop: '1rem', padding: '1rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}
+                    onClick={handleMagicSubmit}
+                    disabled={!magicInput.trim() || isProcessing}
+                >
+                    {isProcessing ? <Sparkles size={20} className="spin" /> : <Rocket size={20} />}
+                    <span>Start Working</span>
+                </button>
+                {isProcessing && <div className="processing-indicator">Setting up your problem...</div>}
                 {statusMessage && <div className="status-message">{statusMessage}</div>}
 
-                <div className="action-grid">
-                    <button className="action-card primary" onClick={() => onSetupComplete({ action: "draw" })}>
+                {/* Unified Drop/Scan Zone */}
+                <div
+                    className={`upload-drop-zone ${isDragActive ? 'active' : ''}`}
+                    onDragEnter={handleDrag}
+                    onDragLeave={handleDrag}
+                    onDragOver={handleDrag}
+                    onDrop={handleDrop}
+                    onClick={() => fileInputRef.current?.click()}
+                >
+                    <div className="drop-icon-group">
+                        <Camera size={32} />
+                        <FileDown size={32} />
+                    </div>
+                    <div className="drop-text">
+                        <strong>Scan Worksheet or Upload PDF</strong>
+                        <span>Drop file here or click to browse</span>
+                    </div>
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*,application/pdf"
+                        hidden
+                        onChange={handleFileUploadSelector}
+                    />
+                </div>
+
+                <div className="action-grid" style={{ marginTop: '1rem' }}>
+                    <button className="action-card primary-outline full-width" style={{ width: '100%', justifyContent: 'center' }} onClick={() => onSetupComplete({ action: "draw", studentName: nameInput })}>
                         <Pencil size={24} />
                         <span>Draw It</span>
                     </button>
-                    <button className="action-card" onClick={() => imageInputRef.current?.click()}>
-                        <Camera size={24} />
-                        <span>Scan Image</span>
-                        <input
-                            ref={imageInputRef}
-                            type="file"
-                            accept="image/*"
-                            hidden
-                            onChange={handleFileUploadSelector}
-                        />
-                    </button>
-                    <button className="action-card" onClick={() => pdfInputRef.current?.click()}>
-                        <FileDown size={24} />
-                        <span>Upload PDF</span>
-                        <input
-                            ref={pdfInputRef}
-                            type="file"
-                            accept="application/pdf"
-                            hidden
-                            onChange={handleFileUploadSelector}
-                        />
-                    </button>
-                    <button className="action-card secondary" onClick={() => onSetupComplete({ action: "library" })}>
-                        <Library size={24} />
-                        <span>Browse Topics</span>
-                    </button>
-                </div>
-
-                <div className="suggestions-section">
-                    <p className="upload-divider">Or try an example:</p>
-                    <div className="suggestion-chips">
-                        {suggestions.map((s, i) => (
-                            <button
-                                key={i}
-                                className="suggestion-chip"
-                                onClick={() => {
-                                    if (s.action === 'magic') {
-                                        setMagicInput(s.value);
-                                        // Optional: auto-submit or just fill
-                                    } else {
-                                        onSetupComplete({
-                                            action: s.action,
-                                            initialValue: s.value,
-                                            skipModal: true
-                                        });
-                                    }
-                                }}
-                            >
-                                <span className="suggestion-icon">{s.icon}</span>
-                                {s.label}
-                            </button>
-                        ))}
-                    </div>
+                    {/* Browse Topics removed */}
                 </div>
             </div>
         </div>

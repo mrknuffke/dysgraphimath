@@ -91,6 +91,12 @@
     color: var(--text-primary);
 }
 
+.math-sup {
+    font-size: 0.7em;
+    vertical-align: super;
+    margin-left: 1px;
+}
+
 .step-equation.active {
     color: var(--accent-hover);
 }

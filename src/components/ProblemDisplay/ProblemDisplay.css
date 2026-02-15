@@ -1,11 +1,11 @@
 .problem-display {
-    background-color: #f8f9fa;
-    border-bottom: 2px solid #e9ecef;
+    background-color: var(--bg-secondary);
+    border-bottom: 2px solid var(--border-color);
     padding: 1.5rem;
     position: sticky;
     top: 0;
     z-index: 10;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-sm);
 }
 
 .problem-header {
@@ -13,7 +13,7 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 0.5rem;
-    color: #6c757d;
+    color: var(--text-secondary);
     font-size: 0.9rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -23,39 +23,36 @@
     font-size: 2.5rem;
     font-family: 'Courier New', Courier, monospace;
     font-weight: bold;
-    color: #212529;
+    color: var(--text-primary);
     text-align: center;
     margin: 1rem 0;
 }
 
 .problem-meta {
-    background: #e9ecef;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
     padding: 0.25rem 0.75rem;
     border-radius: 20px;
     font-size: 0.8rem;
     font-weight: 600;
 }
 
-/* Math Token Colors - High Contrast */
+/* Math Token Colors - using variables for dark mode support */
 .math-var {
-    color: #007bff;
-    /* Blue */
+    color: var(--math-var);
 }
 
 .math-const {
-    color: #212529;
-    /* Dark Gray/Black for numbers */
+    color: var(--text-primary);
     font-weight: 600;
 }
 
 .math-op {
-    color: #495057;
-    /* Darker Gray for operators */
+    color: var(--math-op);
     margin: 0 0.1em;
 }
 
 .math-func {
-    color: #6f42c1;
-    /* Purple */
+    color: var(--math-func);
     font-weight: 600;
 }

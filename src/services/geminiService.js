@@ -10,7 +10,8 @@ if (API_KEY) {
     try {
         genAI = new GoogleGenerativeAI(API_KEY);
         // Use flash model for speed/cost
-        model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+        // DO NOT CHANGE: gemini-2.0-flash is required. 1.5-flash is deprecated/404s.
+        model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
     } catch (error) {
         console.error("Failed to initialize Gemini Client:", error);
     }
@@ -151,3 +152,146 @@ const getFallbackCoaching = (problem) => {
     return "Take another look at the equation. What operation could help isolate what you're solving for?";
 };
 
+
+// ==========================================
+// V2 API Methods
+// ==========================================
+
+/**
+ * Classifies a math problem from text or image description to set up the initial state.
+ * @param {string} input - The problem text or description
+ * @param {string} [imageContext] - Optional base64 image data or description
+ * @returns {Promise<Object>} Structured problem state
+ */
+export const classifyProblem = async (input, imageContext = null) => {
+    if (!model) {
+        console.warn("Gemini Not Initialized - Returning Fallback Classification");
+        return {
+            problemType: "linear_equation",
+            initialState: { equation: input },
+            displayConfig: { mode: "algebraic_steps" },
+            metadata: { variable: "x", topic: "Manual Entry" }
+        };
+    }
+
+    const prompt = `
+    Analyze this math problem input and return a STRUCTURED JSON object for a stepwise math solver.
+    
+    INPUT: "${input}"
+    ${imageContext ? `IMAGE CONTEXT: ${imageContext}` : ''}
+
+    REQUIRED JSON FORMAT:
+    {
+      "problemType": "linear_equation" | "system_equation" | "expression_simplification" | "geometric_proof" | "other",
+      "initialState": {
+        "equation": "The starting equation string (e.g. '2x + 5 = 15')",
+        "equations": ["eq1", "eq2"] // REQUIRED if type is "system_equation"
+        // Add other fields relevant to the type
+      },
+      "displayConfig": {
+         "mode": "algebraic_steps", // default
+         "showGraph": boolean
+      },
+      "metadata": {
+         "variable": "x", // detected variable (or array ["x", "y"] for systems)
+         "topic": "best guess topic",
+         "difficulty": "estimated difficulty"
+      }
+    }
+    
+    Rules:
+    - Standardize the equation format (use * for multiplication, / for division).
+    - If it's a system, set "problemType": "system_equation" and use "equations" array in initialState.
+    - If input has multiple equations (separated by comma, newline, or implication), treat as system.
+    - If input is just an equation like "x+5=10", assume "linear_equation".
+    - If invalid or non-math, return { "error": "Not a math problem" }.
+    `;
+
+    try {
+        const result = await model.generateContent(prompt);
+        const text = result.response.text();
+        const json = text.replace(/```json/g, "").replace(/```/g, "").trim();
+        return JSON.parse(json);
+    } catch (e) {
+        console.error("Classification Error:", e);
+        // Fallback for linear equation
+        return {
+            problemType: "linear_equation",
+            initialState: { equation: input },
+            displayConfig: { mode: "algebraic_steps" },
+            metadata: { variable: "x", topic: "Manual Entry" }
+        };
+    }
+};
+
+/**
+ * Executes a single math step based on a command.
+ * @param {Object} currentState - The current problem state (e.g. { equation: "2x = 10" })
+ * @param {string} command - The user's command (e.g. "divide by 2")
+ * @param {string} problemType - The problem type
+ * @returns {Promise<Object>} The result of the step
+ */
+export const executeMathStep = async (currentState, command, problemType) => {
+    if (!model) {
+        console.warn("Gemini Not Initialized - Cannot execute step via AI");
+        // We could implement a rule-based fallback inside here too, or relying on pure React logic
+        return {
+            newState: currentState,
+            explanation: "AI Offline",
+            isValid: false
+        };
+    }
+
+    const stateStr = JSON.stringify(currentState);
+
+    const prompt = `
+    You are a math engine. Execute the USER COMMAND on the CURRENT STATE and return the NEW STATE.
+    
+    PROBLEM TYPE: ${problemType}
+    CURRENT STATE: ${stateStr}
+    USER COMMAND: "${command}"
+    
+    Rules:
+    1. Perform the mathematical operation accurately.
+    2. Simplify the result where appropriate for a single step.
+    3. If the command is "solve", provide the final worked solution state.
+    4. If the command is invalid or ambiguous or mathematically impossible, return "isValid": false.
+    
+    RETURN JSON:
+    {
+      "newState": { ...same structure as current state... },
+      "explanation": "Brief description of what happened (e.g. 'Divided both sides by 2')",
+      "isValid": boolean,
+      "isSolved": boolean
+    }
+    `;
+
+    try {
+        const result = await model.generateContent(prompt);
+        const response = await result.response;
+        const text = response.text();
+
+        // Log raw response for debugging - disabled for prod
+        // console.log("Gemini Raw Response:", text);
+
+        const json = text.replace(/```json/g, "").replace(/```/g, "").trim();
+
+        try {
+            return JSON.parse(json);
+        } catch (jsonError) {
+            console.error("JSON Parse Error:", jsonError, "Raw:", text);
+            return {
+                newState: currentState,
+                explanation: "AI response was not valid JSON. Please try again.",
+                isValid: false
+            };
+        }
+    } catch (e) {
+        console.error("Execution Error (API/Network):", e);
+        return {
+            newState: currentState,
+            explanation: "Connection or API error. Please try again.",
+            isValid: false
+        };
+    }
+};

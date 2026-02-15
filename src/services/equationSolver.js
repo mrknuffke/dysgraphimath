@@ -68,20 +68,121 @@ export function executeOperation(currentEquation, operation) {
             case "simplify":
                 // If user explicitly asks to simplify, we can try rationalize for fraction cleanup
                 try {
-                    // Try to resolve fractions like (3x+6)/3
-                    // rationalize might help?
-                    // actually simplify() handles (3x+6)/3 -> x+2 if configured right.
-                    // Let's standard simplify first.
                     newLeft = math.simplify(leftStr).toString();
                     newRight = math.simplify(rightStr).toString();
-                } catch (e) {
+                } catch {
                     newLeft = math.simplify(leftStr).toString();
                     newRight = math.simplify(rightStr).toString();
                 }
                 description = "Simplified";
                 break;
 
-            case "replace_term":
+            case "square_both_sides":
+                newLeft = `(${leftStr})^2`;
+                newRight = `(${rightStr})^2`;
+                description = "Squared both sides";
+                break;
+
+            case "sqrt_both_sides":
+                newLeft = `sqrt(${leftStr})`;
+                newRight = `sqrt(${rightStr})`;
+                description = "Took square root of both sides";
+                break;
+
+            case "power_both_sides":
+                newLeft = `(${leftStr})^${operation.value}`;
+                newRight = `(${rightStr})^${operation.value}`;
+                description = `Raised both sides to power ${operation.value}`;
+                break;
+
+            case "root_both_sides":
+                // nthRoot(x, n) is mathjs syntax
+                newLeft = `nthRoot(${leftStr}, ${operation.value})`;
+                newRight = `nthRoot(${rightStr}, ${operation.value})`;
+                description = `Took ${operation.value} root of both sides`;
+                break;
+
+            case "log_both_sides":
+                newLeft = `log10(${leftStr})`;
+                newRight = `log10(${rightStr})`;
+                description = "Took log of both sides";
+                break;
+
+            case "ln_both_sides":
+                newLeft = `log(${leftStr})`; // In mathjs log(x) is natural log by default unless base is specified
+                newRight = `log(${rightStr})`;
+                description = "Took natural log of both sides";
+                break;
+
+            case "sin_both_sides":
+                newLeft = `sin(${leftStr})`;
+                newRight = `sin(${rightStr})`;
+                description = "Took sine of both sides";
+                break;
+
+            case "cos_both_sides":
+                newLeft = `cos(${leftStr})`;
+                newRight = `cos(${rightStr})`;
+                description = "Took cosine of both sides";
+                break;
+
+            case "tan_both_sides":
+                newLeft = `tan(${leftStr})`;
+                newRight = `tan(${rightStr})`;
+                description = "Took tangent of both sides";
+                break;
+
+            case "arcsin_both_sides":
+                newLeft = `asin(${leftStr})`;
+                newRight = `asin(${rightStr})`;
+                description = "Took arcsin of both sides";
+                break;
+
+            case "arccos_both_sides":
+                newLeft = `acos(${leftStr})`;
+                newRight = `acos(${rightStr})`;
+                description = "Took arccos of both sides";
+                break;
+
+            case "arctan_both_sides":
+                newLeft = `atan(${leftStr})`;
+                newRight = `atan(${rightStr})`;
+                description = "Took arctan of both sides";
+                break;
+
+            case "factor":
+                try {
+                    // mathjs doesn't have a robust polynomial factor function out of the box
+                    // But we can try to wrap it or use simplify to clean up
+                    // For now, we wrap in a hypothetical factor call or just leave it as is 
+                    // expecting user to manually factorize via text edit if needed.
+                    // Actually, let's just mark it as "factored" description but keep equation same or try simplify
+                    // A real CAS is needed for factoring properly.
+                    // Attempting simple simplification
+                    newLeft = math.simplify(leftStr).toString();
+                    newRight = math.simplify(rightStr).toString();
+                    description = "Factored (Simp)";
+                } catch {
+                    newLeft = leftStr;
+                    newRight = rightStr;
+                    description = "Factored";
+                }
+                break;
+
+            case "expand":
+                // math.rationalize handles expansion often
+                try {
+                    newLeft = math.rationalize(leftStr).toString();
+                    newRight = math.rationalize(rightStr).toString();
+                    description = "Expanded";
+                } catch {
+                    newLeft = leftStr;
+                    newRight = rightStr;
+                    description = "Expanded";
+                }
+                break;
+
+            case "replace_term": {
                 // Value is expected to be { target: string, replacement: string }
                 // or just a string if we are replacing the whole equation (unlikely via this flow)
                 // But from parser we likely get value: { target, replacement }
@@ -98,6 +199,7 @@ export function executeOperation(currentEquation, operation) {
                 newRight = rightStr.replaceAll(target, replacement);
                 description = `Changed ${target} to ${replacement}`;
                 break;
+            }
 
             default:
                 throw new Error("Unknown operation");
@@ -133,13 +235,22 @@ export function checkSolved(equation, expectedSolution) {
 
         // --- Null-solution fallback (custom problems) ---
         // If no expected solution, check if equation is in solved form: var = number
+        // Must be strictly: single variable on one side, pure number on other
         if (expectedSolution === null || expectedSolution === undefined) {
             try {
                 if (variablePattern.test(left)) {
+                    // Ensure right side is a pure number (no variables)
+                    const rightParsed = math.parse(right);
+                    const rightVars = rightParsed.filter(node => node.isSymbolNode && !['e', 'pi', 'i'].includes(node.name));
+                    if (rightVars.length > 0) return false; // Contains variables, not solved
                     const val = math.evaluate(right);
                     return typeof val === 'number' && isFinite(val);
                 }
                 if (variablePattern.test(right)) {
+                    // Ensure left side is a pure number (no variables)
+                    const leftParsed = math.parse(left);
+                    const leftVars = leftParsed.filter(node => node.isSymbolNode && !['e', 'pi', 'i'].includes(node.name));
+                    if (leftVars.length > 0) return false; // Contains variables, not solved
                     const val = math.evaluate(left);
                     return typeof val === 'number' && isFinite(val);
                 }

@@ -28,9 +28,9 @@ export const addCompletedProblem = (problem, steps, finalAnswer, isCorrect, expl
 
 export const getSessionData = () => sessionData;
 
-export const generateSessionPDF = (studentName) => {
+export const generateSessionPDF = (studentName, problems = [], results = {}) => {
     const doc = new jsPDF();
-    const name = studentName || sessionData.studentName || "Student";
+    const name = studentName || "Student";
     const dateStr = new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString();
 
     // -- Header --
@@ -49,61 +49,94 @@ export const generateSessionPDF = (studentName) => {
     let y = 45;
 
     // -- Problems --
-    sessionData.completedProblems.forEach((item, index) => {
+    // Convert map to array if needed, or iterate
+    const problemList = Array.isArray(problems) ? problems : [];
+
+    problemList.forEach((problem, index) => {
         // Check page break
         if (y > 250) {
             doc.addPage();
             y = 20;
         }
 
-        const { problem, steps, finalAnswer, isCorrect, explanation } = item;
+        const result = results[problem.id];
+        const steps = result?.history || [];
+        const isCorrect = result?.status === 'completed';
+        const finalEquation = result?.currentState?.equation || result?.currentState || "";
 
         // Problem Header
         doc.setFontSize(14);
         doc.setTextColor(0, 0, 0);
-        doc.text(`Problem ${index + 1}: ${problem.subtopic || "Math Problem"}`, 20, y);
+        doc.text(`Problem ${index + 1}: ${problem.topic || "Math Problem"}`, 20, y);
+
+        // Difficulty/Subtopic
+        doc.setFontSize(10);
+        doc.setTextColor(100, 100, 100);
+        doc.text(`${problem.subtopic || problem.id} • ${problem.type || ""}`, 20, y + 5);
 
         // Status Badge
         doc.setFontSize(10);
         if (isCorrect) {
             doc.setTextColor(0, 128, 0);
-            doc.text("[ Correct ]", 150, y);
+            doc.text("[ Solved ]", 150, y);
         } else {
-            doc.setTextColor(180, 50, 50); // Reddish
-            doc.text("[ Attempted ]", 150, y);
+            doc.setTextColor(180, 50, 50);
+            doc.text("[ In Progress/Skipped ]", 150, y);
         }
-        y += 8;
+        y += 12;
 
-        // Problem Text
-        doc.setFontSize(11);
-        doc.setTextColor(60, 60, 60);
-        const splitTitle = doc.splitTextToSize(problem.problemText, 170);
-        doc.text(splitTitle, 20, y);
-        y += splitTitle.length * 5 + 5;
+        // Problem Text/Equation
+        if (problem.initialEquation) {
+            doc.setFontSize(11);
+            doc.setTextColor(60, 60, 60);
+            const eqText = typeof problem.initialEquation === 'object'
+                ? JSON.stringify(problem.initialEquation)
+                : problem.initialEquation;
+            doc.text(`Start: ${eqText}`, 20, y);
+            y += 8;
+        }
 
         // Work/Steps
-        doc.setFontSize(10);
-        doc.setTextColor(0, 0, 0);
-        doc.text("Steps:", 20, y);
-        y += 5;
-
-        steps.forEach(step => {
-            if (y > 270) { doc.addPage(); y = 20; }
-            doc.setTextColor(80, 80, 80);
-            // step.text for text, or format equation
-            const stepText = step.latex || step.text || step;
-            doc.text(`• ${stepText}`, 25, y);
+        if (steps.length > 0) {
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            doc.text("Steps Taken:", 20, y);
             y += 5;
-        });
 
-        // Explanation
-        if (explanation) {
-            y += 2;
-            if (y > 270) { doc.addPage(); y = 20; }
-            doc.setFont("helvetica", "italic");
-            doc.text(`Thinking: "${explanation}"`, 25, y);
-            doc.setFont("helvetica", "normal");
-            y += 6;
+            steps.forEach((step, sIdx) => {
+                if (y > 270) { doc.addPage(); y = 20; }
+                doc.setTextColor(80, 80, 80);
+
+                // Handle new step structure: { command, stateAfter, explanation, ... }
+                const cmd = step.command || "Action";
+                const resultEq = step.stateAfter?.equation || step.stateAfter || "";
+                const reason = step.explanation || "";
+
+                // Format: 1. Command -> Result (Reason)
+                const line1 = `${sIdx + 1}. ${cmd}`;
+                doc.setFont("helvetica", "bold");
+                doc.text(line1, 25, y);
+
+                doc.setFont("helvetica", "normal");
+                const line2 = `   → ${typeof resultEq === 'object' ? JSON.stringify(resultEq) : resultEq}`;
+                doc.text(line2, 25, y + 4);
+
+                if (reason) {
+                    doc.setFont("helvetica", "italic");
+                    doc.setFontSize(9);
+                    doc.text(`   "${reason}"`, 25, y + 8);
+                    doc.setFontSize(10);
+                    doc.setFont("helvetica", "normal");
+                    y += 12;
+                } else {
+                    y += 8;
+                }
+            });
+        } else {
+            doc.setFontSize(10);
+            doc.setTextColor(150, 150, 150);
+            doc.text("No steps recorded.", 20, y);
+            y += 8;
         }
 
         y += 5;
@@ -114,11 +147,13 @@ export const generateSessionPDF = (studentName) => {
 
     // Summary Footer
     if (y > 250) { doc.addPage(); y = 20; }
-    const correctCount = sessionData.completedProblems.filter(p => p.isCorrect).length;
+    // Calculate total correct
+    const correctCount = problemList.filter(p => results[p.id]?.status === 'completed').length;
+
     doc.setFontSize(12);
     doc.setTextColor(0, 0, 0);
-    doc.text(`Total Problems: ${sessionData.completedProblems.length}`, 20, y + 10);
-    doc.text(`Correct: ${correctCount}`, 20, y + 16);
+    doc.text(`Total Problems: ${problemList.length}`, 20, y + 10);
+    doc.text(`Correct: ${correctCount} / ${problemList.length}`, 20, y + 16);
 
     doc.save(`math-work-${name.replace(/\s+/g, '_')}-${Date.now()}.pdf`);
 };

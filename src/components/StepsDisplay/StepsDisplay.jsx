@@ -45,34 +45,99 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation }
         if (!inputValue.trim()) return;
 
         const val = inputValue.trim();
-        // Check for explicit solve/step
+        const lower = val.toLowerCase();
+
+        // Check keywords FIRST (before = sign check, since natural language may contain =)
+        // Pattern: "distribute" (with optional extra words)
+        if (/^distribute/i.test(lower)) {
+            onOperation('distribute', null);
+            setInputValue("");
+            return;
+        }
+        if (/^combine/i.test(lower)) {
+            onOperation('combine_like_terms', null);
+            setInputValue("");
+            return;
+        }
+        if (/^simplify/i.test(lower)) {
+            onOperation('simplify', null);
+            setInputValue("");
+            return;
+        }
+        if (/^factor/i.test(lower)) {
+            onOperation('factor', null);
+            setInputValue("");
+            return;
+        }
+
+        // Check for explicit solve/step (contains =)
         if (val.includes('=')) {
             onOperation('solve', val);
-        } else {
-            // Command parsing
-            const parts = val.split(' ');
-            const opMap = {
-                'add': 'add_both_sides',
-                'sub': 'subtract_both_sides',
-                'subtract': 'subtract_both_sides',
-                'mul': 'multiply_both_sides',
-                'multiply': 'multiply_both_sides',
-                'div': 'divide_both_sides',
-                'divide': 'divide_both_sides',
-                'simplify': 'simplify'
-            };
+            setInputValue("");
+            return;
+        }
 
-            const cmd = parts[0].toLowerCase();
-            if (opMap[cmd] && parts[1]) {
-                onOperation(opMap[cmd], parts[1]);
-            } else if (cmd === 'simplify') {
-                // simplify might not have a value
-                onOperation('simplify', null);
-            } else {
-                // Default fallback
-                onOperation('solve', val);
+        // Natural language patterns:
+        // "divide both sides by 3" / "divide by 3"
+        // "multiply both sides by 2" / "multiply by 2"
+        // "add 5 to both sides" / "add 5"
+        // "subtract 3 from both sides" / "subtract 3" / "sub 3"
+
+        const opMap = {
+            'add': 'add_both_sides',
+            'sub': 'subtract_both_sides',
+            'subtract': 'subtract_both_sides',
+            'mul': 'multiply_both_sides',
+            'multiply': 'multiply_both_sides',
+            'div': 'divide_both_sides',
+            'divide': 'divide_both_sides',
+            'simplify': 'simplify',
+            'distribute': 'distribute',
+            'combine': 'combine_like_terms',
+            'factor': 'factor'
+        };
+
+        // Pattern: "[op] both sides by [value]" or "[op] by [value]"
+        const byPattern = /^(divide|multiply|mul|div)\s+(?:both\s+sides\s+)?by\s+(.+)$/i;
+        const byMatch = lower.match(byPattern);
+        if (byMatch) {
+            const op = opMap[byMatch[1].toLowerCase()];
+            const value = byMatch[2].trim();
+            if (op && value) {
+                onOperation(op, value);
+                setInputValue("");
+                return;
             }
         }
+
+        // Pattern: "[op] [value] to/from both sides" or "[op] [value]"
+        const toFromPattern = /^(add|subtract|sub)\s+(.+?)(?:\s+(?:to|from)\s+(?:both\s+sides)?)?$/i;
+        const toFromMatch = lower.match(toFromPattern);
+        if (toFromMatch) {
+            const op = opMap[toFromMatch[1].toLowerCase()];
+            const value = toFromMatch[2].trim();
+            if (op && value) {
+                onOperation(op, value);
+                setInputValue("");
+                return;
+            }
+        }
+
+        // Simple: "[op] [value]" (e.g. "div 3", "add 5")
+        const parts = val.split(/\s+/);
+        const cmd = parts[0].toLowerCase();
+        if (opMap[cmd] && parts.length >= 2) {
+            // Take the last token as value (skip filler words)
+            const value = parts[parts.length - 1];
+            if (!isNaN(parseFloat(value))) {
+                onOperation(opMap[cmd], value);
+                setInputValue("");
+                return;
+            }
+        }
+
+        // Fallback: treat as solve attempt
+        onOperation('solve', val);
         setInputValue("");
     };
 
@@ -83,9 +148,9 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation }
             <div className="steps-container">
                 {steps.length === 0 ? (
                     <div className="empty-state">
-                        <div className="step-equation active initial-equation">{colorizeEquation(currentEquation)}</div>
+                        <div className="step-equation active initial-equation">{currentEquation ? colorizeEquation(currentEquation) : "Loading..."}</div>
                         <p>Ready to start solving.</p>
-                        <p className="empty-hint">Press "Speak Next Step" or "Choose Operation" to begin</p>
+                        <p className="empty-hint">Use the Action Bar below to solve step-by-step.</p>
                     </div>
                 ) : (
                     steps.map((step, index) => (
@@ -100,98 +165,14 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation }
                 )}
 
                 {/* Always show the current state at the bottom if steps exist or if it's the initial state */}
-                {steps.length > 0 && !isSolved && (
+                {!isSolved && (
                     <div className="step-row current-step">
                         <div className="step-number">...</div>
                         <div className="step-content" style={{ width: '100%' }}>
                             <DraggableEquation
-                                equation={currentEquation}
+                                equation={currentEquation || ""}
                                 onOperation={onOperation}
                             />
-
-                            {/* Manual Input Field */}
-                            <div className="manual-input-container" style={{
-                                marginTop: '1rem',
-                                display: 'flex',
-                                gap: '8px',
-                                alignItems: 'center'
-                            }}>
-                                <input
-                                    type="text"
-                                    value={inputValue}
-                                    onChange={(e) => setInputValue(e.target.value)}
-                                    placeholder={isTranscribing ? "Transcribing..." : isRecording ? "Listening..." : "Type command (e.g. 'sub 5') or equation..."}
-                                    className="manual-step-input"
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') handleManualSubmit();
-                                    }}
-                                    disabled={isRecording || isTranscribing}
-                                    style={{
-                                        flex: 1,
-                                        padding: '10px',
-                                        borderRadius: '8px',
-                                        border: '1px solid #cbd5e1',
-                                        fontSize: '1rem'
-                                    }}
-                                />
-                                <button
-                                    className={`input-action-btn ${isRecording ? 'recording' : ''}`}
-                                    onClick={handleMicClick}
-                                    title={isRecording ? "Stop Recording" : "Speak to Type"}
-                                    style={{
-                                        background: isRecording ? '#ef4444' : '#f1f5f9',
-                                        color: isRecording ? 'white' : '#475569',
-                                        border: 'none',
-                                        borderRadius: '8px',
-                                        padding: '10px',
-                                        cursor: 'pointer',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        minWidth: '42px'
-                                    }}
-                                >
-                                    {isRecording ? <Square size={20} fill="currentColor" /> : <Mic size={20} />}
-                                </button>
-                                <button
-                                    className="input-action-btn"
-                                    onClick={() => onOperation('simplify', null)}
-                                    title="Simplify Equation"
-                                    style={{
-                                        background: '#8b5cf6', // Violet
-                                        color: 'white',
-                                        border: 'none',
-                                        borderRadius: '8px',
-                                        padding: '10px',
-                                        cursor: 'pointer',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        minWidth: '42px'
-                                    }}
-                                >
-                                    <Sparkles size={20} />
-                                </button>
-                                <button
-                                    className="input-action-btn"
-                                    onClick={handleManualSubmit}
-                                    title="Submit Step"
-                                    style={{
-                                        background: '#3b82f6',
-                                        color: 'white',
-                                        border: 'none',
-                                        borderRadius: '8px',
-                                        padding: '10px',
-                                        cursor: 'pointer',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        minWidth: '42px'
-                                    }}
-                                >
-                                    <ArrowRight size={20} />
-                                </button>
-                            </div>
                         </div>
                     </div>
                 )}

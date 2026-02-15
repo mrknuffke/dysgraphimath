@@ -13,10 +13,14 @@
 This project uses Google's Gemini models via the `@google/generative-ai` SDK.
 
 ### Current Model Usage
+- **Math Solver (`src/services/geminiService.js`):** Uses `gemini-2.0-flash`.
+  - **CRITICAL:** Do not downgrade this model. 1.5-flash causes 404 errors.
+  - Core engine for `classifyProblem` and `executeMathStep`.
+  - Handles command parsing and state transitions.
 - **Intent Parsing (`src/services/intentParser.js`):** Uses `gemini-2.0-flash`.
-  - Used for "Magic Start" to interpret natural language requests into curriculum topics.
+  - Used for "Magic Start" to interpret natural language requests.
   - Used for Audio Transcription (fast, low latency).
-- **Tutor (`src/services/geminiTutor.js`):** Uses `gemini-1.5-flash`.
+- **Tutor (`src/services/geminiTutor.js`):** Uses `gemini-2.0-flash`.
   - Used for the conversational tutor sidebar.
   - Selected for stability in instructional contexts.
 
@@ -28,14 +32,22 @@ VITE_GEMINI_API_KEY=your_api_key_here
 1.  **Modal-First UI:** To reduce visual clutter, complex interactions (Setup, Drawing, Solving) happen in focused modals overlaying the workspace.
 2.  **Session-Based State:** Problems are solved one by one, but accumulated in a `sessionProblems` array in `App.jsx`. The PDF is generated from this array at the *end* of the session.
 3.  **No Backend (Currently):** All state is local React state. No database interaction yet.
+4.  **ProblemContext:** v2 uses a React Context (`src/context/ProblemContext.jsx`) to manage the active problem state, history, and display configuration globally.
 4.  **Reference Data Pattern:** Topic-based reference data lives in `src/data/referenceData.js` and is matched to problems by topic/subtopic. Add new topics by extending the `referenceData` object.
 5.  **Visual Settings:** Global visual preferences (font, spacing, background) are stored in `visualSettings` state in `App.jsx` and applied via a `useEffect` hook to the document body.
 6.  **PWA Configuration:** Managed via `vite-plugin-pwa` in `vite.config.js`. The plugin auto-generates the service worker at build time.
+7.  **Multi-Problem Queue logic:** Uses a `queueRef` in `App.jsx` to maintain a live reference to the `problemQueue` for event handlers (`handleNextProblem`), preventing stale closure issues during rapid state updates.
 
 ## Key Components Added (v0.2.1)
 - **`SessionSetupModal` (Refactored)** — Unified entry point for textual, vocal, visual, and file-based problem input.
 - **`mathRenderer.js`** — Utility for converting plain text math notation (carets) to HTML superscripts.
 - **`DrawingCanvas` (Responsive)** — Improved resizing logic for tablet devices.
+
+## Key Components Added (v2.1 Refactor)
+- **`CommandBar`** — Unified input interface replacing separate controls for text/voice/draw.
+- **`ProblemContext`** — Centralized state management replacing `ProblemLibrary` prop drilling.
+- **`CustomProblemModal`** — Enhanced with multi-line editor and full-text OCR for "Cleanup Mode".
+- **`SessionSetupModal`** — Streamlined entry point for all modes (Magic, Draw, Scan).
 
 ## Key Components Added (v0.2.0)
 - **`ReferencePanel`** — Slide-out formula shelf, matched to problem topic.
