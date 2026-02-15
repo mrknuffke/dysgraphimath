@@ -154,3 +154,12 @@
         transform: scale(1);
     }
 }
+
+.privacy-note {
+    background: rgba(51, 154, 240, 0.1);
+    border-left: 3px solid var(--accent-primary);
+    padding: 0.75rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+}
