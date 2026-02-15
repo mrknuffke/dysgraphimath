@@ -2,15 +2,14 @@
 
 A smart digital math notebook designed to assist students with dysgraphia.
 
-## Features
-*   **Curriculum Aligned**: Full support for Illustrative Mathematics (Grades 6-8, Algebra 1/2, Geometry).
-*   **Accessible Design**: OpenDyslexic font support, adjustable spacing, and high-contrast visuals.
-*   **Digital Session Reports**: Generate PDF reports of student work, including steps and thinking.
-*   **AI-Powered**: "Magic Start" generates problems on demand; Voice-to-Math transcription.
-*   **Scaffolded Learning**: Built-in Reference Shelf and Hint system.
-*   **iPad Ready**: Installable as a PWA for a distration-free, app-like experience.
-*   **Tutor Mode**: An AI tutor that understands the context of your grid and guides you through problems.
-*   **Tools**: Built-in calculator and PDF export for submitting work.
+## Features (v2.1)
+*   **Stepwise Solver**: An AI-driven math engine that handles the mechanics of solving, allowing students to drive the logic via natural language commands.
+*   **Multi-Modal Input**: Use **Voice** ("Subtract 5"), **Text**, **Drawing**, or **Photo Upload** to input and solve problems.
+*   **Multi-Problem Sessions**: Queue up multiple problems from a single upload and solve them one by one with auto-save and progress tracking.
+*   **Accessible Design**: Built for dysgraphia with OpenDyslexic font, adjustable spacing, high-contrast visuals, and a clutter-free interface.
+*   **Digital Session Reports**: Generates professional PDFs of student work, including every step taken and their "thinking process" notes.
+*   **Scaffolded Learning**: Includes a context-aware **Reference Shelf**, **Hint System**, and an AI **Coach** to unblock students without giving answers.
+*   **iPad Ready**: Installable as a PWA for a distraction-free, app-like experience.
 
 ## Setup
 1.  Clone the repository.
@@ -27,5 +26,5 @@ A smart digital math notebook designed to assist students with dysgraphia.
     npm run dev
     ```
 
-## deployment
+## Deployment
 See [deployment.md](./deployment.md) for instructions on deploying to Vercel.

@@ -1,25 +1,37 @@
 # Changelog
 
-## [0.2.0] - 2026-02-14
+## [2.1.0] - 2026-02-15
 
-### Added
-- **Curriculum Depth**: Added support for 50+ Illustrative Mathematics units across 6 courses (Grade 6-8, Alg 1/2, Geo).
-- **Session Reports**:
-    - Track "Session History" of solved problems.
-    - Generate professional PDF reports with student name, steps, and explanations.
-- **Visual Accessibility**:
-    - **OpenDyslexic Font**: Toggleable in settings.
-    - **Spacing Controls**: Adjustable line height.
-    - **Backgrounds**: Grid, Dot, and Plain workspace options.
-- **Scaffolding**:
-    - **Reference Shelf**: Side panel with formula sheets and examples.
-    - **Hint System**: "Hint" button in Control Panel.
-- **PWA Support**: Added `manifest.json` and meta tags for "Add to Home Screen" on iPad (Standalone mode).
+### The "Stepwise Solver" Update
+This major release transforms DysgraphiMath into a robust, AI-powered assistant for students with dysgraphia, moving away from a static problem library to a dynamic, multi-modal solver.
 
-### Changed
-- **Navigation**: Redesigned header with new "Visual Settings", "Reference", and "End Session" controls.
-- **Problem Bank**: Populated with static examples for all curriculum units.
-- **Typing Support**: Added "Simplify" button and improved manual input.
+### New Features
+- **Multi-Problem Sessions**:
+    - **Queue System**: Upload a file with multiple equations or input them via text to create a session queue.
+    - **Navigation**: "Next", "Previous", and "Skip" controls to move through your work.
+    - **Auto-Advance**: Seamlessly transition to the next problem upon completion.
+- **Manual Completion Flow**:
+    - **No Interruptions**: Solved problems no longer force a modal. You decide when to finish.
+    - **Mark as Solved**: Explicit button to mark work complete.
+    - **PDF / Finish**: Generate session reports on demand from the Action Bar.
+- **Unified Action Bar**:
+    - **Glassmorphic Design**: A floating, modern command bar replacing the old Control Panel.
+    - **Operations Panel**: Calculator-style interface for executing standard math moves.
+    - **Visual Feedback**: Pulse animations for solved states.
+- **Loading State**:
+    - **"Generating Problem..."**: Clear feedback when the AI is processing, preventing UI confusion.
+
+### Improvements
+- **Refactored Core**:
+    - **Context-Based State**: Migrated to `ProblemContext` for reliable history and state management.
+    - **Gemini 2.0 Flash**: Standardized on Google's latest model for speed and accuracy.
+- **UI Polish**:
+    - **Full-Width Buttons**: Improved touch targets in setup modals.
+    - **Clean Workspace**: Removed legacy buttons and clutter.
+    - **Reference Logic**: `queueRef` implementation ensures navigation buttons always work reliably.
 
 ### Fixed
-- **Mobile Viewport**: Fixed zooming issues on iPad.
+- **Next Problem Button**: Fixed stale closure issue preventing navigation in queues.
+- **"Loading..." Hang**: Resolved issue where the UI would freeze if the equation state wasn't passed correctly.
+- **Modal Logic**: Fixed "Session Complete" modal appearing prematurely or blocking flow.
+
