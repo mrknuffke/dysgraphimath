@@ -67,8 +67,10 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
     const handleFile = async (file) => {
         if (!file) return;
 
+        const lowerName = (file.name || '').toLowerCase();
         const isHeic = file.type === 'image/heic' || file.type === 'image/heif'
-            || /\.heic$/i.test(file.name) || /\.heif$/i.test(file.name);
+            || lowerName.endsWith('.heic') || lowerName.endsWith('.heif')
+            || (file.type === '' && /\.(heic|heif)$/i.test(file.name));
 
         let processFile = file;
 

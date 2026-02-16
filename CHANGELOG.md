@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.2.0] - 2026-02-16
+
+### Bug Fixes, Visual Settings, and Click-to-Select Equation Interaction
+
+#### Fixed
+- **Voice/text commands**: "combine like terms", "distribute", "simplify", "factor", and natural language operations ("add 5", "divide by 2") now execute locally instead of being sent to Gemini. Restores fast, reliable command execution.
+- **Session PDF report**: All problems in a multi-problem session now appear in the report (solved, in progress, and skipped). Previously only explicitly solved problems were included.
+- **Dyslexia font**: OpenDyslexic was never loading (CDN URL returned 404). Now self-hosted via `@fontsource/opendyslexic`.
+- **Grid/dots background**: Background patterns now show through the steps area instead of being covered by opaque child backgrounds.
+- **HEIC detection**: Broadened detection to handle uppercase `.HEIC` extensions and browsers that report empty MIME type for HEIC files.
+- **Word problems**: AI no longer pre-generates the equation for word problems. Students must set up the equation themselves as a first step.
+
+#### Changed
+- **Click-to-select equations**: Replaced drag-and-drop equation blocks with tap/click interaction. Tap a term to see contextual actions (move to other side, combine like terms, factor, distribute). More reliable on touch devices.
+- **Session PDF badges**: Shows "SOLVED", "IN PROGRESS", or "NOT STARTED" for each problem in the session report.
+
+---
+
 ## [3.1.0] - 2026-02-16
 
 ### HEIC Support, Speech-to-Text, Word Problems, and Content Playbook

@@ -11,6 +11,7 @@
     "test": "vitest"
   },
   "dependencies": {
+    "@fontsource/opendyslexic": "^5.2.5",
     "@google/generative-ai": "^0.24.1",
     "@vercel/analytics": "^1.6.1",
     "heic2any": "^0.0.4",

@@ -99,11 +99,21 @@ export const generateSessionPDF = (sessionProblems, studentName = "") => {
         const topicText = problem.subtopic || problem.topic || "Problem";
         doc.text(topicText, x + 12, y + 6.5);
 
-        // Solved badge
-        if (finalEquation && /^[a-zA-Z]\s*=\s*-?\d/.test(finalEquation.replace(/\s+/g, ' '))) {
+        // Status badge
+        const isSolved = finalEquation && /^[a-zA-Z]\s*=\s*-?\d/.test(finalEquation.replace(/\s+/g, ' '));
+        const hasWork = steps && steps.length > 0;
+        if (isSolved) {
             doc.setTextColor(64, 192, 87);
             doc.setFontSize(7);
             doc.text("SOLVED", x + colWidth - 3, y + 6.5, { align: "right" });
+        } else if (hasWork) {
+            doc.setTextColor(245, 158, 11);
+            doc.setFontSize(7);
+            doc.text("IN PROGRESS", x + colWidth - 3, y + 6.5, { align: "right" });
+        } else {
+            doc.setTextColor(150);
+            doc.setFontSize(7);
+            doc.text("NOT STARTED", x + colWidth - 3, y + 6.5, { align: "right" });
         }
 
         y += 12;

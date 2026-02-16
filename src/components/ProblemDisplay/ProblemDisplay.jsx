@@ -111,6 +111,10 @@ const ProblemDisplay = ({ problem, currentEquation }) => {
 
             {problem.type === "visual" ? (
                 <VisualDisplay problem={problem} />
+            ) : displayEq === '?' ? (
+                <div className="problem-equation problem-equation-prompt">
+                    Set up your equation below
+                </div>
             ) : (
                 <div className="problem-equation">
                     {problem.type === 'system_equation' || (typeof displayEq === 'object' && displayEq.equations)

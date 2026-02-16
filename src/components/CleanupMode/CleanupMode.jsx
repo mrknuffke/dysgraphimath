@@ -21,8 +21,11 @@ const CleanupMode = ({ studentName = '' }) => {
     if (!file) return;
     setError(null);
 
+    // Detect HEIC: check MIME type, extension, and empty type (some browsers leave it blank for HEIC)
+    const lowerName = (file.name || '').toLowerCase();
     const isHeic = file.type === 'image/heic' || file.type === 'image/heif'
-      || /\.heic$/i.test(file.name) || /\.heif$/i.test(file.name);
+      || lowerName.endsWith('.heic') || lowerName.endsWith('.heif')
+      || (file.type === '' && /\.(heic|heif)$/i.test(file.name));
 
     let processFile = file;
 

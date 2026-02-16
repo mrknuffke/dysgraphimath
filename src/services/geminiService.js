@@ -36,15 +36,17 @@ export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
 
     Problem variety guidelines:
     - For algebra topics: mix equations to solve, expressions to simplify, and word problems
-    - For word problems: create a realistic narrative scenario (shopping, cooking, travel, sports, building) that naturally leads to the math. Put the FULL narrative in "problemText".
+    - For word problems: create a realistic narrative scenario (shopping, cooking, travel, sports, building) that naturally leads to the math. Put the FULL narrative in "problemText". Keep the word problem concise and focused -- 1-2 sentences, not an elaborate story.
+    - IMPORTANT for word problems: Do NOT pre-solve or set up the equation for the student. Set "initialEquation" to "?" so the student must formulate the equation themselves as their first step. The student needs to read the problem and decide what equation to write.
+    - For non-word problems (pure equations, expressions): Set "initialEquation" to the actual equation or expression.
     - For geometry: include measurement, area, perimeter, angle problems with context
     - Vary the operation asked: "solve", "simplify", "evaluate", "determine", or "factor" -- not always "solve for x"
     - Include the operation framing in problemText (e.g. "Simplify the expression:", "Determine the value of:", "A store sells...")
 
     Return a STRICT JSON object with no markdown formatting. The object must have these keys:
     {
-      "problemText": "The clear, student-facing question (for word problems, include the full narrative)",
-      "initialEquation": "Equation, expression, or key mathematical statement",
+      "problemText": "The clear, student-facing question (for word problems, include the full narrative -- keep it concise)",
+      "initialEquation": "Equation or expression for non-word problems. Use '?' for word problems (student sets up equation)",
       "type": "equation" | "word" | "visual",
       "operationType": "solve" | "simplify" | "evaluate" | "determine" | "factor",
       "visualContent": [],

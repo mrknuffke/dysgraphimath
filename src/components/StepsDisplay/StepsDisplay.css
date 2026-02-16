@@ -29,6 +29,12 @@
     min-height: 400px;
 }
 
+/* Let workspace background pattern show through */
+.bg-grid .steps-display,
+.bg-dots .steps-display {
+    background: transparent;
+}
+
 .steps-label {
     font-size: 1.2rem;
     color: var(--text-secondary);

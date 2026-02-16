@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Square, ArrowRight, Sparkles } from 'lucide-react';
-import DraggableEquation from '../EquationDisplay/DraggableEquation';
+import SelectableEquation from '../EquationDisplay/SelectableEquation';
 import { transcribeCommand } from '../../services/operationParser';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import { colorizeEquation } from '../../utils/colorCoder';
@@ -168,7 +168,7 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation }
                     <div className="step-row current-step">
                         <div className="step-number">...</div>
                         <div className="step-content" style={{ width: '100%' }}>
-                            <DraggableEquation
+                            <SelectableEquation
                                 equation={currentEquation || ""}
                                 onOperation={onOperation}
                             />

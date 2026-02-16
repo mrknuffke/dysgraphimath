@@ -1,4 +1,4 @@
-@import url('https://cdn.jsdelivr.net/npm/opendyslexic@latest/open-dyslexic.css');
+/* OpenDyslexic font loaded via @fontsource/opendyslexic in main.jsx */
 
 :root {
   font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;

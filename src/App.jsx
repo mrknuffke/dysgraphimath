@@ -134,8 +134,26 @@ function App() {
   }
 
   // --- Multi-Problem Queue Logic ---
+  function saveCurrentToSession() {
+    if (!currentProblem) return;
+    const entry = {
+      problem: currentProblem,
+      steps: steps,
+      finalEquation: currentEquation || currentProblem.initialEquation,
+      timestamp: Date.now()
+    };
+    setSessionProblems(prev => {
+      const exists = prev.find(p => p.problem.id === currentProblem.id);
+      if (exists) return prev.map(p => p.problem.id === currentProblem.id ? entry : p);
+      return [...prev, entry];
+    });
+  }
+
   function handleNextProblem() {
     const queue = queueRef.current;
+
+    // Save current problem to session report (whether solved or not)
+    saveCurrentToSession();
 
     // Save current problem to history stack for back-navigation
     if (currentProblem) {
@@ -530,13 +548,62 @@ function App() {
   async function handleCommand(commandText) {
     if (!commandText) return;
 
+    // Word problem equation setup: if current equation is "?", student is entering their equation
+    if (currentEquation === '?') {
+      const newStep = {
+        equation: commandText.trim(),
+        description: 'Set up equation',
+        operation: 'setup',
+        timestamp: Date.now()
+      };
+      setSteps(prev => [...prev, newStep]);
+      setCurrentEquation(commandText.trim());
+      return;
+    }
+
+    // Local pre-parser: intercept known command keywords for fast local execution
+    const lower = commandText.trim().toLowerCase();
+
+    // Keyword commands (no value needed)
+    if (/^distribute/i.test(lower)) { handleManualOperation('distribute', null); return; }
+    if (/^combine/i.test(lower)) { handleManualOperation('combine_like_terms', null); return; }
+    if (/^simplify/i.test(lower)) { handleManualOperation('simplify', null); return; }
+    if (/^factor/i.test(lower)) { handleManualOperation('factor', null); return; }
+    if (/^expand/i.test(lower)) { handleManualOperation('expand', null); return; }
+
+    // "divide both sides by X" / "divide by X" / "div X"
+    const divMatch = lower.match(/^(?:divide|div)\s+(?:both\s+sides\s+)?by\s+(.+)$/);
+    if (divMatch) { handleManualOperation('divide_both_sides', divMatch[1].trim()); return; }
+
+    // "multiply both sides by X" / "multiply by X" / "mul X"
+    const mulMatch = lower.match(/^(?:multiply|mul)\s+(?:both\s+sides\s+)?by\s+(.+)$/);
+    if (mulMatch) { handleManualOperation('multiply_both_sides', mulMatch[1].trim()); return; }
+
+    // "add X to both sides" / "add X"
+    const addMatch = lower.match(/^add\s+(.+?)(?:\s+to\s+(?:both\s+sides)?)?$/);
+    if (addMatch) { handleManualOperation('add_both_sides', addMatch[1].trim()); return; }
+
+    // "subtract X from both sides" / "subtract X" / "sub X"
+    const subMatch = lower.match(/^(?:subtract|sub)\s+(.+?)(?:\s+from\s+(?:both\s+sides)?)?$/);
+    if (subMatch) { handleManualOperation('subtract_both_sides', subMatch[1].trim()); return; }
+
+    // "square both sides" / "square root both sides"
+    if (/^square\s+root/i.test(lower)) { handleManualOperation('sqrt_both_sides', null); return; }
+    if (/^square/i.test(lower)) { handleManualOperation('square_both_sides', null); return; }
+
+    // Short forms: "div 3", "mul 2", "add 5", "sub 3"
+    const shortMatch = lower.match(/^(div|mul|add|sub)\s+(\S+)$/);
+    if (shortMatch) {
+      const opMap = { div: 'divide_both_sides', mul: 'multiply_both_sides', add: 'add_both_sides', sub: 'subtract_both_sides' };
+      handleManualOperation(opMap[shortMatch[1]], shortMatch[2]); return;
+    }
+
+    // Explicit equation entry (contains =)
+    if (commandText.includes('=')) { handleManualOperation('solve', commandText); return; }
+
+    // Fallback: send to Gemini for natural language interpretation
     setIsProcessing(true);
     try {
-      // 1. Try to parse as a known voice/text command first for speed (Hybrid approach)
-      // This saves API calls for simple things like "add 5"
-      // We can use parseVoiceCommand logic but for text? 
-      // For now, let's just go straight to Gemini for text/voice natural language to be robust.
-      // Dynamic import to avoid loading Gemini unless needed? Or just use what we have.
       const { executeMathStep } = await import('./services/geminiService');
 
       const result = await executeMathStep(
@@ -876,6 +943,7 @@ function App() {
                     <button
                       onClick={() => {
                         if (confirm("Skip current problem?")) {
+                          saveCurrentToSession();
                           const next = problemQueue[0];
                           setProblemQueue(prev => prev.slice(1));
                           loadProblem(next);

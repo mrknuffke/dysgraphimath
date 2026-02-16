@@ -28,6 +28,14 @@
     margin: 1rem 0;
 }
 
+.problem-equation-prompt {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    font-style: italic;
+}
+
 .problem-meta {
     background: var(--bg-tertiary);
     color: var(--text-secondary);
