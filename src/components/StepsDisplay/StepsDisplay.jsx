@@ -1,15 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Mic, Square, ArrowRight, Sparkles } from 'lucide-react';
+import { Mic, Square, ArrowRight, Sparkles, Pencil, Check, X } from 'lucide-react';
 import SelectableEquation from '../EquationDisplay/SelectableEquation';
 import { transcribeCommand } from '../../services/operationParser';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import { colorizeEquation } from '../../utils/colorCoder';
 import './StepsDisplay.css';
 
-const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation }) => {
+const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation, onEditStep }) => {
     const bottomRef = useRef(null);
     const [inputValue, setInputValue] = useState("");
     const [isTranscribing, setIsTranscribing] = useState(false);
+    const [editingStep, setEditingStep] = useState(null); // { index, field }
+    const [editValue, setEditValue] = useState("");
+    const editInputRef = useRef(null);
 
     // Local audio recorder for this input
     const { isRecording, startRecording, stopRecording } = useAudioRecorder();
@@ -38,6 +41,25 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation }
             // Start
             await startRecording();
         }
+    };
+
+    const startEdit = (index, field, currentValue) => {
+        setEditingStep({ index, field });
+        setEditValue(currentValue);
+        setTimeout(() => editInputRef.current?.focus(), 0);
+    };
+
+    const saveEdit = () => {
+        if (editingStep && onEditStep) {
+            onEditStep(editingStep.index, editingStep.field, editValue);
+        }
+        setEditingStep(null);
+        setEditValue("");
+    };
+
+    const cancelEdit = () => {
+        setEditingStep(null);
+        setEditValue("");
     };
 
     const handleManualSubmit = () => {
@@ -156,8 +178,42 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation }
                         <div key={index} className="step-row fade-in">
                             <div className="step-number">{index + 1}.</div>
                             <div className="step-content">
-                                <div className="step-equation">{colorizeEquation(step.equation)}</div>
-                                <div className="step-description">→ {step.description}</div>
+                                {editingStep?.index === index && editingStep?.field === 'equation' ? (
+                                    <div className="step-edit-row">
+                                        <input
+                                            ref={editInputRef}
+                                            className="step-edit-input equation-edit"
+                                            value={editValue}
+                                            onChange={(e) => setEditValue(e.target.value)}
+                                            onKeyDown={(e) => { if (e.key === 'Enter') saveEdit(); if (e.key === 'Escape') cancelEdit(); }}
+                                        />
+                                        <button className="step-edit-btn save" onClick={saveEdit} title="Save"><Check size={16} /></button>
+                                        <button className="step-edit-btn cancel" onClick={cancelEdit} title="Cancel"><X size={16} /></button>
+                                    </div>
+                                ) : (
+                                    <div className="step-equation" onClick={() => onEditStep && startEdit(index, 'equation', step.equation)}>
+                                        {colorizeEquation(step.equation)}
+                                        {onEditStep && <Pencil size={14} className="step-edit-icon" />}
+                                    </div>
+                                )}
+                                {editingStep?.index === index && editingStep?.field === 'description' ? (
+                                    <div className="step-edit-row">
+                                        <input
+                                            ref={editInputRef}
+                                            className="step-edit-input"
+                                            value={editValue}
+                                            onChange={(e) => setEditValue(e.target.value)}
+                                            onKeyDown={(e) => { if (e.key === 'Enter') saveEdit(); if (e.key === 'Escape') cancelEdit(); }}
+                                        />
+                                        <button className="step-edit-btn save" onClick={saveEdit} title="Save"><Check size={16} /></button>
+                                        <button className="step-edit-btn cancel" onClick={cancelEdit} title="Cancel"><X size={16} /></button>
+                                    </div>
+                                ) : (
+                                    <div className="step-description" onClick={() => onEditStep && startEdit(index, 'description', step.description)}>
+                                        → {step.description}
+                                        {onEditStep && <Pencil size={12} className="step-edit-icon" />}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     ))

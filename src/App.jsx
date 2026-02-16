@@ -993,6 +993,11 @@ function App() {
                     isSolved={isSolved}
                     problem={currentProblem}
                     onOperation={handleManualOperation}
+                    onEditStep={(index, field, value) => {
+                      setSteps(prev => prev.map((s, i) =>
+                        i === index ? { ...s, [field]: value } : s
+                      ));
+                    }}
                   />
                 )}
 

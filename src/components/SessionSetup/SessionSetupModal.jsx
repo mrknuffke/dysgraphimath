@@ -72,9 +72,11 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
             || lowerName.endsWith('.heic') || lowerName.endsWith('.heif')
             || (file.type === '' && /\.(heic|heif)$/i.test(file.name));
 
-        let processFile = file;
+        let processBlob = file;
+        let mimeType = file.type || 'image/jpeg';
 
         if (isHeic) {
+            setStatusMessage('Converting HEIC image...');
             try {
                 const heic2any = (await import('heic2any')).default;
                 const convertedBlob = await heic2any({
@@ -82,7 +84,10 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
                     toType: 'image/jpeg',
                     quality: 0.85
                 });
-                processFile = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+                const raw = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+                processBlob = new Blob([raw], { type: 'image/jpeg' });
+                mimeType = 'image/jpeg';
+                setStatusMessage('');
             } catch (err) {
                 console.error('HEIC conversion failed:', err);
                 setStatusMessage('Could not convert HEIC image. Try converting to JPEG first.');
@@ -95,11 +100,11 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
             onSetupComplete({
                 action: "analyze-file",
                 fileData: reader.result,
-                mimeType: isHeic ? 'image/jpeg' : processFile.type,
+                mimeType,
                 studentName: nameInput
             });
         };
-        reader.readAsDataURL(processFile);
+        reader.readAsDataURL(processBlob);
     }
 
     const handleFileUploadSelector = (e) => {

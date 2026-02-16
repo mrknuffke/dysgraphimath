@@ -40,12 +40,15 @@ const GridMode = ({ studentName }) => {
         || lowerName.endsWith('.heic') || lowerName.endsWith('.heif')
         || (file.type === '' && /\.(heic|heif)$/i.test(file.name));
 
-      let processFile = file;
+      let processBlob = file;
+      let mimeType = file.type || 'image/jpeg';
       if (isHeic) {
         try {
           const heic2any = (await import('heic2any')).default;
           const convertedBlob = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
-          processFile = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+          const raw = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+          processBlob = new Blob([raw], { type: 'image/jpeg' });
+          mimeType = 'image/jpeg';
         } catch (err) {
           console.error('HEIC conversion failed:', err);
           setError('Could not convert HEIC image. Try converting to JPEG first.');
@@ -58,11 +61,10 @@ const GridMode = ({ studentName }) => {
       const dataUrl = await new Promise((resolve, reject) => {
         reader.onloadend = () => resolve(reader.result);
         reader.onerror = reject;
-        reader.readAsDataURL(processFile);
+        reader.readAsDataURL(processBlob);
       });
 
       const base64 = dataUrl.replace(/^data:.+;base64,/, '');
-      const mimeType = isHeic ? 'image/jpeg' : processFile.type;
       const extracted = await extractEquation(base64, mimeType);
 
       if (!extracted) {

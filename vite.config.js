@@ -9,6 +9,9 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['logo.png', 'logo-192.png'],
+      workbox: {
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024 // 3 MB
+      },
       manifest: {
         name: 'DysgraphiMath',
         short_name: 'DysgraphiMath',

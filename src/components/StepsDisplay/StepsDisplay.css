@@ -24,6 +24,7 @@
     display: flex;
     flex-direction: column;
     padding: 1rem 2rem;
+    padding-bottom: 14rem; /* Space for the fixed action bar */
     overflow-y: auto;
     background: var(--bg-secondary);
     min-height: 400px;
@@ -112,6 +113,75 @@
     color: var(--text-secondary);
     font-style: italic;
     font-size: 0.95rem;
+}
+
+/* Editable steps */
+.step-equation,
+.step-description {
+    position: relative;
+    cursor: pointer;
+}
+
+.step-edit-icon {
+    opacity: 0;
+    margin-left: 0.5rem;
+    color: var(--text-tertiary);
+    vertical-align: middle;
+    transition: opacity 0.15s;
+}
+
+.step-equation:hover .step-edit-icon,
+.step-description:hover .step-edit-icon {
+    opacity: 0.6;
+}
+
+.step-edit-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.step-edit-input {
+    flex: 1;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.95rem;
+    border: 1px solid var(--accent-primary);
+    border-radius: 6px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    outline: none;
+}
+
+.step-edit-input.equation-edit {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+.step-edit-btn {
+    background: none;
+    border: none;
+    padding: 0.3rem;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.step-edit-btn.save {
+    color: var(--success);
+}
+
+.step-edit-btn.save:hover {
+    background: rgba(64, 192, 87, 0.1);
+}
+
+.step-edit-btn.cancel {
+    color: var(--error);
+}
+
+.step-edit-btn.cancel:hover {
+    background: rgba(250, 82, 82, 0.1);
 }
 
 .solution-indicator {

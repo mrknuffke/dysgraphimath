@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Upload, Copy, FileDown, Loader2, AlertCircle, Mic } from 'lucide-react';
 import { cleanupHandwriting } from '../../services/geminiService';
 import { generateCleanupPDF } from '../../utils/pdfGenerator';
@@ -27,9 +27,11 @@ const CleanupMode = ({ studentName = '' }) => {
       || lowerName.endsWith('.heic') || lowerName.endsWith('.heif')
       || (file.type === '' && /\.(heic|heif)$/i.test(file.name));
 
-    let processFile = file;
+    let processBlob = file;
+    let mimeType = file.type || 'image/jpeg';
 
     if (isHeic) {
+      setPhase('processing'); // Show loading while converting
       try {
         const heic2any = (await import('heic2any')).default;
         const convertedBlob = await heic2any({
@@ -37,23 +39,29 @@ const CleanupMode = ({ studentName = '' }) => {
           toType: 'image/jpeg',
           quality: 0.85
         });
-        processFile = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+        const raw = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+        // Ensure the blob has the correct MIME type
+        processBlob = new Blob([raw], { type: 'image/jpeg' });
+        mimeType = 'image/jpeg';
       } catch (err) {
         console.error('HEIC conversion failed:', err);
         setError('Could not convert HEIC image. Try converting to JPEG first.');
+        setPhase('upload');
         return;
       }
     }
 
+    // Use object URL for fast image display
+    const displayUrl = URL.createObjectURL(processBlob);
+    setOriginalImage(displayUrl);
+
+    // Read base64 for Gemini API
     const reader = new FileReader();
     reader.onloadend = () => {
-      const dataUrl = reader.result;
-      setOriginalImage(dataUrl);
-      const base64 = dataUrl.replace(/^data:.+;base64,/, '');
-      const mimeType = isHeic ? 'image/jpeg' : processFile.type;
+      const base64 = reader.result.replace(/^data:.+;base64,/, '');
       processCleanup(base64, mimeType);
     };
-    reader.readAsDataURL(processFile);
+    reader.readAsDataURL(processBlob);
   };
 
   const processCleanup = async (base64, mimeType) => {
@@ -105,7 +113,19 @@ const CleanupMode = ({ studentName = '' }) => {
     generateCleanupPDF(cleanedText, studentName);
   };
 
+  // Revoke object URLs on cleanup
+  useEffect(() => {
+    return () => {
+      if (originalImage && originalImage.startsWith('blob:')) {
+        URL.revokeObjectURL(originalImage);
+      }
+    };
+  }, [originalImage]);
+
   const handleNewUpload = () => {
+    if (originalImage && originalImage.startsWith('blob:')) {
+      URL.revokeObjectURL(originalImage);
+    }
     setPhase('upload');
     setOriginalImage(null);
     setCleanedText('');

@@ -77,15 +77,15 @@
     border-radius: 16px;
     font-size: 1.2rem;
     /* Larger text */
-    background: var(--surface-bg);
+    background: var(--bg-secondary);
     color: var(--text-primary);
     outline: none;
     transition: all 0.2s;
 }
 
 .command-bar input:focus {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px var(--primary-light);
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-light);
 }
 
 .icon-btn {
@@ -93,7 +93,7 @@
     border: none;
     padding: 0.6rem;
     border-radius: 14px;
-    color: var(--primary-color);
+    color: var(--accent-primary);
     cursor: pointer;
     transition: all 0.2s;
     display: flex;
@@ -111,8 +111,8 @@
 }
 
 .icon-btn:hover:not(:disabled) {
-    background: var(--primary-light);
-    color: var(--primary-dark);
+    background: var(--accent-light);
+    color: var(--accent-hover);
     transform: translateY(-2px);
 }
 
@@ -129,7 +129,7 @@
 }
 
 .send-btn {
-    background: var(--primary-color);
+    background: var(--accent-primary);
     color: white;
     border: none;
     padding: 0;
@@ -151,13 +151,13 @@
 }
 
 .send-btn:hover:not(:disabled) {
-    background: var(--primary-hover);
+    background: var(--accent-hover);
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
 }
 
 .send-btn:disabled {
-    background: var(--text-disabled);
+    background: var(--text-tertiary);
     cursor: not-allowed;
     box-shadow: none;
     opacity: 0.7;
@@ -166,13 +166,13 @@
 .input-spinner {
     position: absolute;
     right: 12px;
-    color: var(--primary-color);
+    color: var(--accent-primary);
     animation: spin 1s linear infinite;
 }
 
 .completion-btn.likely-solved {
     color: white;
-    background: var(--success-color);
+    background: var(--success);
     box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
     animation: gentle-pulse 2s infinite;
 }
