@@ -97,9 +97,11 @@ const getFallbackProblem = (topic) => {
         return {
             id: `fallback-vis-${Date.now()}`,
             type: "visual",
-            problemText: "AI is offline. Here is a sample: Plot a point at (4, 4).",
+            operationType: "solve",
+            problemText: "Plot a point at (4, 4).",
             initialEquation: "Plot Point",
             topic: topic || "Geometry",
+            subtopic: "Practice Problem",
             difficulty: "intro",
             hints: ["Use the Point tool", "Click on (4,4)"],
             visualData: { points: [], lines: [], shapes: [] },
@@ -110,11 +112,14 @@ const getFallbackProblem = (topic) => {
     return {
         id: `fallback-${Date.now()}`,
         type: "equation",
-        problemText: `Could not connect to AI. Solve for x: 2x + 10 = 20`,
+        operationType: "solve",
+        topic: topic || "Algebra",
+        subtopic: "Practice Problem",
+        problemText: `Solve for x:`,
         initialEquation: "2x + 10 = 20",
         solution: 5,
         solutionType: "number",
-        hints: ["Subtract 10", "Divide by 2"]
+        hints: ["Subtract 10 from both sides", "Divide both sides by 2"]
     };
 };
 

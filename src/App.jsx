@@ -320,22 +320,34 @@ function App() {
         // Dynamic import for Gemini Service
         import('./services/geminiService').then(async ({ generateMathProblem }) => {
           try {
-            const isEquation = /[=<>]/.test(intent.query) || /^[\d\w\s\+\-\*\/]+$/.test(intent.query) && intent.query.length < 15;
-            const isMathExpression = /^[\d\w\s\+\-\*\/\^\(\)]+$/.test(intent.query.trim()) && intent.query.trim().length < 30;
+            // Detect if query is a direct equation/expression (not a topic description)
+            // Must contain digits or math operators to be considered math, not just words
+            const trimmed = intent.query.trim();
+            const hasMathChars = /[\d=<>+\-*/^()]/.test(trimmed);
+            const isEquation = trimmed.includes('=') && hasMathChars;
+            const isMathExpression = hasMathChars && /^[\d\w\s+\-*/^().]+$/.test(trimmed) && trimmed.length < 30;
 
-            if ((isEquation && intent.query.includes('=')) || isMathExpression) {
+            if (isEquation || isMathExpression) {
               handleSetupComplete({
                 action: "custom",
-                initialValue: intent.query,
+                initialValue: trimmed,
                 skipModal: true,
-                operationType: intent.query.includes('=') ? 'solve' : 'simplify'
+                operationType: trimmed.includes('=') ? 'solve' : 'simplify'
               });
               setIsProcessing(false);
               return;
             }
 
-            // Call AI
+            // Call AI to generate a problem from the topic description
             const problem = await generateMathProblem(intent.query);
+            if (problem.id && problem.id.startsWith('fallback-')) {
+              // AI failed silently, show a toast so user knows
+              const toast = document.createElement('div');
+              toast.className = 'voice-toast';
+              toast.textContent = 'AI unavailable -- loaded a practice problem instead';
+              document.body.appendChild(toast);
+              setTimeout(() => toast.remove(), 4000);
+            }
             loadProblem(problem);
           } catch (err) {
             console.error("AI Gen Error:", err);
