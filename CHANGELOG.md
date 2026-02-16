@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.1.0] - 2026-02-16
+
+### HEIC Support, Speech-to-Text, Word Problems, and Content Playbook
+
+#### Added
+- **HEIC Image Support**: iPhone HEIC photos are auto-converted to JPEG on upload in all modes (Cleanup, Solver, Grid). Uses `heic2any` with dynamic import for on-demand loading.
+- **Speech-to-Text in Cleanup Mode**: Mic button in the review phase lets students dictate corrections to OCR'd text, inserting at cursor position.
+- **Word Problem Support**: Full narrative word problems are preserved and displayed with styled text blocks instead of being stripped to bare equations.
+- **Operation Type Labels**: Problems show context-appropriate labels ("Solve:", "Simplify:", "Evaluate:", "Determine:", "Factor:") instead of generic "Current Problem:".
+- **Visual Content in Problem Stems**: Problems can include tables, diagrams, and images that persist through all solving steps via `problem.visualContent` array.
+- **PLAYBOOK.md**: Step-by-step checklists for adding new problem types, input formats, answer types, and curriculum content.
+- **Curriculum Upload Directory**: `curriculum/` directory for placing curricular materials for AI analysis and integration.
+
+#### Improved
+- **Gemini OCR Prompt**: More robust handwriting interpretation with mixed content support, ambiguous symbol resolution, and `[unclear]` markers.
+- **Problem Classification Prompt**: Recognizes word problems, simplification, evaluation, and determination operations.
+- **Problem Generation Prompt**: Generates varied problem types with visual content (tables, diagrams) when appropriate.
+- **Step Execution Prompt**: Handles simplification, evaluation, and word problem context.
+- **OCR Extraction Prompt**: Preserves full word problem text and operation instructions.
+- **Solution Verification**: Non-solve operations use AI verification instead of requiring equation substitution.
+
+---
+
 ## [3.0.0] - 2026-02-15
 
 ### Three-Mode Architecture

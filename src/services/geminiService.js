@@ -31,20 +31,35 @@ export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
 
     const prompt = `
     Generate a single, unique ${gradeLevel} math problem about "${topic}".
-    
+
     ${isVisualRequest ? 'IMPORTANT: Set "type": "visual". Calculate the answer coordinates and put them in "solutionData" array (e.g. [{x:0, y:0}]).' : ''}
+
+    Problem variety guidelines:
+    - For algebra topics: mix equations to solve, expressions to simplify, and word problems
+    - For word problems: create a realistic narrative scenario (shopping, cooking, travel, sports, building) that naturally leads to the math. Put the FULL narrative in "problemText".
+    - For geometry: include measurement, area, perimeter, angle problems with context
+    - Vary the operation asked: "solve", "simplify", "evaluate", "determine", or "factor" -- not always "solve for x"
+    - Include the operation framing in problemText (e.g. "Simplify the expression:", "Determine the value of:", "A store sells...")
 
     Return a STRICT JSON object with no markdown formatting. The object must have these keys:
     {
-      "problemText": "The clear, student-facing question string",
-      "initialEquation": "Equation or concept title to display",
+      "problemText": "The clear, student-facing question (for word problems, include the full narrative)",
+      "initialEquation": "Equation, expression, or key mathematical statement",
       "type": "equation" | "word" | "visual",
+      "operationType": "solve" | "simplify" | "evaluate" | "determine" | "factor",
+      "visualContent": [],
       "visualData": { "points": [], "lines": [], "shapes": [] },
-      "solutionData": [{ "x": 0, "y": 0 }], // Array of correct points for visual problems
+      "solutionData": [{ "x": 0, "y": 0 }],
       "solution": "The correct answer value (number or string)",
       "solutionType": "number" | "text",
       "hints": ["Hint 1", "Hint 2"]
     }
+
+    For "visualContent": include tables, diagrams, or descriptions when they aid understanding.
+    - Table format: { "type": "table", "headers": ["x", "y"], "rows": [["1", "3"], ["2", "5"]], "caption": "..." }
+    - Diagram format: { "type": "diagram", "description": "Detailed description of the figure, shape, graph, or diagram" }
+    - Include visualContent for: geometry problems (diagram of shape), data/statistics problems (table of values), function problems (table of x/y pairs), word problems with spatial context (diagram of scenario).
+    - Omit or use [] for pure algebra where no visual aids are needed.
     `;
 
     try {
@@ -63,7 +78,8 @@ export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
             id: `gen-${Date.now()}`,
             topic: topic,
             subtopic: "AI Generated",
-            difficulty: "adaptive"
+            difficulty: "adaptive",
+            operationType: problem.operationType || "solve"
         };
 
     } catch (error) {
@@ -176,34 +192,38 @@ export const classifyProblem = async (input, imageContext = null) => {
 
     const prompt = `
     Analyze this math problem input and return a STRUCTURED JSON object for a stepwise math solver.
-    
+
     INPUT: "${input}"
     ${imageContext ? `IMAGE CONTEXT: ${imageContext}` : ''}
 
     REQUIRED JSON FORMAT:
     {
-      "problemType": "linear_equation" | "system_equation" | "expression_simplification" | "geometric_proof" | "other",
+      "problemType": "linear_equation" | "quadratic_equation" | "system_equation" | "expression_simplification" | "word_problem" | "evaluation" | "geometric_proof" | "other",
+      "operationType": "solve" | "simplify" | "evaluate" | "determine" | "factor",
       "initialState": {
-        "equation": "The starting equation string (e.g. '2x + 5 = 15')",
-        "equations": ["eq1", "eq2"] // REQUIRED if type is "system_equation"
-        // Add other fields relevant to the type
+        "equation": "The starting equation or expression string",
+        "equations": ["eq1", "eq2"], // REQUIRED if type is "system_equation"
+        "fullText": "..." // The complete problem text for word problems
       },
       "displayConfig": {
-         "mode": "algebraic_steps", // default
+         "mode": "algebraic_steps",
          "showGraph": boolean
       },
       "metadata": {
-         "variable": "x", // detected variable (or array ["x", "y"] for systems)
+         "variable": "x",
          "topic": "best guess topic",
          "difficulty": "estimated difficulty"
       }
     }
-    
+
     Rules:
     - Standardize the equation format (use * for multiplication, / for division).
     - If it's a system, set "problemType": "system_equation" and use "equations" array in initialState.
     - If input has multiple equations (separated by comma, newline, or implication), treat as system.
-    - If input is just an equation like "x+5=10", assume "linear_equation".
+    - If input is a word problem or story problem, set "problemType": "word_problem", put the full text in "fullText", and extract the equation into "equation".
+    - If input asks to simplify an expression (no = sign, or says "simplify"), set "problemType": "expression_simplification" and "operationType": "simplify".
+    - If input asks to evaluate, determine, or find a value, set the appropriate "operationType".
+    - If input is just an equation like "x+5=10", assume "linear_equation" with "operationType": "solve".
     - If invalid or non-math, return { "error": "Not a math problem" }.
     `;
 
@@ -246,16 +266,20 @@ export const executeMathStep = async (currentState, command, problemType) => {
 
     const prompt = `
     You are a math engine. Execute the USER COMMAND on the CURRENT STATE and return the NEW STATE.
-    
+
     PROBLEM TYPE: ${problemType}
     CURRENT STATE: ${stateStr}
     USER COMMAND: "${command}"
-    
+
     Rules:
     1. Perform the mathematical operation accurately.
     2. Simplify the result where appropriate for a single step.
     3. If the command is "solve", provide the final worked solution state.
-    4. If the command is invalid or ambiguous or mathematically impossible, return "isValid": false.
+    4. If the problem is a simplification (no = sign), track the expression as it simplifies step by step. Set "isSolved" when fully simplified.
+    5. If the problem is an evaluation, show substitution and arithmetic steps.
+    6. For word problems, the state may contain "fullText" -- operate on the "equation" field while preserving "fullText".
+    7. The "equation" field may not contain an = sign for simplification problems. This is valid.
+    8. If the command is invalid or ambiguous or mathematically impossible, return "isValid": false.
     
     RETURN JSON:
     {
@@ -308,19 +332,25 @@ export const executeMathStep = async (currentState, command, problemType) => {
 export const cleanupHandwriting = async (base64Data, mimeType = 'image/png') => {
     if (!model) throw new Error('Gemini not initialized. Check your API key.');
 
-    const prompt = `You are a handwriting-to-text converter for a student with dysgraphia.
+    const prompt = `You are a handwriting-to-text converter for a student with dysgraphia (a condition affecting handwriting legibility).
 Analyze this image of handwritten student work and produce a clean, readable digital version.
 
 Rules:
-1. Preserve the FULL content of the page - every equation, note, label, diagram description, and annotation.
+1. PRESERVE EVERYTHING. Capture every equation, note, label, number, word, annotation, and mark on the page. When in doubt, include it rather than omit it.
 2. Maintain the logical layout and structure. Use line breaks and spacing to mirror the original organization.
-3. For math equations, use clean standard notation (e.g., 2x + 5 = 15, not handwriting artifacts).
-4. For diagrams or drawings, describe them in [brackets] (e.g., [Right triangle with sides labeled 3, 4, 5]).
-5. For crossed-out or erased work, include it with ~~strikethrough~~ notation so the student can see what they changed.
-6. Fix obvious spelling errors in written notes but preserve the student's own words and phrasing.
-7. If there are numbered problems, keep the numbering.
-8. Use plain text only - no markdown headers, no bold, no bullet formatting beyond what the student wrote.
-9. Be generous in interpretation - if something is ambiguous, make your best guess rather than omitting it.
+3. For math equations, use clean standard notation (e.g., 2x + 5 = 15). Interpret messy symbols generously:
+   - A mark that could be + or t in a math context is likely +
+   - Ambiguous digits (6 vs 0, 1 vs 7, 5 vs S) should be resolved by mathematical context
+   - Superscripts that look like small numbers next to variables are likely exponents
+4. For mixed content (text paragraphs alongside equations, word problems with math), preserve both. Do not strip out prose to keep only math.
+5. For diagrams, drawings, graphs, or visual elements, describe them in [brackets] with as much detail as visible (e.g., [Right triangle with legs labeled 3 and 4, hypotenuse labeled c, right angle marked at bottom-left]).
+6. For crossed-out or erased work, include it with ~~strikethrough~~ notation so the student can see what they changed.
+7. Fix obvious spelling errors in written notes but preserve the student's own words, phrasing, and voice.
+8. If there are numbered problems, keep the numbering intact.
+9. For tables or organized data, use aligned spacing or simple ASCII table formatting.
+10. Use plain text only - no markdown headers, no bold, no bullet formatting beyond what the student wrote.
+11. Be maximally generous in interpretation - messy handwriting is expected. Make your best guess for every mark rather than omitting anything.
+12. If a word or symbol is truly unreadable, write [unclear] rather than skipping it.
 
 Output ONLY the cleaned text. No preamble, no explanation, no commentary.`;
 

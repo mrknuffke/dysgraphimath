@@ -92,8 +92,55 @@
 .cleanup-panel h3 {
   font-size: 1rem;
   color: var(--text-secondary);
-  margin: 0 0 0.75rem;
+  margin: 0;
   font-weight: 600;
+}
+
+.cleanup-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.cleanup-mic-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+}
+
+.cleanup-mic-btn:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.cleanup-mic-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cleanup-mic-btn.recording {
+  background: rgba(250, 82, 82, 0.1);
+  border-color: var(--error);
+  color: var(--error);
+  animation: pulse-mic 1.5s infinite;
+}
+
+.cleanup-mic-label {
+  font-size: 0.8rem;
+}
+
+@keyframes pulse-mic {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
 }
 
 .cleanup-image-container {

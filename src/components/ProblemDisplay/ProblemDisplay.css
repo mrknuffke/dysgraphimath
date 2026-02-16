@@ -56,3 +56,84 @@
     color: var(--math-func);
     font-weight: 600;
 }
+
+/* Problem instruction / word problem styling */
+.problem-instruction {
+    font-size: 1.05rem;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+    line-height: 1.6;
+}
+
+.problem-instruction.word-problem-text {
+    background: var(--bg-tertiary);
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    border-left: 3px solid var(--accent-primary);
+}
+
+/* Stem visuals (images, tables, diagrams) */
+.problem-stem-visuals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0.75rem 0;
+    justify-content: center;
+}
+
+.stem-visual-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.stem-image {
+    max-width: 100%;
+    max-height: 240px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.stem-caption {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+.stem-table {
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.stem-table th,
+.stem-table td {
+    border: 1px solid var(--border-color);
+    padding: 0.4rem 0.75rem;
+    text-align: center;
+}
+
+.stem-table th {
+    background: var(--bg-tertiary);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.stem-table td {
+    color: var(--text-primary);
+}
+
+.stem-diagram {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1rem;
+    max-width: 400px;
+}
+
+.stem-diagram-desc {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    font-style: italic;
+    text-align: center;
+}

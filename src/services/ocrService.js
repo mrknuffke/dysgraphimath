@@ -19,14 +19,17 @@ export const extractEquation = async (fileBase64, mimeType = "image/png") => {
     const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
     const prompt = `
-    Analyze this file and extract the main mathematical equation presented.
+    Analyze this file and extract mathematical content.
     Rules:
-    1. Return ALL distinct mathematical equations found in the image.
-    2. Separate each equation with a newline character.
-    3. Format for standard math parsers (use "*" for multiplication, "/" for division).
-    4. If it's a word problem, extract the core equation(s).
-    5. Correct any obvious OCR errors (l -> 1, O -> 0).
-    6. Do not include numbering (like "1.", "a)") or other text. Just the raw equations.
+    1. Return ALL distinct mathematical equations or problems found in the image.
+    2. Separate each equation/problem with a newline character.
+    3. Format equations for standard math parsers (use "*" for multiplication, "/" for division).
+    4. For word problems: extract the FULL word problem text, not just the equation. Preserve the narrative context.
+    5. For instructions like "simplify", "evaluate", "determine", "factor" -- include that instruction with the expression.
+    6. Correct any obvious OCR/handwriting errors (l -> 1, O -> 0).
+    7. Do not include numbering (like "1.", "a)") or other non-mathematical text.
+    8. If a problem contains both a word problem description AND an equation, output the complete text on a single line.
+    9. Be generous with interpretation of messy handwriting -- resolve ambiguous symbols by mathematical context.
     `;
 
     const filePart = {

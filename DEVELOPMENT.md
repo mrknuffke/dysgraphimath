@@ -9,6 +9,7 @@
 - **PWA:** `vite-plugin-pwa` (manifest + service worker generation)
 - **Accessibility:** OpenDyslexic font (CDN), configurable backgrounds, syntax highlighting toggle
 - **AI:** Google Gemini 2.0-flash via `@google/generative-ai`
+- **Image Conversion:** `heic2any` (dynamic import, HEIC to JPEG conversion for iPhone photos)
 
 ## AI Service Configuration
 This project uses Google's Gemini models via the `@google/generative-ai` SDK.
@@ -62,6 +63,8 @@ Uses a `queueRef` to maintain a live reference to `problemQueue` for event handl
 - **`CleanupMode`** — Three-phase workflow: upload (drag/drop) → processing (Gemini vision) → review (side-by-side editable)
 - Uses `cleanupHandwriting()` from `geminiService.js`
 - Export via `generateCleanupPDF()` from `pdfGenerator.js`
+- Speech-to-text mic button in review phase for dictating corrections
+- HEIC image auto-conversion on upload
 
 ### Mode 2: Solve Step-by-Step
 - **`CommandBar`** — Unified input for text/voice/draw commands
@@ -87,11 +90,11 @@ Uses a `queueRef` to maintain a live reference to `problemQueue` for event handl
 ## Services
 
 ### `geminiService.js`
-- `generateMathProblem(topic, gradeLevel)` — AI problem generation
-- `classifyProblem(input, imageContext)` — Problem classification
-- `executeMathStep(currentState, command, problemType)` — AI-powered step execution
+- `generateMathProblem(topic, gradeLevel)` — AI problem generation (equations, word problems, simplification, evaluation)
+- `classifyProblem(input, imageContext)` — Problem classification (returns `operationType` and optional `fullText` for word problems)
+- `executeMathStep(currentState, command, problemType)` — AI-powered step execution (handles equations, simplification, evaluation)
 - `coachStudent(problem, steps, currentEquation)` — Coaching hints
-- `cleanupHandwriting(base64Data, mimeType)` — Full-page handwriting OCR
+- `cleanupHandwriting(base64Data, mimeType)` — Full-page handwriting OCR (dysgraphia-aware, mixed content support)
 
 ### `equationSolver.js`
 - `executeOperation(currentEquation, operation)` — Local mathjs-based step execution
@@ -116,10 +119,17 @@ Settings stored in `visualSettings` state, applied via `useEffect` on document b
 - `syntaxHighlighting` — toggles `.no-syntax` class to disable math color coding
 - `backgroundStyle` — applied as `bg-${style}` class on workspace div
 
+## Problem Types and Operations
+Problems have a `type` (`equation`, `word`, `visual`, `system_equation`) and an `operationType` (`solve`, `simplify`, `evaluate`, `determine`, `factor`). The `operationType` determines the display label and verification method. See `PLAYBOOK.md` for the full registry and checklists for adding new types.
+
+### Visual Content
+Problems can include `visualContent` array with tables, diagrams, and images that persist through all solving steps. These are rendered by `ProblemDisplay.renderStemVisuals()`.
+
 ## Future Maintenance
 - **Model Upgrades:** When upgrading Gemini models, check `geminiService.js`, `intentParser.js`, and `geminiTutor.js`.
 - **PDF Formatting:** Pagination logic is manually handled in `pdfGenerator.js` and `SessionManager.js`. If layout breaks, check `yPos` checks.
 - **Reference Data:** To add formula sheets for new topics, extend `src/data/referenceData.js`.
+- **New Content Types:** Follow checklists in `PLAYBOOK.md`. Place curriculum materials in `curriculum/` directory.
 
 ## Construction Routine
 **Before starting work:**

@@ -1,7 +1,8 @@
 import { useState, useRef } from 'react';
-import { Upload, Copy, FileDown, Loader2, AlertCircle } from 'lucide-react';
+import { Upload, Copy, FileDown, Loader2, AlertCircle, Mic } from 'lucide-react';
 import { cleanupHandwriting } from '../../services/geminiService';
 import { generateCleanupPDF } from '../../utils/pdfGenerator';
+import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import './CleanupMode.css';
 
 const CleanupMode = ({ studentName = '' }) => {
@@ -11,21 +12,45 @@ const CleanupMode = ({ studentName = '' }) => {
   const [error, setError] = useState(null);
   const [copyFeedback, setCopyFeedback] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
   const fileInputRef = useRef(null);
+  const textareaRef = useRef(null);
+  const { isRecording, startRecording, stopRecording } = useAudioRecorder();
 
-  const handleFile = (file) => {
+  const handleFile = async (file) => {
     if (!file) return;
     setError(null);
+
+    const isHeic = file.type === 'image/heic' || file.type === 'image/heif'
+      || /\.heic$/i.test(file.name) || /\.heif$/i.test(file.name);
+
+    let processFile = file;
+
+    if (isHeic) {
+      try {
+        const heic2any = (await import('heic2any')).default;
+        const convertedBlob = await heic2any({
+          blob: file,
+          toType: 'image/jpeg',
+          quality: 0.85
+        });
+        processFile = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+      } catch (err) {
+        console.error('HEIC conversion failed:', err);
+        setError('Could not convert HEIC image. Try converting to JPEG first.');
+        return;
+      }
+    }
 
     const reader = new FileReader();
     reader.onloadend = () => {
       const dataUrl = reader.result;
       setOriginalImage(dataUrl);
       const base64 = dataUrl.replace(/^data:.+;base64,/, '');
-      const mimeType = file.type;
+      const mimeType = isHeic ? 'image/jpeg' : processFile.type;
       processCleanup(base64, mimeType);
     };
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(processFile);
   };
 
   const processCleanup = async (base64, mimeType) => {
@@ -83,6 +108,52 @@ const CleanupMode = ({ studentName = '' }) => {
     setCleanedText('');
     setError(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleMicClick = async () => {
+    if (isRecording) {
+      const blob = await stopRecording();
+      if (blob && blob.size > 0) {
+        setIsTranscribing(true);
+        try {
+          const { transcribeAudio, isAIReady } = await import('../../services/intentParser');
+          if (!isAIReady()) {
+            setError('Speech transcription not available without API key.');
+            setIsTranscribing(false);
+            return;
+          }
+          const result = await transcribeAudio(blob);
+          if (result.error) {
+            setError('Transcription error: ' + result.error);
+          } else if (result.text) {
+            const textarea = textareaRef.current;
+            if (textarea) {
+              const start = textarea.selectionStart;
+              const end = textarea.selectionEnd;
+              const before = cleanedText.substring(0, start);
+              const after = cleanedText.substring(end);
+              const newText = before + result.text + after;
+              setCleanedText(newText);
+              requestAnimationFrame(() => {
+                textarea.selectionStart = textarea.selectionEnd = start + result.text.length;
+                textarea.focus();
+              });
+            } else {
+              setCleanedText(prev => prev + ' ' + result.text);
+            }
+          } else {
+            setError('Could not understand audio. Try speaking clearly.');
+          }
+        } catch (err) {
+          console.error(err);
+          setError('Transcription error: ' + err.message);
+        } finally {
+          setIsTranscribing(false);
+        }
+      }
+    } else {
+      await startRecording();
+    }
   };
 
   // Upload phase
@@ -145,8 +216,21 @@ const CleanupMode = ({ studentName = '' }) => {
         </div>
 
         <div className="cleanup-panel cleanup-cleaned">
-          <h3>Cleaned Up Version</h3>
+          <div className="cleanup-panel-header">
+            <h3>Cleaned Up Version</h3>
+            <button
+              className={`cleanup-mic-btn ${isRecording ? 'recording' : ''}`}
+              onClick={handleMicClick}
+              disabled={isTranscribing}
+              title={isRecording ? 'Stop recording' : isTranscribing ? 'Transcribing...' : 'Dictate corrections'}
+            >
+              <Mic size={18} />
+              {isRecording && <span className="cleanup-mic-label">Listening...</span>}
+              {isTranscribing && <span className="cleanup-mic-label">Transcribing...</span>}
+            </button>
+          </div>
           <textarea
+            ref={textareaRef}
             className="cleanup-editor"
             value={cleanedText}
             onChange={(e) => setCleanedText(e.target.value)}

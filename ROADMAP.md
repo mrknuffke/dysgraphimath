@@ -10,7 +10,9 @@
 
 ### Mode 1: Clean Up My Work
 - **Handwriting OCR**: Upload a photo/scan of handwritten work, AI converts to clean digital text
+- **HEIC Support**: iPhone photos auto-converted to JPEG for display and processing
 - **Side-by-Side Review**: Original image next to editable cleaned text
+- **Speech-to-Text Editing**: Mic button for dictating corrections at cursor position
 - **Layout Preservation**: Maintains numbering, diagrams (as bracket descriptions), crossed-out work (as strikethrough)
 - **Export**: Copy to clipboard or download as PDF
 
@@ -37,8 +39,17 @@
 
 ---
 
+### Content System
+- **Word Problem Support**: Full narrative word problems displayed with styled text blocks and operation framing
+- **Operation Types**: Problems labeled with "Solve:", "Simplify:", "Evaluate:", "Determine:", "Factor:" as appropriate
+- **Visual Content**: Tables, diagrams, and images in problem stems that persist through solving steps
+- **Curriculum Integration**: `curriculum/` directory for uploading materials for AI analysis and integration
+- **Content Playbook**: `PLAYBOOK.md` with checklists for adding new problem types, input formats, and answer types
+
+---
+
 ## Upcoming Features
 - **Saved Sessions**: Persist session data to allow resuming work across browser sessions
 - **Teacher Dashboard**: View student progress and session reports
-- **Expanded Problem Types**: System of equations, graphing, geometry proofs
+- **Inequality Solving**: Support for `<`, `>`, `<=`, `>=` with number line display
 - **Collaborative Mode**: Share workspace state between student and teacher in real time

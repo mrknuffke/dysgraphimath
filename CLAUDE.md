@@ -82,6 +82,13 @@ src/
 5. Do NOT use emoji in commit messages or code
 6. Do NOT push without explicit user approval
 
+## Adding New Content
+
+- **Playbook:** See `PLAYBOOK.md` for step-by-step checklists when adding new problem types, input formats, answer types, visual representations, or curriculum content.
+- **Curriculum materials:** Place files in `curriculum/` directory, organized by subject. Tell Claude to analyze and integrate them.
+- **Problem types** are registered in `PLAYBOOK.md` Section 8 (Registry of Types). Update the registry when adding new types.
+- **HEIC images** are auto-converted to JPEG on upload in all modes (CleanupMode, SessionSetup, GridMode).
+
 ## Common Pitfalls
 
 - **Distribute operation** in `equationSolver.js` uses `math.rationalize()`, not `math.simplify()`. The latter doesn't expand products.

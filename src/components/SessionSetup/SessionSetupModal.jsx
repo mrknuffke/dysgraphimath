@@ -64,18 +64,40 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
         }
     };
 
-    const handleFile = (file) => {
+    const handleFile = async (file) => {
         if (!file) return;
+
+        const isHeic = file.type === 'image/heic' || file.type === 'image/heif'
+            || /\.heic$/i.test(file.name) || /\.heif$/i.test(file.name);
+
+        let processFile = file;
+
+        if (isHeic) {
+            try {
+                const heic2any = (await import('heic2any')).default;
+                const convertedBlob = await heic2any({
+                    blob: file,
+                    toType: 'image/jpeg',
+                    quality: 0.85
+                });
+                processFile = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+            } catch (err) {
+                console.error('HEIC conversion failed:', err);
+                setStatusMessage('Could not convert HEIC image. Try converting to JPEG first.');
+                return;
+            }
+        }
+
         const reader = new FileReader();
         reader.onloadend = () => {
             onSetupComplete({
                 action: "analyze-file",
                 fileData: reader.result,
-                mimeType: file.type,
+                mimeType: isHeic ? 'image/jpeg' : processFile.type,
                 studentName: nameInput
             });
         };
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(processFile);
     }
 
     const handleFileUploadSelector = (e) => {

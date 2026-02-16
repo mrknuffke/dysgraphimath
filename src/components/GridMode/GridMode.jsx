@@ -34,15 +34,33 @@ const GridMode = ({ studentName }) => {
     setIsProcessing(true);
 
     try {
+      // HEIC conversion
+      const isHeic = file.type === 'image/heic' || file.type === 'image/heif'
+        || /\.heic$/i.test(file.name) || /\.heif$/i.test(file.name);
+
+      let processFile = file;
+      if (isHeic) {
+        try {
+          const heic2any = (await import('heic2any')).default;
+          const convertedBlob = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
+          processFile = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+        } catch (err) {
+          console.error('HEIC conversion failed:', err);
+          setError('Could not convert HEIC image. Try converting to JPEG first.');
+          setIsProcessing(false);
+          return;
+        }
+      }
+
       const reader = new FileReader();
       const dataUrl = await new Promise((resolve, reject) => {
         reader.onloadend = () => resolve(reader.result);
         reader.onerror = reject;
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(processFile);
       });
 
       const base64 = dataUrl.replace(/^data:.+;base64,/, '');
-      const mimeType = file.type;
+      const mimeType = isHeic ? 'image/jpeg' : processFile.type;
       const extracted = await extractEquation(base64, mimeType);
 
       if (!extracted) {

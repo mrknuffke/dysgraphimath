@@ -163,14 +163,27 @@ function App() {
     }
   }
 
-  function createCustomProblem(equation) {
+  function createCustomProblem(equation, options = {}) {
+    const hasEquals = equation.includes('=');
+    const operationType = options.operationType || (hasEquals ? 'solve' : 'simplify');
+    const defaultText = {
+      solve: 'Solve the equation:',
+      simplify: 'Simplify the expression:',
+      evaluate: 'Evaluate:',
+      determine: 'Determine the value:',
+      factor: 'Factor the expression:',
+    }[operationType] || 'Solve:';
+    const problemText = options.fullText || defaultText;
+
     return {
       id: `custom-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       topic: "Custom",
       subtopic: "User Entry",
       difficulty: "custom",
-      problemText: "Solve the equation:",
+      problemText: problemText,
       initialEquation: equation,
+      operationType: operationType,
+      type: options.type || (options.fullText ? 'word' : 'equation'),
       solution: null
     };
   }
@@ -204,17 +217,24 @@ function App() {
 
         // ... existing logic for single problem ...
         if (intent.action === "custom") {
-          // Redundancy Fix: If we have a confident equation (contains =), load directly
-          if (intent.skipModal && intent.initialValue && intent.initialValue.includes('=')) {
+          // Redundancy Fix: If we have confident input (equation, expression, or word problem), load directly
+          if (intent.skipModal && intent.initialValue) {
             // Check for multiple equations separated by newline in the "initialValue" too
             const potentialMulti = intent.initialValue.split('\n').filter(l => l.trim().length > 0);
             if (potentialMulti.length > 1) {
-              const problems = potentialMulti.map(l => createCustomProblem(l));
+              const problems = potentialMulti.map(l => createCustomProblem(l, {
+                operationType: intent.operationType,
+                fullText: intent.fullText
+              }));
               setProblemQueue(problems.slice(1));
               loadProblem(problems[0]);
               return;
             }
-            const problem = createCustomProblem(intent.initialValue);
+            const problem = createCustomProblem(intent.initialValue, {
+              operationType: intent.operationType,
+              fullText: intent.fullText,
+              type: intent.problemType === 'word_problem' ? 'word' : undefined
+            });
             loadProblem(problem);
           } else {
             setInitialCustomValue(intent.initialValue || "");
@@ -283,12 +303,14 @@ function App() {
         import('./services/geminiService').then(async ({ generateMathProblem }) => {
           try {
             const isEquation = /[=<>]/.test(intent.query) || /^[\d\w\s\+\-\*\/]+$/.test(intent.query) && intent.query.length < 15;
+            const isMathExpression = /^[\d\w\s\+\-\*\/\^\(\)]+$/.test(intent.query.trim()) && intent.query.trim().length < 30;
 
-            if (isEquation && intent.query.includes('=')) {
+            if ((isEquation && intent.query.includes('=')) || isMathExpression) {
               handleSetupComplete({
                 action: "custom",
                 initialValue: intent.query,
-                skipModal: true
+                skipModal: true,
+                operationType: intent.query.includes('=') ? 'solve' : 'simplify'
               });
               setIsProcessing(false);
               return;
@@ -385,6 +407,35 @@ function App() {
 
   function handleExplicitSolve(value, explanation) {
     if (!currentProblem) return;
+
+    // For non-solve operations (simplify, evaluate, determine, factor), trust the value directly
+    if (currentProblem.operationType && currentProblem.operationType !== 'solve') {
+      const finalEquation = String(value);
+      const newStep = {
+        equation: finalEquation,
+        description: explanation || `Final answer: ${value}`,
+        operation: currentProblem.operationType,
+        timestamp: Date.now()
+      };
+      const newSteps = [...steps, newStep];
+      setSteps(newSteps);
+      setCurrentEquation(finalEquation);
+      setShowSolveModal(false);
+      setIsSolved(true);
+      updateProgress(currentProblem.id, true, newSteps.length);
+      const solvedProblem = {
+        problem: currentProblem,
+        steps: newSteps,
+        finalEquation: finalEquation,
+        timestamp: Date.now()
+      };
+      setSessionProblems(prev => {
+        const exists = prev.find(p => p.problem.id === currentProblem.id);
+        if (exists) return prev.map(p => p.problem.id === currentProblem.id ? solvedProblem : p);
+        return [...prev, solvedProblem];
+      });
+      return;
+    }
 
     let userValue;
     try {
@@ -890,7 +941,10 @@ function App() {
                   onMarkSolved={handleManualComplete}
                   hasPrev={problemHistory.length > 0}
                   hasNext={problemQueue.length > 0}
-                  isLikelySolved={currentEquation && /^[a-zA-Z]\s*=\s*-?\d+(\.\d+)?$/.test(currentEquation.replace(/\s+/g, ' '))}
+                  isLikelySolved={currentEquation && (
+                    /^[a-zA-Z]\s*=\s*-?\d+(\.\d+)?$/.test(currentEquation.replace(/\s+/g, ' '))
+                    || (currentProblem?.operationType && currentProblem.operationType !== 'solve' && isSolved)
+                  )}
                   onFinish={() => {
                     // Save current work to session before finishing
                     if (currentProblem) {
