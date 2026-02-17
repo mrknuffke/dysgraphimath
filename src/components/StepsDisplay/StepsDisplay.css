@@ -24,7 +24,8 @@
     display: flex;
     flex-direction: column;
     padding: 1rem 2rem;
-    padding-bottom: 14rem; /* Space for the fixed action bar */
+    padding-bottom: 14rem;
+    /* Space for the fixed action bar */
     overflow-y: auto;
     background: var(--bg-secondary);
     min-height: 400px;
@@ -184,35 +185,61 @@
     background: rgba(250, 82, 82, 0.1);
 }
 
+/* Solution Indicator - Neutral "Problem Worked" State */
 .solution-indicator {
     margin-top: 2rem;
-    background: rgba(64, 192, 87, 0.1);
-    /* transparent success */
-    color: var(--success);
     padding: 2rem;
-    border-radius: 12px;
+    background: rgba(69, 105, 255, 0.08);
+    /* Neutral Blue/Blurple */
+    border: 1px solid rgba(69, 105, 255, 0.2);
+    border-radius: 16px;
     text-align: center;
-    border: 2px solid var(--success);
-    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    animation: fadeIn 0.5s ease-out;
 }
 
-.checkmark {
-    font-size: 3rem;
+.solution-indicator .checkmark {
     display: block;
+    font-size: 3rem;
+    color: #4569ff;
+    /* Neutral Blue */
     margin-bottom: 0.5rem;
 }
 
 .solution-text {
-    font-size: 1.5rem;
-    font-weight: bold;
     display: block;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #4569ff;
+    margin-bottom: 0.5rem;
+}
+
+.solution-subtext {
+    display: block;
+    font-size: 1rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
 }
 
 .final-answer {
-    font-size: 2.5rem;
-    font-family: 'Courier New', Courier, monospace;
-    font-weight: bold;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
     margin-top: 1rem;
+    padding: 1rem;
+    background: var(--bg-primary);
+    border-radius: 12px;
+    display: inline-block;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.step-transcript {
+    font-size: 0.85rem;
+    color: var(--text-tertiary);
+    font-style: italic;
+    margin-top: 0.25rem;
+    padding-left: 1.2rem;
+    /* Indent slightly under the arrow */
 }
 
 @keyframes popIn {

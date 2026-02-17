@@ -135,8 +135,6 @@ export function ProblemProvider({ children }) {
             startProblem,
             executeCommand,
             undo,
-            executeCommand,
-            undo,
             completeProblem,
             loadState
         }}>

@@ -285,8 +285,9 @@ export const executeMathStep = async (currentState, command, problemType) => {
     4. If the problem is a simplification (no = sign), track the expression as it simplifies step by step. Set "isSolved" when fully simplified.
     5. If the problem is an evaluation, show substitution and arithmetic steps.
     6. For word problems, the state may contain "fullText" -- operate on the "equation" field while preserving "fullText".
-    7. The "equation" field may not contain an = sign for simplification problems. This is valid.
-    8. If the command is invalid or ambiguous or mathematically impossible, return "isValid": false.
+    8. The "equation" field may not contain an = sign for simplification problems. This is valid.
+    9. If the command is invalid or ambiguous or mathematically impossible, return "isValid": false.
+    10. OUTPUT STRICT MATH ONLY in the "equation" field. No markdown, no bold, no latex delimiters.
     
     RETURN JSON:
     {

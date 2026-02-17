@@ -54,9 +54,17 @@ export const colorizeEquation = (equation) => {
                     continue;
                 }
             } else if (remaining[1]) {
-                // Single char
-                content = remaining[1];
-                skip = 2; // ^ x
+                // Try to grab all subsequent digits if it starts with a number
+                // e.g. ^28 -> superscript 28
+                const multiDigitMatch = remaining.slice(1).match(/^(\d+)/);
+                if (multiDigitMatch) {
+                    content = multiDigitMatch[1];
+                    skip = 1 + content.length; // ^ + digits
+                } else {
+                    // Single non-digit char
+                    content = remaining[1];
+                    skip = 2; // ^ x
+                }
             } else {
                 // Trailing ^
                 tokens.push(<span key={key++} className="math-op">^</span>);

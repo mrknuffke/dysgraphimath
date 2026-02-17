@@ -9,7 +9,8 @@ export async function parseVoiceCommand(audioBlob, currentEquation) {
             operation: null,
             value: null,
             isValid: false,
-            reason: "Gemini API Key is missing. Check your .env file."
+            reason: "Gemini API Key is missing. Check your .env file.",
+            transcript: ""
         };
     }
 
@@ -26,13 +27,16 @@ export async function parseVoiceCommand(audioBlob, currentEquation) {
     4. Even if it doesn't isolate the variable, if it is a valid transformation, allow it.
     5. NUMBER WORDS must be converted to digits: "one"=1, "two"=2, "three"=3, "four"=4, "five"=5, "six"=6, "seven"=7, "eight"=8, "nine"=9, "ten"=10, etc.
     6. "both sides" is a phrase meaning BOTH sides of the equation — it is NOT a number or value. Do NOT confuse "two" with "both".
+    7. "One times X" means multiplication by 1. "once" means multiplication by 1.
+    8. "to the X" or "to the power of X" means exponentiation (^).
     
     Return format:
     {
       "operation": "add_both_sides" | "subtract_both_sides" | "multiply_both_sides" | "divide_both_sides" | "distribute" | "combine_like_terms" | "simplify" | "solve" | "replace_term",
       "value": number or string or { "target": string, "replacement": string } (for replace_term),
       "isValid": true or false,
-      "reason": "explanation"
+      "reason": "explanation",
+      "transcript": "Exact words spoken by the student"
     }
     
     Examples:
@@ -76,7 +80,8 @@ export async function parseVoiceCommand(audioBlob, currentEquation) {
                 operation: null,
                 value: null,
                 isValid: false,
-                reason: "Could not parse voice command. Is it a math operation?"
+                reason: "Could not parse voice command. Is it a math operation?",
+                transcript: ""
             };
         }
 
@@ -89,7 +94,8 @@ export async function parseVoiceCommand(audioBlob, currentEquation) {
             isValid: false,
             reason: error.message === "Voice processing timed out"
                 ? "Processing took too long. Please try again."
-                : "Error communicating with AI service."
+                : "Error communicating with AI service.",
+            transcript: ""
         };
     }
 }

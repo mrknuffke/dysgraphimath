@@ -212,6 +212,7 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation, 
                                     <div className="step-description" onClick={() => onEditStep && startEdit(index, 'description', step.description)}>
                                         → {step.description}
                                         {onEditStep && <Pencil size={12} className="step-edit-icon" />}
+                                        {step.transcript && <div className="step-transcript">"{step.transcript}"</div>}
                                     </div>
                                 )}
                             </div>
@@ -233,9 +234,10 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation, 
                 )}
 
                 {isSolved && (
-                    <div className="solution-indicator fade-in">
-                        <span className="checkmark">✓</span>
-                        <span className="solution-text">Solution found!</span>
+                    <div className="solution-indicator">
+                        <span className="checkmark">★</span>
+                        <div className="solution-text">Problem fully worked!</div>
+                        <div className="solution-subtext">Great job. Ready to move on?</div>
                         <div className="final-answer">{currentEquation}</div>
                     </div>
                 )}

@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pencil, Mic, Rocket, FileText, Camera, FileDown, Sparkles, Library, Calculator, TrendingUp, Brain, CaseSensitive } from 'lucide-react';
+import { Pencil, Mic, Rocket, FileText, Camera, FileDown, Sparkles, Library, Calculator, TrendingUp, Brain, CaseSensitive, X } from 'lucide-react';
 import './SessionSetupModal.css';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
+import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
 
 const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
     // State
@@ -67,30 +68,18 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
     const handleFile = async (file) => {
         if (!file) return;
 
-        const lowerName = (file.name || '').toLowerCase();
-        const isHeic = file.type === 'image/heic' || file.type === 'image/heif'
-            || lowerName.endsWith('.heic') || lowerName.endsWith('.heif')
-            || (file.type === '' && /\.(heic|heif)$/i.test(file.name));
-
         let processBlob = file;
         let mimeType = file.type || 'image/jpeg';
 
-        if (isHeic) {
+        if (isHeicFile(file)) {
             setStatusMessage('Converting HEIC image...');
             try {
-                const heic2any = (await import('heic2any')).default;
-                const convertedBlob = await heic2any({
-                    blob: file,
-                    toType: 'image/jpeg',
-                    quality: 0.85
-                });
-                const raw = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
-                processBlob = new Blob([raw], { type: 'image/jpeg' });
+                processBlob = await convertHeicToJpeg(file);
                 mimeType = 'image/jpeg';
                 setStatusMessage('');
             } catch (err) {
                 console.error('HEIC conversion failed:', err);
-                setStatusMessage('Could not convert HEIC image. Try converting to JPEG first.');
+                setStatusMessage(err.message);
                 return;
             }
         }
@@ -133,7 +122,7 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
     return (
         <div className="setup-overlay">
             <div className="setup-modal">
-                <button className="close-setup" onClick={() => onSetupComplete({ action: "cancel" })}>×</button>
+                <button className="close-setup" onClick={() => onSetupComplete({ action: "cancel" })} title="Close"><X size={18} /></button>
                 <div className="logo-badge"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 56, height: 56, borderRadius: 12 }} /></div>
 
                 <h2>Ready to Work?</h2>

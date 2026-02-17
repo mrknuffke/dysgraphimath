@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { Download, Upload, Loader2, AlertCircle, Grid3X3, Circle } from 'lucide-react';
 import { generateGridPaperPDF, generateWorksheetPDF } from '../../utils/pdfGenerator';
 import { extractEquation } from '../../services/ocrService';
+import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
 import './GridMode.css';
 
 const GridMode = ({ studentName }) => {
@@ -34,24 +35,15 @@ const GridMode = ({ studentName }) => {
     setIsProcessing(true);
 
     try {
-      // HEIC conversion
-      const lowerName = (file.name || '').toLowerCase();
-      const isHeic = file.type === 'image/heic' || file.type === 'image/heif'
-        || lowerName.endsWith('.heic') || lowerName.endsWith('.heif')
-        || (file.type === '' && /\.(heic|heif)$/i.test(file.name));
-
       let processBlob = file;
       let mimeType = file.type || 'image/jpeg';
-      if (isHeic) {
+      if (isHeicFile(file)) {
         try {
-          const heic2any = (await import('heic2any')).default;
-          const convertedBlob = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
-          const raw = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
-          processBlob = new Blob([raw], { type: 'image/jpeg' });
+          processBlob = await convertHeicToJpeg(file);
           mimeType = 'image/jpeg';
         } catch (err) {
           console.error('HEIC conversion failed:', err);
-          setError('Could not convert HEIC image. Try converting to JPEG first.');
+          setError(err.message);
           setIsProcessing(false);
           return;
         }
@@ -258,11 +250,11 @@ const GridMode = ({ studentName }) => {
               {worksheetProblems.map((problem, i) => (
                 <div key={i} className="grid-problem-item">
                   <span className="grid-problem-num">{i + 1}.</span>
-                  <input
-                    type="text"
+                  <textarea
                     value={problem}
                     onChange={(e) => handleEditProblem(i, e.target.value)}
                     className="grid-problem-input"
+                    placeholder="Enter problem text..."
                   />
                   <button className="grid-problem-remove" onClick={() => handleRemoveProblem(i)} title="Remove">×</button>
                 </div>

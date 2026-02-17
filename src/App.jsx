@@ -208,7 +208,13 @@ function App() {
 
   async function handleSetupComplete(intent) {
     setShowSessionSetup(false);
-    if (intent && intent.action === "cancel") return;
+    if (intent && intent.action === "cancel") {
+      // If no problem is loaded, go back to home (otherwise the useEffect re-opens the modal)
+      if (!currentProblem) {
+        setActiveMode(null);
+      }
+      return;
+    }
 
     if (intent && intent.studentName) {
       setStudentName(intent.studentName);
@@ -393,9 +399,9 @@ function App() {
             const description = `${result.operation.replace(/_/g, " ")} ${result.value || ""}`;
 
             if (result.operation === 'solve') {
-              handleExplicitSolve(result.value, "Voice command");
+              handleExplicitSolve(result.value, "Voice command", result.transcript);
             } else {
-              handleManualOperation(result.operation, result.value);
+              handleManualOperation(result.operation, result.value, result.transcript);
             }
 
             // Show toast feedback (could be enhanced with a real toast component later)
@@ -435,7 +441,7 @@ function App() {
 
 
 
-  function handleExplicitSolve(value, explanation) {
+  function handleExplicitSolve(value, explanation, transcript = null) {
     if (!currentProblem) return;
 
     // For non-solve operations (simplify, evaluate, determine, factor), trust the value directly
@@ -528,7 +534,9 @@ function App() {
         equation: finalEquation,
         description: explanation ? `Solved: ${explanation}` : "Solved explicitly",
         operation: "solve",
-        timestamp: Date.now()
+        operations: "solve",
+        timestamp: Date.now(),
+        transcript: transcript
       };
 
       const newSteps = [...steps, newStep];
@@ -672,7 +680,7 @@ function App() {
     }
   }
 
-  function handleManualOperation(opId, value) {
+  function handleManualOperation(opId, value, transcript = null) {
     // Direct local execution for buttons (Fast)
     try {
       const opDef = OPERATIONS.find(o => o.id === opId);
@@ -687,7 +695,8 @@ function App() {
         equation: result.newEquation,
         description: result.description,
         operation: opId,
-        timestamp: Date.now()
+        timestamp: Date.now(),
+        transcript: transcript
       };
 
       const newSteps = [...steps, newStep];
@@ -978,7 +987,7 @@ function App() {
                 {(currentProblem.type === 'visual' || currentProblem.type === 'geometry') ? (
                   <VisualDisplay
                     problem={currentProblem}
-                    onUpdate={() => {}}
+                    onUpdate={() => { }}
                   />
                 ) : (currentProblem.type === 'graphing' || viewMode === 'graph') ? (
                   <GraphDisplay

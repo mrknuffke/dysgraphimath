@@ -3,6 +3,7 @@ import { Upload, Copy, FileDown, Loader2, AlertCircle, Mic } from 'lucide-react'
 import { cleanupHandwriting } from '../../services/geminiService';
 import { generateCleanupPDF } from '../../utils/pdfGenerator';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
+import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
 import './CleanupMode.css';
 
 const CleanupMode = ({ studentName = '' }) => {
@@ -21,31 +22,17 @@ const CleanupMode = ({ studentName = '' }) => {
     if (!file) return;
     setError(null);
 
-    // Detect HEIC: check MIME type, extension, and empty type (some browsers leave it blank for HEIC)
-    const lowerName = (file.name || '').toLowerCase();
-    const isHeic = file.type === 'image/heic' || file.type === 'image/heif'
-      || lowerName.endsWith('.heic') || lowerName.endsWith('.heif')
-      || (file.type === '' && /\.(heic|heif)$/i.test(file.name));
-
     let processBlob = file;
     let mimeType = file.type || 'image/jpeg';
 
-    if (isHeic) {
-      setPhase('processing'); // Show loading while converting
+    if (isHeicFile(file)) {
+      setPhase('processing');
       try {
-        const heic2any = (await import('heic2any')).default;
-        const convertedBlob = await heic2any({
-          blob: file,
-          toType: 'image/jpeg',
-          quality: 0.85
-        });
-        const raw = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
-        // Ensure the blob has the correct MIME type
-        processBlob = new Blob([raw], { type: 'image/jpeg' });
+        processBlob = await convertHeicToJpeg(file);
         mimeType = 'image/jpeg';
       } catch (err) {
         console.error('HEIC conversion failed:', err);
-        setError('Could not convert HEIC image. Try converting to JPEG first.');
+        setError(err.message);
         setPhase('upload');
         return;
       }

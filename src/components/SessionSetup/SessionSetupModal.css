@@ -302,25 +302,25 @@
     position: absolute;
     top: 1rem;
     right: 1rem;
-    background: rgba(255, 255, 255, 0.1);
-    border: none;
-    color: var(--text-tertiary);
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: all 0.2s;
-    font-size: 1.5rem;
-    line-height: 1;
+    padding: 0;
     z-index: 10;
 }
 
 .close-setup:hover {
-    background: var(--bg-tertiary);
-    color: var(--text-primary);
+    background: var(--error);
+    border-color: var(--error);
+    color: white;
 }
 
 .suggestions-section {
