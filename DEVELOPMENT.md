@@ -83,6 +83,7 @@ Uses a `queueRef` to maintain a live reference to `problemQueue` for event handl
 - Worksheet maker uses `extractEquation()` from OCR service
 
 ### Shared
+- **`ExportOptionsModal`** — Pre-export prompt for student name and topic/title, used by all PDF export flows
 - **`AboutModal`** — About page with per-mode user guides (clickable), beta notice, contact/ko-fi links
 - **`ErrorBoundary`** — Catches React errors gracefully
 - **`ReloadPrompt`** — PWA update notification
@@ -102,14 +103,14 @@ Uses a `queueRef` to maintain a live reference to `problemQueue` for event handl
 - Operations: add/subtract/multiply/divide both sides, distribute, combine like terms, simplify, factor, expand, powers, roots, logs, trig
 
 ### `SessionManager.js`
-- `generateSessionPDF(sessionProblems, studentName)` — Compact 2-column A4 session report
+- `generateSessionPDF(sessionProblems, studentName, topic)` — Compact 2-column A4 session report with optional topic header
 
 ### `pdfGenerator.js`
 - `generateSolutionPDF` — Single problem PDF
 - `generateSessionPDF` — Full session report (legacy, prefer SessionManager)
-- `generateCleanupPDF` — Cleanup mode export
-- `generateGridPaperPDF` — Blank grid/dot paper
-- `generateWorksheetPDF` — Problem worksheets with grid work space
+- `generateCleanupPDF(cleanedText, studentName, topic)` — Cleanup mode export with topic header
+- `generateGridPaperPDF({..., topic})` — Blank grid/dot paper with topic header
+- `generateWorksheetPDF({..., topic})` — Problem worksheets with grid work space and topic header
 - `generateBlankGridPDF` — Simple grid (legacy)
 
 ## Visual Settings System

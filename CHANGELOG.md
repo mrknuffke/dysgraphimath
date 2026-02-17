@@ -1,5 +1,40 @@
 # Changelog
 
+## [3.3.0] - 2026-02-16
+
+### Camera Capture, Document Titles, and Export Options
+
+#### Added
+- **Camera capture button**: All upload areas (Cleanup, Solver, Grid) now have a dedicated "Take Photo" button that opens the device camera directly on mobile/iPad. Uses `capture="environment"` for rear camera.
+- **Export Options modal**: Shared modal prompts for student name and topic/title before any PDF export. Replaces the inline session summary form.
+- **Document titles in PDFs**: All generated PDFs (cleanup, grid paper, worksheets, session reports) now display a topic/title in headers alongside student name and date.
+- **Topic field in Completion modal**: Session completion flow now includes a topic/title input for the session report.
+- **TESTING.md**: Comprehensive site walkthrough checklist covering all modes, platforms, and edge cases.
+- **IMPROVEMENTS.md**: Organized list of improvement ideas by priority, including technical debt items.
+
+#### Changed
+- **Session summary modal**: Replaced the inline name-only form with the shared ExportOptionsModal (adds topic field).
+- **PDF headers**: Grid paper and worksheet PDFs show topic centered between student name and date fields.
+
+---
+
+## [3.2.1] - 2026-02-16
+
+### Bug Fixes
+
+#### Fixed
+- **Magic Start misclassification**: Topic descriptions like "algebra word problems" were being treated as math expressions. Fixed regex to require actual math characters (digits, operators, parentheses).
+- **Fallback problem text**: Removed "Could not connect to AI" from fallback problem display.
+- **HEIC conversion reliability**: Created shared `heicConverter.js` with native-first strategy (browser Image+Canvas, then heic2any fallback).
+- **Send button invisible**: CommandBar.css used undefined CSS variables. Mapped to actual design system variables.
+- **Solved indicator hidden**: Added bottom padding to steps display for action bar clearance.
+- **X button in setup modal**: Fixed useEffect re-opening modal immediately. Changed from oval circle to rounded rectangle with lucide X icon.
+- **Duplicate keys warning**: Removed duplicate `executeCommand` and `undo` in ProblemContext.jsx Provider value.
+- **Step editing**: Added click-to-edit for equations and descriptions in StepsDisplay with pencil icon, inline input, save/cancel.
+- **Solution indicator**: Redesigned to neutral blue/blurple style instead of success green.
+
+---
+
 ## [3.2.0] - 2026-02-16
 
 ### Bug Fixes, Visual Settings, and Click-to-Select Equation Interaction

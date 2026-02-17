@@ -111,7 +111,7 @@ export const generateBlankGridPDF = () => {
  * @param {Array} problems - Array of { problem, steps, finalEquation } objects.
  * @param {string} studentName - Name of the student (optional).
  */
-export const generateSessionPDF = (problems, studentName) => {
+export const generateSessionPDF = (problems, studentName, topic = '') => {
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
     let yPos = 20;
@@ -120,7 +120,15 @@ export const generateSessionPDF = (problems, studentName) => {
     doc.setFontSize(22);
     doc.setTextColor(51, 154, 240); // Accent blue
     doc.text("DysgraphiMath Session Report", pageWidth / 2, yPos, { align: "center" });
-    yPos += 15;
+    yPos += 10;
+
+    if (topic) {
+        doc.setFontSize(13);
+        doc.setTextColor(80);
+        doc.text(topic, pageWidth / 2, yPos, { align: 'center' });
+        yPos += 8;
+    }
+    yPos += 2;
 
     if (studentName) {
         doc.setFontSize(14);
@@ -242,7 +250,7 @@ export const generateSessionPDF = (problems, studentName) => {
  * @param {string} cleanedText - The cleaned digital text
  * @param {string} studentName - Student name (optional)
  */
-export const generateCleanupPDF = (cleanedText, studentName = '') => {
+export const generateCleanupPDF = (cleanedText, studentName = '', topic = '') => {
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
     let yPos = 20;
@@ -251,7 +259,15 @@ export const generateCleanupPDF = (cleanedText, studentName = '') => {
     doc.setFontSize(22);
     doc.setTextColor(51, 154, 240);
     doc.text('DysgraphiMath - Work Cleanup', pageWidth / 2, yPos, { align: 'center' });
-    yPos += 15;
+    yPos += 10;
+
+    if (topic) {
+        doc.setFontSize(13);
+        doc.setTextColor(80);
+        doc.text(topic, pageWidth / 2, yPos, { align: 'center' });
+        yPos += 8;
+    }
+    yPos += 2;
 
     if (studentName) {
         doc.setFontSize(14);
@@ -342,7 +358,7 @@ function drawGrid(doc, startY, endY, gridStyle, cellSize, paper) {
  * @param {number} options.pages - Number of pages (default 1)
  * @param {string} options.studentName - Student name (optional)
  */
-export const generateGridPaperPDF = ({ paperSize = 'a4', gridStyle = 'boxes', cellSize = 8, pages = 1, studentName = '' } = {}) => {
+export const generateGridPaperPDF = ({ paperSize = 'a4', gridStyle = 'boxes', cellSize = 8, pages = 1, studentName = '', topic = '' } = {}) => {
     const paper = PAPER_SIZES[paperSize];
     const format = paperSize === 'a3' ? 'a3' : 'a4';
     const doc = new jsPDF({ format });
@@ -351,11 +367,14 @@ export const generateGridPaperPDF = ({ paperSize = 'a4', gridStyle = 'boxes', ce
         if (p > 0) doc.addPage(format);
 
         let headerY = 12;
-        if (studentName) {
+        if (studentName || topic) {
             doc.setFontSize(10);
             doc.setTextColor(150);
-            doc.text(`${studentName}`, 10, headerY);
+            doc.text(studentName || '', 10, headerY);
             doc.text(`Date: _______________`, paper.width - 10, headerY, { align: 'right' });
+            if (topic) {
+                doc.text(topic, paper.width / 2, headerY, { align: 'center' });
+            }
             headerY += 6;
         }
 
@@ -374,7 +393,7 @@ export const generateGridPaperPDF = ({ paperSize = 'a4', gridStyle = 'boxes', ce
  * @param {number} options.cellSize - Cell size in mm
  * @param {string} options.studentName - Student name (optional)
  */
-export const generateWorksheetPDF = ({ problems, paperSize = 'a4', gridStyle = 'boxes', cellSize = 8, studentName = '' } = {}) => {
+export const generateWorksheetPDF = ({ problems, paperSize = 'a4', gridStyle = 'boxes', cellSize = 8, studentName = '', topic = '' } = {}) => {
     const paper = PAPER_SIZES[paperSize];
     const format = paperSize === 'a3' ? 'a3' : 'a4';
     const doc = new jsPDF({ format });
@@ -385,12 +404,15 @@ export const generateWorksheetPDF = ({ problems, paperSize = 'a4', gridStyle = '
 
         let yPos = 12;
 
-        // Header row: name and date
-        if (studentName) {
+        // Header row: name, topic, and date
+        if (studentName || topic) {
             doc.setFontSize(10);
             doc.setTextColor(150);
-            doc.text(`${studentName}`, 10, yPos);
+            doc.text(studentName || '', 10, yPos);
             doc.text(`Date: _______________`, pageWidth - 10, yPos, { align: 'right' });
+            if (topic) {
+                doc.text(topic, pageWidth / 2, yPos, { align: 'center' });
+            }
             yPos += 8;
         }
 

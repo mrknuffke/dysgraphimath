@@ -20,6 +20,7 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
 
     // File input refs
     const fileInputRef = React.useRef(null);
+    const cameraInputRef = React.useRef(null);
     const { isRecording, startRecording, stopRecording } = useAudioRecorder();
 
     const handleMagicSubmit = async () => {
@@ -195,7 +196,19 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
                         hidden
                         onChange={handleFileUploadSelector}
                     />
+                    <input
+                        ref={cameraInputRef}
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        hidden
+                        onChange={handleFileUploadSelector}
+                    />
                 </div>
+                <button className="setup-camera-btn" onClick={() => cameraInputRef.current?.click()}>
+                    <Camera size={18} />
+                    Take Photo
+                </button>
 
                 <div className="action-grid" style={{ marginTop: '1rem' }}>
                     <button className="action-card primary-outline full-width" style={{ width: '100%', justifyContent: 'center' }} onClick={() => onSetupComplete({ action: "draw", studentName: nameInput })}>

@@ -32,6 +32,7 @@ import ReferencePanel from './components/ReferencePanel/ReferencePanel' // [NEW]
 import ModeSelector from './components/ModeSelector/ModeSelector'
 import CleanupMode from './components/CleanupMode/CleanupMode'
 import GridMode from './components/GridMode/GridMode'
+import ExportOptionsModal from './components/ExportOptions/ExportOptionsModal'
 import ReloadPrompt from './components/ReloadPrompt/ReloadPrompt'
 import { Analytics } from '@vercel/analytics/react'
 
@@ -788,14 +789,14 @@ function App() {
     setShowCompletionModal(false);
   }
 
-  function handleFinishSession(explanation) {
+  function handleFinishSession(explanation, topic = '') {
     // If there's an explanation, attach it to the last problem in the session
     if (explanation && sessionProblems.length > 0) {
       const updatedProblems = [...sessionProblems];
       updatedProblems[updatedProblems.length - 1].explanation = explanation;
-      generateSessionPDF(updatedProblems, studentName);
+      generateSessionPDF(updatedProblems, studentName, topic);
     } else {
-      generateSessionPDF(sessionProblems, studentName);
+      generateSessionPDF(sessionProblems, studentName, topic);
     }
     setSessionProblems([]);
     setStudentName("");
@@ -1104,36 +1105,16 @@ function App() {
           )}
 
           {showSessionSummary && (
-            <div className="modal-overlay">
-              <div className="modal-content">
-                <h2>Session Complete</h2>
-                <div className="form-group">
-                  <label>Student Name (for Report):</label>
-                  <input
-                    type="text"
-                    value={studentName}
-                    onChange={e => setStudentName(e.target.value)}
-                    placeholder="Enter name..."
-                    className="param-input"
-                  />
-                </div>
-                <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
-                  <button onClick={() => setShowSessionSummary(false)} className="action-btn secondary">
-                    Cancel
-                  </button>
-                  <button
-                    onClick={() => {
-                      generateSessionPDF(sessionProblems, studentName);
-                      setShowSessionSummary(false);
-                      setSessionProblems([]);
-                    }}
-                    className="action-btn primary"
-                  >
-                    Download PDF Report
-                  </button>
-                </div>
-              </div>
-            </div>
+            <ExportOptionsModal
+              studentName={studentName}
+              onExport={({ studentName: name, topic }) => {
+                setStudentName(name);
+                generateSessionPDF(sessionProblems, name, topic);
+                setShowSessionSummary(false);
+                setSessionProblems([]);
+              }}
+              onCancel={() => setShowSessionSummary(false)}
+            />
           )}
 
           <SettingsModal

@@ -14,7 +14,8 @@
 - **Side-by-Side Review**: Original image next to editable cleaned text
 - **Speech-to-Text Editing**: Mic button for dictating corrections at cursor position
 - **Layout Preservation**: Maintains numbering, diagrams (as bracket descriptions), crossed-out work (as strikethrough)
-- **Export**: Copy to clipboard or download as PDF
+- **Export**: Copy to clipboard or download as PDF with student name and topic
+- **Camera Capture**: Dedicated "Take Photo" button for mobile/iPad camera access
 
 ### Mode 2: Solve Step-by-Step
 - **Stepwise Solver**: AI-driven engine that handles the mechanics of solving
@@ -24,11 +25,15 @@
 - **Visual Settings**: Dyslexia-friendly font, adjustable line spacing, syntax highlighting toggle, workspace backgrounds (plain/grid/dots)
 - **Reference Shelf**: Context-aware formula sheets
 - **Coaching Mode**: "I'm Stuck" guidance without revealing answers
-- **Session Reports**: Compact 2-column A4 PDF with all problems and steps
+- **Session Reports**: Compact 2-column A4 PDF with all problems, steps, and topic/title headers
+- **Step Editing**: Click-to-edit equations and descriptions inline with pencil icon
+- **Camera Capture**: Dedicated "Take Photo" button for mobile/iPad camera access in session setup
 
 ### Mode 3: Grid Paper
 - **Blank Grid/Dot Paper**: A4 or A3, boxes or dots, configurable cell sizes (5/8/12mm), multi-page
 - **Worksheet Maker**: Upload a problem set (photo/PDF), AI extracts problems, generates one-problem-per-page worksheets with grid work space below
+- **Camera Capture**: Dedicated "Take Photo" button for mobile/iPad camera access
+- **Export Options**: Student name and topic/title prompt before PDF generation, shown in document headers
 
 ### Accessibility
 - **OpenDyslexic Font**: CDN-loaded, togglable via Visual Settings

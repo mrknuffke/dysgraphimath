@@ -5,6 +5,7 @@ import './CompletionModal.css';
 const CompletionModal = ({ onNext, onFinish, onClose, studentName, setStudentName }) => {
     const [nameInput, setNameInput] = useState(studentName || "");
     const [explanation, setExplanation] = useState("");
+    const [topicInput, setTopicInput] = useState("");
     const [isAskingName, setIsAskingName] = useState(false);
 
     useEffect(() => {
@@ -20,18 +21,12 @@ const CompletionModal = ({ onNext, onFinish, onClose, studentName, setStudentNam
     };
 
     const handleFinishClick = () => {
-        if (!nameInput.trim()) {
-            setIsAskingName(true);
-        } else {
-            setStudentName(nameInput);
-            onFinish(explanation);
-        }
+        setIsAskingName(true);
     };
 
     const handleNameSubmit = () => {
-        if (!nameInput.trim()) return;
-        setStudentName(nameInput);
-        onFinish(explanation);
+        if (nameInput.trim()) setStudentName(nameInput);
+        onFinish(explanation, topicInput.trim());
     };
 
     return (
@@ -67,6 +62,18 @@ const CompletionModal = ({ onNext, onFinish, onClose, studentName, setStudentNam
                             </div>
 
                             <div className="completion-form-group">
+                                <label>Topic / Title (Optional):</label>
+                                <div className="input-wrapper">
+                                    <input
+                                        type="text"
+                                        placeholder='e.g. "Chapter 5: Fractions"'
+                                        value={topicInput}
+                                        onChange={(e) => setTopicInput(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="completion-form-group">
                                 <label>Explain your thinking (Optional):</label>
                                 <div className="explanation-area">
                                     <textarea
@@ -75,7 +82,6 @@ const CompletionModal = ({ onNext, onFinish, onClose, studentName, setStudentNam
                                         value={explanation}
                                         onChange={(e) => setExplanation(e.target.value)}
                                     />
-                                    {/* Mic button logic to be added if needed, or simple text for now */}
                                 </div>
                             </div>
 

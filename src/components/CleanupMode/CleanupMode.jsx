@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
-import { Upload, Copy, FileDown, Loader2, AlertCircle, Mic } from 'lucide-react';
+import { Upload, Copy, FileDown, Loader2, AlertCircle, Mic, Camera } from 'lucide-react';
 import { cleanupHandwriting } from '../../services/geminiService';
 import { generateCleanupPDF } from '../../utils/pdfGenerator';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
+import ExportOptionsModal from '../ExportOptions/ExportOptionsModal';
 import './CleanupMode.css';
 
 const CleanupMode = ({ studentName = '' }) => {
@@ -14,7 +15,9 @@ const CleanupMode = ({ studentName = '' }) => {
   const [copyFeedback, setCopyFeedback] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const [showExportOptions, setShowExportOptions] = useState(false);
   const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
   const textareaRef = useRef(null);
   const { isRecording, startRecording, stopRecording } = useAudioRecorder();
 
@@ -97,7 +100,12 @@ const CleanupMode = ({ studentName = '' }) => {
   };
 
   const handleExportPDF = () => {
-    generateCleanupPDF(cleanedText, studentName);
+    setShowExportOptions(true);
+  };
+
+  const handleExportConfirm = ({ studentName: name, topic }) => {
+    setShowExportOptions(false);
+    generateCleanupPDF(cleanedText, name, topic);
   };
 
   // Revoke object URLs on cleanup
@@ -189,7 +197,19 @@ const CleanupMode = ({ studentName = '' }) => {
               hidden
               onChange={handleFileSelect}
             />
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              hidden
+              onChange={handleFileSelect}
+            />
           </div>
+          <button className="cleanup-camera-btn" onClick={() => cameraInputRef.current?.click()}>
+            <Camera size={18} />
+            Take Photo
+          </button>
           {error && (
             <div className="cleanup-error">
               <AlertCircle size={16} />
@@ -268,6 +288,14 @@ const CleanupMode = ({ studentName = '' }) => {
           <AlertCircle size={16} />
           <span>{error}</span>
         </div>
+      )}
+
+      {showExportOptions && (
+        <ExportOptionsModal
+          studentName={studentName}
+          onExport={handleExportConfirm}
+          onCancel={() => setShowExportOptions(false)}
+        />
       )}
     </div>
   );

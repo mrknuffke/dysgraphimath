@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react';
-import { Download, Upload, Loader2, AlertCircle, Grid3X3, Circle } from 'lucide-react';
+import { Download, Upload, Loader2, AlertCircle, Grid3X3, Circle, Camera } from 'lucide-react';
 import { generateGridPaperPDF, generateWorksheetPDF } from '../../utils/pdfGenerator';
 import { extractEquation } from '../../services/ocrService';
 import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
+import ExportOptionsModal from '../ExportOptions/ExportOptionsModal';
 import './GridMode.css';
 
 const GridMode = ({ studentName }) => {
@@ -17,16 +18,22 @@ const GridMode = ({ studentName }) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState(null);
   const [isDragActive, setIsDragActive] = useState(false);
+  const [showExportOptions, setShowExportOptions] = useState(null); // 'blank' | 'worksheet' | null
   const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
 
   const handleGenerateBlank = () => {
-    generateGridPaperPDF({
-      paperSize,
-      gridStyle,
-      cellSize,
-      pages: pageCount,
-      studentName,
-    });
+    setShowExportOptions('blank');
+  };
+
+  const handleExportConfirm = ({ studentName: name, topic }) => {
+    const mode = showExportOptions;
+    setShowExportOptions(null);
+    if (mode === 'blank') {
+      generateGridPaperPDF({ paperSize, gridStyle, cellSize, pages: pageCount, studentName: name, topic });
+    } else if (mode === 'worksheet' && worksheetProblems) {
+      generateWorksheetPDF({ problems: worksheetProblems, paperSize, gridStyle, cellSize, studentName: name, topic });
+    }
   };
 
   const handleFile = async (file) => {
@@ -104,13 +111,7 @@ const GridMode = ({ studentName }) => {
 
   const handleGenerateWorksheet = () => {
     if (!worksheetProblems) return;
-    generateWorksheetPDF({
-      problems: worksheetProblems,
-      paperSize,
-      gridStyle,
-      cellSize,
-      studentName,
-    });
+    setShowExportOptions('worksheet');
   };
 
   const handleEditProblem = (index, newText) => {
@@ -235,7 +236,19 @@ const GridMode = ({ studentName }) => {
                 hidden
                 onChange={handleFileSelect}
               />
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                hidden
+                onChange={handleFileSelect}
+              />
             </div>
+            <button className="grid-camera-btn" onClick={() => cameraInputRef.current?.click()}>
+              <Camera size={18} />
+              Take Photo
+            </button>
             {error && (
               <div className="grid-error">
                 <AlertCircle size={16} />
@@ -272,6 +285,14 @@ const GridMode = ({ studentName }) => {
           </div>
         )}
       </div>
+
+      {showExportOptions && (
+        <ExportOptionsModal
+          studentName={studentName}
+          onExport={handleExportConfirm}
+          onCancel={() => setShowExportOptions(null)}
+        />
+      )}
     </div>
   );
 };

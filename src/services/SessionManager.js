@@ -7,7 +7,7 @@ import { jsPDF } from "jspdf";
  * @param {Array} sessionProblems - Array of { problem, steps, finalEquation, explanation }
  * @param {string} studentName - Student name (optional)
  */
-export const generateSessionPDF = (sessionProblems, studentName = "") => {
+export const generateSessionPDF = (sessionProblems, studentName = "", topic = "") => {
     if (!sessionProblems || sessionProblems.length === 0) {
         alert("No problems to include in the report.");
         return;
@@ -30,18 +30,26 @@ export const generateSessionPDF = (sessionProblems, studentName = "") => {
         doc.setFont("helvetica", "bold");
         doc.text("DysgraphiMath Session Report", pageWidth / 2, margin + 6, { align: "center" });
 
+        if (topic) {
+            doc.setFontSize(11);
+            doc.setTextColor(80);
+            doc.setFont("helvetica", "normal");
+            doc.text(topic, pageWidth / 2, margin + 13, { align: "center" });
+        }
+
+        const infoY = topic ? margin + 19 : margin + 14;
         doc.setFontSize(9);
         doc.setTextColor(100);
         doc.setFont("helvetica", "normal");
-        doc.text(`Student: ${name}`, margin, margin + 14);
-        doc.text(`Date: ${dateStr}`, pageWidth - margin, margin + 14, { align: "right" });
-        doc.text(`Problems: ${sessionProblems.length}`, pageWidth / 2, margin + 14, { align: "center" });
+        doc.text(`Student: ${name}`, margin, infoY);
+        doc.text(`Date: ${dateStr}`, pageWidth - margin, infoY, { align: "right" });
+        doc.text(`Problems: ${sessionProblems.length}`, pageWidth / 2, infoY, { align: "center" });
 
         doc.setDrawColor(200);
         doc.setLineWidth(0.3);
-        doc.line(margin, margin + 18, pageWidth - margin, margin + 18);
+        doc.line(margin, infoY + 4, pageWidth - margin, infoY + 4);
 
-        headerHeight = margin + 22;
+        headerHeight = infoY + 8;
     };
 
     drawHeader();
