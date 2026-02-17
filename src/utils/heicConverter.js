@@ -59,6 +59,11 @@ function nativeConvert(file) {
 
     img.onload = () => {
       try {
+        if (!img.naturalWidth || !img.naturalHeight) {
+          cleanup();
+          reject(new Error('Image decoded with zero dimensions'));
+          return;
+        }
         const canvas = document.createElement('canvas');
         canvas.width = img.naturalWidth;
         canvas.height = img.naturalHeight;
@@ -67,10 +72,10 @@ function nativeConvert(file) {
         canvas.toBlob(
           (blob) => {
             cleanup();
-            if (blob && blob.size > 0) {
+            if (blob && blob.size > 1000) {
               resolve(blob);
             } else {
-              reject(new Error('Canvas toBlob produced empty result'));
+              reject(new Error('Canvas toBlob produced empty or too-small result'));
             }
           },
           'image/jpeg',

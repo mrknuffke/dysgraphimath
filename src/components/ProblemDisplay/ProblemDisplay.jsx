@@ -113,7 +113,7 @@ const ProblemDisplay = ({ problem, currentEquation }) => {
                 <VisualDisplay problem={problem} />
             ) : displayEq === '?' ? (
                 <div className="problem-equation problem-equation-prompt">
-                    Set up your equation below
+                    Set up your initial equation below
                 </div>
             ) : (
                 <div className="problem-equation">

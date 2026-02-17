@@ -47,7 +47,7 @@ const MODE_GUIDES = {
                 steps: [
                     "Type or speak a problem (e.g. \"2x + 5 = 15\")",
                     "Upload a photo of problems to load them in batch",
-                    "Use \"Magic Start\" to describe what you want to practice"
+                    "Describe a topic (e.g. \"algebra word problems\") to generate practice problems"
                 ]
             },
             {

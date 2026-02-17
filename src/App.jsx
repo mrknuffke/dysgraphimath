@@ -619,8 +619,14 @@ function App() {
       handleManualOperation(opMap[shortMatch[1]], shortMatch[2]); return;
     }
 
-    // Explicit equation entry (contains =)
-    if (commandText.includes('=')) { handleManualOperation('solve', commandText); return; }
+    // Explicit equation entry (contains =) — extract value and solve
+    if (commandText.includes('=')) {
+      const eqParts = commandText.split('=').map(s => s.trim());
+      if (eqParts.length === 2 && eqParts[1]) {
+        handleExplicitSolve(eqParts[1], `Entered: ${commandText}`);
+      }
+      return;
+    }
 
     // Fallback: send to Gemini for natural language interpretation
     setIsProcessing(true);
@@ -761,12 +767,8 @@ function App() {
   // Duplicate handleNextProblem removed — the queue-aware version at line ~159 handles both cases
 
   function handleManualComplete() {
-    // Save current problem to session
-    setSessionProblems(prev => [...prev, {
-      problem: currentProblem,
-      steps: steps,
-      finalEquation: currentEquation
-    }]);
+    // Save current problem to session (dedup by problem id)
+    saveCurrentToSession();
     setIsSolved(true);
     setShowCompletionModal(true);
   }
@@ -847,7 +849,7 @@ function App() {
         /* ===== Mode 1: Clean Up My Work ===== */
         <>
           <header className="app-header">
-            <div className="logo-section">
+            <div className="logo-section" onClick={() => setActiveMode(null)} title="Back to Home">
               <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 8 }} /></span>
               <h1>DysgraphiMath</h1>
             </div>
@@ -868,7 +870,7 @@ function App() {
         /* ===== Mode 3: Grid Paper ===== */
         <>
           <header className="app-header">
-            <div className="logo-section">
+            <div className="logo-section" onClick={() => setActiveMode(null)} title="Back to Home">
               <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 8 }} /></span>
               <h1>DysgraphiMath</h1>
             </div>
@@ -889,7 +891,7 @@ function App() {
         /* ===== Mode 2: Solve Step-by-Step (existing solver) ===== */
         <>
           <header className="app-header">
-            <div className="logo-section">
+            <div className="logo-section" onClick={() => setActiveMode(null)} title="Back to Home">
               <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 8 }} /></span>
               <h1>DysgraphiMath</h1>
             </div>
@@ -903,7 +905,17 @@ function App() {
                 {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
               </button>
               <button className="nav-btn" onClick={() => setShowSettings(true)} title="Visual Settings"><Type size={16} /></button>
-              <button className="nav-btn" onClick={() => setShowSessionSetup(true)}><PlusCircle size={16} /> New Problem</button>
+              <button className="nav-btn" onClick={() => {
+                if (currentProblem) {
+                  saveCurrentToSession();
+                  setCurrentProblem(null);
+                  setCurrentEquation("");
+                  setSteps([]);
+                  setIsSolved(false);
+                  setShowCompletionModal(false);
+                }
+                setShowSessionSetup(true);
+              }}><PlusCircle size={16} /> New Problem</button>
               <button className="nav-btn" onClick={() => setShowRefPanel(true)} title="Formula Sheet"><BookOpen size={16} /> Ref</button>
               <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
                 <ArrowLeft size={16} /> Home
@@ -1041,14 +1053,8 @@ function App() {
                     || (currentProblem?.operationType && currentProblem.operationType !== 'solve' && isSolved)
                   )}
                   onFinish={() => {
-                    // Save current work to session before finishing
-                    if (currentProblem) {
-                      setSessionProblems(prev => [...prev, {
-                        problem: currentProblem,
-                        steps: steps,
-                        finalEquation: currentEquation
-                      }]);
-                    }
+                    // Save current work to session before finishing (dedup)
+                    saveCurrentToSession();
                     setShowSessionSummary(true);
                   }}
                 />

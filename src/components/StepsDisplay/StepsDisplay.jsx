@@ -236,8 +236,8 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation, 
                 {isSolved && (
                     <div className="solution-indicator">
                         <span className="checkmark">★</span>
-                        <div className="solution-text">Problem fully worked!</div>
-                        <div className="solution-subtext">Great job. Ready to move on?</div>
+                        <div className="solution-text">Looking good!</div>
+                        <div className="solution-subtext">You can keep working on this problem or move to the next one.</div>
                         <div className="final-answer">{currentEquation}</div>
                     </div>
                 )}

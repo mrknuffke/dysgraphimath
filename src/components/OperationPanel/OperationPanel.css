@@ -77,14 +77,23 @@
 .close-btn {
     background: none;
     border: none;
-    font-size: 2rem;
+    font-size: 1.5rem;
     color: var(--text-tertiary);
     cursor: pointer;
-    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    transition: all 0.15s ease;
+    position: absolute;
+    right: 0;
 }
 
 .close-btn:hover {
-    color: var(--text-secondary);
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
 }
 
 /* Category Grid */

@@ -60,18 +60,23 @@ const SelectableEquation = ({ equation, onOperation }) => {
         return '+';
     };
 
-    const handleAction = (action) => {
+    const handleAction = (action, customValue) => {
         if (selectedIndex === null) return;
         const token = tokens[selectedIndex];
-        const value = token.text;
+        const value = customValue || token.text;
 
         switch (action) {
-            case 'move':
-                if (hasEquals) {
-                    const sign = getTokenSign(selectedIndex);
-                    const op = sign === '+' ? 'subtract_both_sides' : 'add_both_sides';
-                    onOperation(op, value);
-                }
+            case 'add_both_sides':
+                onOperation('add_both_sides', value);
+                break;
+            case 'subtract_both_sides':
+                onOperation('subtract_both_sides', value);
+                break;
+            case 'multiply_both_sides':
+                onOperation('multiply_both_sides', value);
+                break;
+            case 'divide_both_sides':
+                onOperation('divide_both_sides', value);
                 break;
             case 'combine':
                 onOperation('combine_like_terms', null);
@@ -117,10 +122,22 @@ const SelectableEquation = ({ equation, onOperation }) => {
 
             {selectedIndex !== null && (
                 <div className="eq-action-bar">
+                    <div className="eq-action-label">What do you want to do with {selectedToken.text}?</div>
                     {hasEquals && (
-                        <button className="eq-action-btn" onClick={() => handleAction('move')}>
-                            Move to {otherSide} side
-                        </button>
+                        <>
+                            <button className="eq-action-btn" onClick={() => handleAction('add_both_sides')}>
+                                Add {selectedToken.text} to both sides
+                            </button>
+                            <button className="eq-action-btn" onClick={() => handleAction('subtract_both_sides')}>
+                                Subtract {selectedToken.text} from both sides
+                            </button>
+                            <button className="eq-action-btn" onClick={() => handleAction('multiply_both_sides')}>
+                                Multiply both sides by {selectedToken.text}
+                            </button>
+                            <button className="eq-action-btn" onClick={() => handleAction('divide_both_sides')}>
+                                Divide both sides by {selectedToken.text}
+                            </button>
+                        </>
                     )}
                     <button className="eq-action-btn" onClick={() => handleAction('combine')}>
                         Combine like terms

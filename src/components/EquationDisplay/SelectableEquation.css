@@ -60,6 +60,15 @@
     animation: fadeSlideUp 0.2s ease;
 }
 
+.eq-action-label {
+    width: 100%;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
 .eq-action-btn {
     padding: 0.4rem 0.8rem;
     border: 1px solid var(--border-color);

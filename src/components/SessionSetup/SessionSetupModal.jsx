@@ -127,7 +127,7 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
                 <div className="logo-badge"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 56, height: 56, borderRadius: 12 }} /></div>
 
                 <h2>Ready to Work?</h2>
-                <p>Type, speak, or paste problems to get started.</p>
+                <p>Type a topic, equation, or paste problems below to get started.</p>
 
                 <div className="name-input-group" style={{ marginBottom: '1.5rem', width: '100%' }}>
                     <input
