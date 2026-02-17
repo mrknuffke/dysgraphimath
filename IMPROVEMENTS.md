@@ -6,6 +6,7 @@ Organized by priority. Items marked with `[v3.3]` are candidates for the next re
 
 ## High Priority
 
+- [ ] **Desktop webcam capture** -- "Take Photo" button currently only works on mobile (uses `capture="environment"`). On desktop, use `getUserMedia()` to open a webcam preview modal with a snap button, then pass the captured frame to the existing file handler. Falls back gracefully if no webcam is available.
 - [ ] **File size validation on uploads** -- Reject files over a reasonable limit (e.g., 20MB) before processing to prevent memory issues. Currently no validation. `[v3.3]`
 - [ ] **Toast notification system** -- Replace `alert()` calls with a proper toast/snackbar component. Current alerts block the UI thread and feel jarring. `[v3.3]`
 - [ ] **Offline mode for core solver** -- Local mathjs operations already work offline, but the app doesn't communicate this clearly. Show offline indicator and disable AI-dependent features gracefully.
