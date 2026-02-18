@@ -60,10 +60,11 @@ const SettingsModal = ({
                     </div>
                 </div>
 
+                {settings.syntaxHighlighting !== undefined && (
                 <div style={{ marginBottom: '1.5rem' }}>
                     <h3 style={{ fontSize: '1rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', fontWeight: 600 }}>Color & Focus</h3>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span>Syntax Highlighting</span>
                         <label className="switch">
                             <input
@@ -74,32 +75,8 @@ const SettingsModal = ({
                             <span className="slider round"></span>
                         </label>
                     </div>
-
-                    <div>
-                        <span style={{ display: 'block', marginBottom: '0.5rem' }}>Workspace Background</span>
-                        <div style={{ display: 'flex', gap: '0.5rem' }}>
-                            {['plain', 'grid', 'dots'].map(style => (
-                                <button
-                                    key={style}
-                                    onClick={() => onUpdateSettings('backgroundStyle', style)}
-                                    style={{
-                                        padding: '0.5rem 1rem',
-                                        borderRadius: '8px',
-                                        border: settings.backgroundStyle === style ? '2px solid var(--accent-primary)' : '1px solid var(--border-color)',
-                                        background: settings.backgroundStyle === style ? 'var(--accent-light)' : 'var(--bg-tertiary)',
-                                        color: settings.backgroundStyle === style ? 'var(--accent-primary)' : 'var(--text-primary)',
-                                        textTransform: 'capitalize',
-                                        cursor: 'pointer',
-                                        flex: 1,
-                                        fontWeight: settings.backgroundStyle === style ? 600 : 400
-                                    }}
-                                >
-                                    {style}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
                 </div>
+                )}
 
                 <button
                     onClick={onClose}

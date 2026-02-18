@@ -71,7 +71,7 @@ export const generateSolutionPDF = (problem, steps, finalEquation) => {
     doc.setTextColor(150);
     doc.text(`Generated on ${today} by DysgraphiMath`, pageWidth / 2, 285, { align: "center" });
 
-    doc.save(`dysgraphimath_solution_${Date.now()}.pdf`);
+    doc.save(`DysgraphiMath_Solution_${new Date().toISOString().slice(0, 10)}.pdf`);
 };
 
 /**
@@ -244,7 +244,7 @@ export const generateSessionPDF = (problems, studentName, topic = '') => {
 
     const namePart = studentName ? studentName.replace(/\s+/g, '_') : 'Report';
     const topicPart = topic ? '_' + topic.replace(/\s+/g, '_') : '';
-    doc.save(`DysgraphiMath_Session_${namePart}${topicPart}_${Date.now()}.pdf`);
+    doc.save(`DysgraphiMath_Session_${namePart}${topicPart}_${new Date().toISOString().slice(0, 10)}.pdf`);
 };
 
 /**
@@ -306,7 +306,7 @@ export const generateCleanupPDF = (cleanedText, studentName = '', topic = '') =>
 
     const namePart = studentName ? studentName.replace(/\s+/g, '_') + '_' : '';
     const topicPart = topic ? topic.replace(/\s+/g, '_') + '_' : '';
-    doc.save(`DysgraphiMath_Cleanup_${namePart}${topicPart}${Date.now()}.pdf`);
+    doc.save(`DysgraphiMath_Cleanup_${namePart}${topicPart}${new Date().toISOString().slice(0, 10)}.pdf`);
 };
 
 // Paper dimensions in mm (jsPDF uses mm by default)
@@ -387,7 +387,7 @@ export const generateGridPaperPDF = ({ paperSize = 'a4', gridStyle = 'boxes', ce
 
     const namePart = studentName ? studentName.replace(/\s+/g, '_') + '_' : '';
     const topicPart = topic ? topic.replace(/\s+/g, '_') + '_' : '';
-    doc.save(`DysgraphiMath_Grid_${namePart}${topicPart}${paperSize.toUpperCase()}_${gridStyle}_${Date.now()}.pdf`);
+    doc.save(`DysgraphiMath_Grid_${namePart}${topicPart}${paperSize.toUpperCase()}_${gridStyle}_${new Date().toISOString().slice(0, 10)}.pdf`);
 };
 
 /**
@@ -451,6 +451,6 @@ export const generateWorksheetPDF = ({ problems, paperSize = 'a4', gridStyle = '
 
     const namePart = studentName ? studentName.replace(/\s+/g, '_') + '_' : '';
     const topicPart = topic ? topic.replace(/\s+/g, '_') + '_' : '';
-    doc.save(`DysgraphiMath_Worksheet_${namePart}${topicPart}${Date.now()}.pdf`);
+    doc.save(`DysgraphiMath_Worksheet_${namePart}${topicPart}${new Date().toISOString().slice(0, 10)}.pdf`);
 };
 

@@ -30,7 +30,7 @@ export async function convertHeicToJpeg(file) {
     console.error('heic2any conversion failed:', libErr);
   }
 
-  throw new Error('HEIC conversion failed. Please convert to JPEG or PNG before uploading.');
+  throw new Error('HEIC photos cannot be converted in the browser. On iPhone: open the photo, tap Share, then "Save to Files" as JPEG. Or take a screenshot of the photo and upload that instead.');
 }
 
 /**

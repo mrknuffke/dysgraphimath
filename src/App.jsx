@@ -60,7 +60,7 @@ function App() {
     useDyslexicFont: false,
     lineHeight: 1.5,
     syntaxHighlighting: false,
-    backgroundStyle: 'plain' // [NEW] plain, grid, dots
+    backgroundStyle: 'plain'
   });
 
   // UI Visibility State
@@ -854,11 +854,12 @@ function App() {
               <h1>DysgraphiMath</h1>
             </div>
             <div className="header-controls">
-              <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
-                <ArrowLeft size={16} /> Home
-              </button>
               <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
                 {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+              <button className="nav-btn" onClick={() => setShowSettings(true)} title="Readability Settings"><Type size={16} /></button>
+              <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
+                <ArrowLeft size={16} /> Home
               </button>
             </div>
           </header>
@@ -875,11 +876,12 @@ function App() {
               <h1>DysgraphiMath</h1>
             </div>
             <div className="header-controls">
-              <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
-                <ArrowLeft size={16} /> Home
-              </button>
               <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
                 {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+              <button className="nav-btn" onClick={() => setShowSettings(true)} title="Readability Settings"><Type size={16} /></button>
+              <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
+                <ArrowLeft size={16} /> Home
               </button>
             </div>
           </header>
@@ -952,7 +954,7 @@ function App() {
 
           <main className="main-content-centered">
             {currentProblem ? (
-              <div className={`workspace bg-${visualSettings.backgroundStyle}`}>
+              <div className="workspace">
                 <ProblemDisplay
                   problem={currentProblem}
                   isSolved={isSolved}
@@ -1123,12 +1125,6 @@ function App() {
             />
           )}
 
-          <SettingsModal
-            isOpen={showSettings}
-            onClose={() => setShowSettings(false)}
-            settings={visualSettings}
-            onUpdateSettings={(key, val) => setVisualSettings(prev => ({ ...prev, [key]: val }))}
-          />
 
           <FocusGuard />
 
@@ -1139,6 +1135,13 @@ function App() {
           />
         </>
       )}
+
+      <SettingsModal
+        isOpen={showSettings}
+        onClose={() => setShowSettings(false)}
+        settings={activeMode === 'solver' ? visualSettings : { useDyslexicFont: visualSettings.useDyslexicFont, lineHeight: visualSettings.lineHeight }}
+        onUpdateSettings={(key, val) => setVisualSettings(prev => ({ ...prev, [key]: val }))}
+      />
 
       {/* About modal renders at top level — accessible from landing page */}
       {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
