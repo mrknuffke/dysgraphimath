@@ -12,7 +12,7 @@ Organized by priority. Items marked with `[v3.3]` are candidates for the next re
 - [ ] **Offline mode for core solver** -- Local mathjs operations already work offline, but the app doesn't communicate this clearly. Show offline indicator and disable AI-dependent features gracefully.
 - [ ] **Error recovery in cleanup mode** -- If Gemini fails during OCR, offer a manual text entry fallback instead of just showing an error.
 - [ ] **Rotate/crop uploaded images** -- Before sending to OCR, let users rotate or crop photos to improve recognition quality.
-
+- [ ] **API key security** -- The Gemini API key is exposed client-side. Consider a thin backend proxy to keep the key server-side. **HIGH Priority.**  Deployment is on vercel.  Is key really exposed?  
 ## Medium Priority
 
 - [ ] **Saved sessions / resume later** -- Persist session state to localStorage or IndexedDB so students can close the browser and pick up where they left off.
@@ -35,7 +35,6 @@ Organized by priority. Items marked with `[v3.3]` are candidates for the next re
 - [ ] **Print-friendly CSS** -- Add `@media print` styles for direct browser printing.
 - [ ] **Animated step transitions** -- Smooth visual transitions showing how one equation transforms into the next.
 - [ ] **LaTeX rendering** -- Render equations using MathJax or KaTeX for proper mathematical typography.
-- [ ] **Voice feedback / TTS** -- Read problems and steps aloud (ttsService exists but is minimally used).
 - [ ] **Configurable PDF templates** -- Let users choose fonts, colors, and layouts for exported PDFs.
 
 ## Technical Debt
@@ -43,6 +42,4 @@ Organized by priority. Items marked with `[v3.3]` are candidates for the next re
 - [ ] **Consolidate PDF generators** -- `pdfGenerator.js` has a legacy `generateSessionPDF` and `generateBlankGridPDF` alongside the newer versions. Remove unused exports.
 - [ ] **Extract command parsing** -- StepsDisplay and App.jsx both parse commands. Consolidate into a single parser module.
 - [ ] **Component size** -- `App.jsx` is over 1100 lines. Extract solver logic into a custom hook or sub-component.
-- [ ] **Test coverage** -- No unit tests currently. Add tests for `equationSolver.js`, command parsing, and PDF generation.
 - [ ] **TypeScript migration** -- Gradual migration starting with utility functions and services.
-- [ ] **API key security** -- The Gemini API key is exposed client-side. Consider a thin backend proxy to keep the key server-side.
