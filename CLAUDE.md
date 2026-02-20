@@ -8,7 +8,7 @@ npm run dev        # Start dev server (Vite, usually http://localhost:5173)
 npm run build      # Production build — run this to verify before committing
 ```
 
-Requires a `.env` file with `VITE_GEMINI_API_KEY=...` for AI features to work.
+Requires a `.env` file with `GEMINI_API_KEY=...` for AI features to work. The key is **not** exposed client-side -- it is used server-side via a Vercel serverless function (`api/gemini.js`), and locally via a Vite dev proxy plugin.
 
 ## What This Project Is
 
@@ -25,6 +25,8 @@ DysgraphiMath is a React 19 + Vite single-page app that helps students with dysg
 ## Project Structure
 
 ```
+api/
+└── gemini.js                # Vercel serverless function -- proxies Gemini API calls server-side
 src/
 ├── App.jsx                  # Main component, all top-level state, mode routing
 ├── App.css                  # Main layout styles
@@ -44,11 +46,13 @@ src/
 │   ├── AboutModal/          # Shared: about page with per-mode user guides
 │   └── ErrorBoundary/       # Shared: React error boundary
 ├── services/
-│   ├── geminiService.js     # All Gemini API calls (solver, OCR, coaching)
+│   ├── geminiProxy.js       # Client-side adapter: calls /api/gemini instead of Google SDK
+│   ├── geminiService.js     # All Gemini API calls (solver, OCR, coaching) via proxy
 │   ├── equationSolver.js    # Local mathjs-based equation operations
 │   ├── SessionManager.js    # Session PDF generation (2-column A4 layout)
-│   ├── geminiTutor.js       # Conversational tutor
-│   ├── intentParser.js      # NL intent parsing + audio transcription
+│   ├── geminiTutor.js       # Conversational tutor (via proxy)
+│   ├── intentParser.js      # NL intent parsing + audio transcription (via proxy)
+│   ├── operationParser.js   # Voice command parsing (via proxy)
 │   └── problemGenerator.js  # Problem generation
 ├── utils/
 │   ├── pdfGenerator.js      # All other PDF generators (cleanup, grid, worksheet)
@@ -72,6 +76,8 @@ src/
 - `bg-plain` / `bg-grid` / `bg-dots` — workspace background classes
 
 **PDF generation** uses jsPDF with manual pagination. The session report in `SessionManager.js` uses a 2-column layout that tracks `yLeft`/`yRight` positions independently.
+
+**Gemini API proxy:** The API key is never exposed client-side. All Gemini calls go through `geminiProxy.js` which POSTs to `/api/gemini`. In production, Vercel serves the serverless function at `api/gemini.js`. In local dev, a Vite plugin in `vite.config.js` intercepts `/api/gemini` and calls the SDK directly using `GEMINI_API_KEY` from `.env`.
 
 ## Before Committing
 

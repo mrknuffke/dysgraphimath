@@ -1,7 +1,7 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
 
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-const genAI = API_KEY ? new GoogleGenerativeAI(API_KEY) : null;
+// API Key handled server-side
+const genAI = new GoogleGenerativeAI("dummy-key");
 
 /**
  * Extracts a mathematical equation from an image or PDF using Gemini Vision.

@@ -27,7 +27,7 @@ This project uses Google's Gemini models via the `@google/generative-ai` SDK.
 ### Environment Variables
 Ensure `.env` contains:
 ```
-VITE_GEMINI_API_KEY=your_api_key_here
+GEMINI_API_KEY=your_api_key_here
 ```
 
 ## Application Architecture

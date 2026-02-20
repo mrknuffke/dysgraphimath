@@ -1,14 +1,9 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
 
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 let genAI = null;
 
 try {
-    if (API_KEY) {
-        genAI = new GoogleGenerativeAI(API_KEY);
-    } else {
-        console.warn("VITE_GEMINI_API_KEY is missing. Tutor disabled.");
-    }
+    genAI = new GoogleGenerativeAI("dummy-key");
 } catch (e) {
     console.error("Error initializing AI:", e);
 }

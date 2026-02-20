@@ -1,17 +1,12 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
 import { imCurriculum } from "./problemGenerator";
 
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 let genAI;
 let model;
 
 try {
-    if (API_KEY) {
-        genAI = new GoogleGenerativeAI(API_KEY);
-        model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-    } else {
-        console.warn("VITE_GEMINI_API_KEY is missing. Magic Start disabled.");
-    }
+    genAI = new GoogleGenerativeAI("dummy-key");
+    model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 } catch (e) {
     console.error("Error initializing AI:", e);
 }

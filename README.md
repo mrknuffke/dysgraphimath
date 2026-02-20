@@ -30,7 +30,7 @@ Generate printable grid or dot paper (A4/A3) with configurable cell sizes. Uploa
    ```
 3. Create a `.env` file with your API key:
    ```
-   VITE_GEMINI_API_KEY=AIzaSy...
+   GEMINI_API_KEY=your_key_here
    ```
 4. Run development server:
    ```bash

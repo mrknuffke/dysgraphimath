@@ -1,23 +1,9 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
 
-// Access API key from Vite environment variables
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-
-let genAI = null;
-let model = null;
-
-if (API_KEY) {
-    try {
-        genAI = new GoogleGenerativeAI(API_KEY);
-        // Use flash model for speed/cost
-        // DO NOT CHANGE: gemini-2.0-flash is required. 1.5-flash is deprecated/404s.
-        model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-    } catch (error) {
-        console.error("Failed to initialize Gemini Client:", error);
-    }
-} else {
-    console.warn("VITE_GEMINI_API_KEY is missing in environment variables.");
-}
+// API key is handled server-side via /api/gemini proxy
+const genAI = new GoogleGenerativeAI("proxy");
+// DO NOT CHANGE: gemini-2.0-flash is required. 1.5-flash is deprecated/404s.
+const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
 export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
     // If no API key or init failed, return fallback immediately
