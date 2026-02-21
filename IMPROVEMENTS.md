@@ -29,7 +29,7 @@ Organized by priority. Items marked with `[v3.3]` are candidates for the next re
 - [x] **Console logging cleanup** -- ✅ **Implemented v3.5.0.** Logger utility created (`src/utils/logger.js`) that suppresses logs in production.
 - [x] **Step-by-step hints** -- ✅ **Implemented v3.6.0.** New `hintSystem.js` provides 4-level progressive hints based on equation analysis. Each hint request advances to more specific guidance.
 - [x] **[UI/UX] Intermediate scratch space between steps** -- ✅ **Implemented.** Added optional scratch space setting in SettingsModal. When enabled, editable scratch work areas appear between steps in both UI and PDF exports.
-- [ ] **Inequality support** -- Handle `<`, `>`, `<=`, `>=` operators with number line visualization.
+- [x] **Inequality support** -- ✅ **Implemented (Basic).** Added support for `<`, `>`, `<=`, `>=` operators. New operations: multiply_by_negative and divide_by_negative automatically flip inequality signs. Inequality category added to OperationPanel. Voice recognition and number line visualization pending future enhancements.
 - [ ] **Batch export** -- Export multiple worksheets or cleaned documents in a single PDF.
 - [x] **CSP headers** -- ✅ **Implemented.** Comprehensive security headers added to vercel.json including CSP, X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, and Referrer-Policy.
 

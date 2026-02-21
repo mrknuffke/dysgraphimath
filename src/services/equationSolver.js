@@ -10,6 +10,8 @@ export const VALID_OPERATIONS = {
     subtract_both_sides: "Subtract a number or expression from both sides",
     multiply_both_sides: "Multiply both sides by a number or expression",
     divide_both_sides: "Divide both sides by a number or expression",
+    multiply_by_negative: "Multiply both sides by a negative number (flips inequality)",
+    divide_by_negative: "Divide both sides by a negative number (flips inequality)",
     distribute: "Distribute / expand a product across a sum (e.g. 2(x+3) → 2x+6)",
     combine_like_terms: "Combine like terms on each side",
     simplify: "Simplify both sides",
@@ -33,11 +35,50 @@ export const VALID_OPERATIONS = {
 
 
 
-export function executeOperation(currentEquation, operation) {
-    // Parse equation into left and right sides
-    const [leftStr, rightStr] = currentEquation.split('=').map(s => s.trim());
+/**
+ * Parse equation/inequality to extract left side, operator, and right side
+ * @param {string} equation - e.g., "2x + 3 < 10" or "x = 5"
+ * @returns {{ left: string, operator: string, right: string }}
+ */
+function parseEquation(equation) {
+    // Match inequality or equality operators
+    const match = equation.match(/^(.+?)(<=|>=|<|>|=)(.+)$/);
+    if (!match) {
+        throw new Error("Invalid equation format");
+    }
+    return {
+        left: match[1].trim(),
+        operator: match[2],
+        right: match[3].trim()
+    };
+}
 
-    let newLeft, newRight, description;
+/**
+ * Reconstruct equation string from parts
+ */
+function buildEquation(left, operator, right) {
+    return `${left} ${operator} ${right}`;
+}
+
+/**
+ * Flip inequality operator (for multiply/divide by negative)
+ */
+function flipOperator(operator) {
+    const flips = {
+        '<': '>',
+        '>': '<',
+        '<=': '>=',
+        '>=': '<=',
+        '=': '='  // Equality doesn't flip
+    };
+    return flips[operator] || operator;
+}
+
+export function executeOperation(currentEquation, operation) {
+    // Parse equation into left side, operator, and right side
+    const { left: leftStr, operator, right: rightStr } = parseEquation(currentEquation);
+
+    let newLeft, newRight, newOperator = operator, description;
 
     try {
         switch (operation.operation) {
@@ -71,6 +112,22 @@ export function executeOperation(currentEquation, operation) {
                 // We can try to format it cleaner or stringify differently?
                 // Let's rely on standard simplify for now but ensure input strings are clean.
                 description = `Divided both sides by ${operation.value}`;
+                break;
+
+            case "multiply_by_negative":
+                // Multiply by negative number and flip inequality
+                newLeft = math.simplify(`(${leftStr}) * ${operation.value}`).toString();
+                newRight = math.simplify(`(${rightStr}) * ${operation.value}`).toString();
+                newOperator = flipOperator(operator);
+                description = `Multiplied both sides by ${operation.value} and flipped inequality`;
+                break;
+
+            case "divide_by_negative":
+                // Divide by negative number and flip inequality
+                newLeft = math.simplify(`(${leftStr}) / ${operation.value}`).toString();
+                newRight = math.simplify(`(${rightStr}) / ${operation.value}`).toString();
+                newOperator = flipOperator(operator);
+                description = `Divided both sides by ${operation.value} and flipped inequality`;
                 break;
 
             case "distribute": {
@@ -238,10 +295,10 @@ export function executeOperation(currentEquation, operation) {
                 throw new Error("Unknown operation");
         }
 
-        // Format the new equation
+        // Format the new equation with the (possibly updated) operator
         // Mathjs sometimes puts parenthesis where not strictly needed for display, but useful for correctness.
         // We might want to clean up spaces.
-        const newEquation = `${newLeft} = ${newRight}`;
+        const newEquation = buildEquation(newLeft, newOperator, newRight);
 
         return {
             newEquation,

@@ -15,6 +15,14 @@ const OPERATION_CATEGORIES = [
         ]
     },
     {
+        id: "inequalities",
+        label: "Inequalities",
+        operations: [
+            { id: "multiply_by_negative", label: "Multiply by negative ___ (flip sign)", needsValue: true },
+            { id: "divide_by_negative", label: "Divide by negative ___ (flip sign)", needsValue: true },
+        ]
+    },
+    {
         id: "powers_roots",
         label: "Powers & Roots",
         operations: [

@@ -2,18 +2,21 @@
 
 ## [Unreleased]
 
-### Phase 1-2: Security, Accessibility, and UX Enhancements
+### Phase 1-3: Security, Accessibility, UX, and Inequality Support
 
 #### Added
 - **Content Security Policy headers**: Added comprehensive CSP headers in `vercel.json` to prevent XSS attacks. Includes X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, and Referrer-Policy headers.
 - **Print-friendly CSS**: Added `@media print` styles for optimized browser printing. Hides navigation elements, removes backgrounds, optimizes text sizing, and preserves math color coding for printed documents.
 - **Scratch space between steps**: New optional setting in SettingsModal allows students to show intermediate work without creating formal steps. Scratch spaces are editable, appear in UI with amber accent styling, and render in PDF exports as lined boxes.
 - **Step answer reveal policy**: Documented comprehensive guidelines in `PLAYBOOK.md` Section 9. Defines when to show principal roots vs all solutions, exact vs approximate forms, and how much detail to reveal per operation type.
+- **Inequality support (basic)**: Added support for `<`, `>`, `<=`, `>=` operators in equation solving. New operations `multiply_by_negative` and `divide_by_negative` automatically flip inequality signs. New "Inequalities" category in OperationPanel.
 
 #### Changed
 - **IMPROVEMENTS.md cleanup**: Removed items not aligned with project direction (teacher dashboard, collaborative mode, problem bank, progress tracking, localization, animated transitions, graph mode enhancement). Reorganized remaining items by current priority.
 - **SessionManager PDF generation**: Now accepts optional `visualSettings` parameter to render scratch boxes when enabled.
 - **StepsDisplay component**: Accepts `visualSettings` prop to conditionally render scratch space areas.
+- **Equation parsing**: `equationSolver.js` now parses inequality operators separately from equation sides. Helper functions `parseEquation()`, `buildEquation()`, and `flipOperator()` handle inequality logic.
+- **Operation Panel**: Added "Inequalities" category with sign-flipping operations.
 
 ---
 
