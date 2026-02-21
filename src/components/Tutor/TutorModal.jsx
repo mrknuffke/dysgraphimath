@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { getTutorResponse } from '../../services/geminiTutor';
-import { Mic, Send } from 'lucide-react';
+import { getNextHint, resetHints } from '../../services/hintSystem';
+import { Mic, Send, Lightbulb } from 'lucide-react';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import './TutorModal.css';
 
@@ -44,13 +45,38 @@ const TutorModal = ({ problem, steps, currentEquation, onClose, initialQuery }) 
         setIsLoading(true);
 
         try {
-            const response = await getTutorResponse(
-                problem,
-                steps,
-                currentEquation,
-                textToSend
-            );
-            setMessages(prev => [...prev, { role: "assistant", content: response }]);
+            // Check if this is a hint request
+            const isHintRequest = /stuck|hint|help|next|what.*do|where.*start/i.test(textToSend);
+
+            if (isHintRequest) {
+                // Use structured hint system first
+                const problemId = problem.id || 'current';
+                const hintResult = getNextHint(problemId, currentEquation, problem, steps);
+
+                let response = hintResult.hint;
+
+                // Add hint level indicator
+                if (hintResult.level === 0) {
+                    response = "💡 " + response;
+                } else if (hintResult.level === 1) {
+                    response = "💡 " + response + "\n\n(Want a more specific hint? Ask again!)";
+                } else if (hintResult.level === 2) {
+                    response = "💡 " + response + "\n\n(Need more detail? Ask one more time!)";
+                } else if (hintResult.isMaxLevel) {
+                    response = "💡 " + response + "\n\n(This is the most detailed hint I can give. Give it a try!)";
+                }
+
+                setMessages(prev => [...prev, { role: "assistant", content: response }]);
+            } else {
+                // For other questions, use AI tutor
+                const response = await getTutorResponse(
+                    problem,
+                    steps,
+                    currentEquation,
+                    textToSend
+                );
+                setMessages(prev => [...prev, { role: "assistant", content: response }]);
+            }
         } catch {
             setMessages(prev => [...prev, { role: "assistant", content: "Sorry, I'm having trouble connecting right now." }]);
         }
@@ -103,6 +129,17 @@ const TutorModal = ({ problem, steps, currentEquation, onClose, initialQuery }) 
                     ))}
                     {isLoading && <div className="message assistant"><div className="bubble typing">...</div></div>}
                     <div ref={messagesEndRef} />
+                </div>
+
+                <div className="hint-shortcuts">
+                    <button
+                        className="hint-btn"
+                        onClick={() => sendMessage("I'm stuck, give me a hint")}
+                        disabled={isLoading}
+                    >
+                        <Lightbulb size={16} />
+                        Get Hint
+                    </button>
                 </div>
 
                 <div className="input-area">

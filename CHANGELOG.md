@@ -1,5 +1,27 @@
 # Changelog
 
+## [3.6.0] - 2026-02-21
+
+### Quality-of-Life Improvements: Offline Mode, Session Persistence, and Sequential Hints
+
+#### Added
+- **Offline mode indicator**: Banner appears when internet is lost, clearly showing which features remain available. AI-dependent features (voice, image OCR, problem generation) are gracefully disabled with helpful tooltips.
+- **Session persistence**: Solver sessions auto-save to localStorage every 2 seconds. When reopening the app, users can resume their previous session or start fresh.
+- **Sequential hint system**: Hints now progressively build from gentle nudges to detailed instructions across 4 levels. Each "Get Hint" request provides more specific guidance.
+- **Resume session modal**: Clean UI for resuming saved sessions with progress summary (problems completed, current problem, steps taken).
+
+#### Changed
+- **Transcription window enlarged**: Voice input transcripts now display in a larger, more readable window (12rem max-height vs 5rem) with improved visual styling.
+- **Hint progression**: TutorModal now uses structured hints first before falling back to AI tutor for non-hint questions.
+- **Offline detection**: CommandBar, SessionSetupModal, CleanupMode, and GridMode all respond to online/offline status changes.
+
+#### Technical
+- **PDF generator cleanup**: Removed legacy unused functions (`generateSolutionPDF`, `generateBlankGridPDF`, `generateSessionPDF` from pdfGenerator.js). File reduced from 507 to 256 lines.
+- **Session utilities**: New `sessionStorage.js` for managing persistent sessions and `useSessionPersistence` hook for auto-save.
+- **Hint system**: New `hintSystem.js` service provides deterministic, progressive hint generation based on equation analysis.
+
+---
+
 ## [3.5.0] - 2026-02-21
 
 ### Major UX Improvements: Webcam, Toast Notifications, and Keyboard Shortcuts

@@ -24,6 +24,9 @@ import { updateProgress } from './utils/progressTracker'
 import { useDarkMode } from './utils/useDarkMode'
 import { useToast } from './context/ToastContext'
 import { useKeyboardShortcuts } from './utils/useKeyboardShortcuts'
+import { useOnlineStatus } from './utils/useOnlineStatus'
+import { useSessionPersistence } from './utils/useSessionPersistence'
+import { loadSession, clearSession, hasActiveSession } from './utils/sessionStorage'
 
 import { speakText } from './services/ttsService'
 import { extractEquation } from './services/ocrService'
@@ -36,6 +39,8 @@ import CleanupMode from './components/CleanupMode/CleanupMode'
 import GridMode from './components/GridMode/GridMode'
 import ExportOptionsModal from './components/ExportOptions/ExportOptionsModal'
 import ReloadPrompt from './components/ReloadPrompt/ReloadPrompt'
+import OfflineIndicator from './components/OfflineIndicator/OfflineIndicator'
+import ResumeSessionModal from './components/ResumeSessionModal/ResumeSessionModal'
 import { Analytics } from '@vercel/analytics/react'
 
 
@@ -94,10 +99,15 @@ function App() {
   // Voice/Audio State
   const [pendingVoiceCommand, setPendingVoiceCommand] = useState(null);
 
+  // Session Resume State
+  const [showResumeModal, setShowResumeModal] = useState(false);
+  const [savedSession, setSavedSession] = useState(null);
+
   // Custom Hooks
   const { isDarkMode, toggleDarkMode } = useDarkMode();
   const { isRecording, startRecording, stopRecording } = useAudioRecorder();
   const toast = useToast();
+  const isOnline = useOnlineStatus();
 
   // Keyboard shortcuts
   useKeyboardShortcuts([
@@ -108,6 +118,61 @@ function App() {
     { key: 'n', ctrl: true, shift: false, alt: false, action: () => handleNextProblem() },
     { key: 'p', ctrl: true, shift: false, alt: false, action: () => handlePrevProblem() },
   ]);
+
+  // Check for saved session on mount (only in solver mode)
+  useEffect(() => {
+    if (activeMode === 'solver' && hasActiveSession() && !currentProblem) {
+      const session = loadSession();
+      if (session) {
+        setSavedSession(session);
+        setShowResumeModal(true);
+      }
+    }
+  }, [activeMode]); // Only run when mode changes
+
+  // Auto-save session state (only in solver mode with active problem)
+  const sessionState = activeMode === 'solver' && currentProblem ? {
+    currentProblem,
+    problemQueue,
+    steps,
+    redoStack,
+    currentEquation,
+    sessionProblems,
+    problemHistory,
+    isSolved,
+    visualSettings
+  } : null;
+
+  useSessionPersistence(sessionState, activeMode === 'solver' && !!currentProblem);
+
+  // Session resume handlers
+  const handleResumeSession = () => {
+    if (!savedSession) return;
+
+    // Restore state from saved session
+    setCurrentProblem(savedSession.currentProblem);
+    setProblemQueue(savedSession.problemQueue || []);
+    setSteps(savedSession.steps || []);
+    setRedoStack(savedSession.redoStack || []);
+    setCurrentEquation(savedSession.currentEquation || '');
+    setSessionProblems(savedSession.sessionProblems || []);
+    setProblemHistory(savedSession.problemHistory || []);
+    setIsSolved(savedSession.isSolved || false);
+    if (savedSession.visualSettings) {
+      setVisualSettings(savedSession.visualSettings);
+    }
+
+    setShowResumeModal(false);
+    setShowSessionSetup(false);
+    toast.success('Session resumed');
+  };
+
+  const handleDiscardSession = () => {
+    clearSession();
+    setShowResumeModal(false);
+    setSavedSession(null);
+    toast.info('Starting fresh session');
+  };
 
   // --- Helpers ---
 
@@ -858,7 +923,8 @@ function App() {
   }
 
   return (
-    <div className={`app-container ${isDarkMode ? 'dark-mode' : ''}`}>
+    <div className={`app-container ${isDarkMode ? 'dark-mode' : ''} ${!isOnline ? 'offline' : ''}`}>
+      <OfflineIndicator isOnline={isOnline} />
       {activeMode === null ? (
         /* ===== Landing Page ===== */
         <ModeSelector
@@ -891,7 +957,7 @@ function App() {
             </div>
           </header>
           <main className="main-content-centered">
-            <CleanupMode studentName={studentName} />
+            <CleanupMode studentName={studentName} isOnline={isOnline} />
           </main>
         </>
       ) : activeMode === 'grid' ? (
@@ -913,7 +979,7 @@ function App() {
             </div>
           </header>
           <main className="main-content-centered">
-            <GridMode studentName={studentName} />
+            <GridMode studentName={studentName} isOnline={isOnline} />
           </main>
         </>
       ) : (
@@ -1088,6 +1154,7 @@ function App() {
                     saveCurrentToSession();
                     setShowSessionSummary(true);
                   }}
+                  isOnline={isOnline}
                 />
               </div>
             ) : (
@@ -1138,6 +1205,7 @@ function App() {
             <SessionSetupModal
               onSetupComplete={handleSetupComplete}
               onClose={() => setShowSessionSetup(false)}
+              isOnline={isOnline}
             />
           )}
 
@@ -1174,6 +1242,17 @@ function App() {
 
       {/* About modal renders at top level — accessible from landing page */}
       {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
+
+      {/* Resume session modal */}
+      {showResumeModal && savedSession && (
+        <ResumeSessionModal
+          session={savedSession}
+          onResume={handleResumeSession}
+          onDiscard={handleDiscardSession}
+          onCancel={() => setShowResumeModal(false)}
+        />
+      )}
+
       <ReloadPrompt />
       <Analytics />
     </div>

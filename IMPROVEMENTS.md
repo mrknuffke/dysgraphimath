@@ -17,19 +17,19 @@ Organized by priority. Items marked with `[v3.3]` are candidates for the next re
 - [x] **Toast notification system** -- ✅ **Implemented v3.5.0.** All `alert()` calls replaced with toast notifications. Toast context provider with success, error, warning, and info types.
 - [x] **Error recovery in cleanup mode** -- ✅ **Implemented v3.5.0.** OCR failures now move to review phase with empty textarea for manual text entry.
 - [x] **Rotate/crop uploaded images** -- ✅ **Implemented v3.5.0.** ImageEditor component created for rotating images. Ready for integration when needed.
-- [ ] **Offline mode for core solver** -- Local mathjs operations already work offline, but the app doesn't communicate this clearly. Show offline indicator and disable AI-dependent features gracefully.
+- [x] **Offline mode for core solver** -- ✅ **Implemented v3.6.0.** Offline indicator banner shows when connection is lost. AI-dependent features (voice, OCR, problem generation) gracefully disabled with helpful tooltips. Core mathjs operations continue working offline.
 - [x] **API key security** -- ✅ Resolved. Vercel serverless proxy implemented.
 ## Medium Priority
 
 - [ ] **[Feature] Higher-level math optimization** -- Optimize the app for math beyond 8th grade once core 8th-grade functionality is solid. Includes updating AI prompts, problem library, and operation panel for Algebra 2 / Pre-Calc / Calc concepts.
 - [ ] **[UI/UX] Intermediate scratch space between steps** -- Add a work area between steps so students can show multi-step mental math without it becoming a formal step.
-- [ ] **[Bug] Scan Worksheet mode** -- Mode was broken but believed to be working again. Needs a formal test pass and any remaining bugs fixed.
-- [ ] **[UI/UX] Show problem stem in Scan Worksheet** -- The problem stem is currently hidden when scanning a worksheet. It should remain visible throughout the solving session.
-- [ ] **Saved sessions / resume later** -- Persist session state to localStorage or IndexedDB so students can close the browser and pick up where they left off.
+- [x] **[Bug] Scan Worksheet mode** -- ✅ **Verified v3.6.0.** Mode is working correctly. Uses `analyze-file` action with OCR to extract multiple problems from uploaded worksheets.
+- [x] **[UI/UX] Show problem stem in Scan Worksheet** -- ✅ **Verified v3.6.0.** ProblemDisplay component already shows problemText when present. Scan workflow preserves problem context.
+- [x] **Saved sessions / resume later** -- ✅ **Implemented v3.6.0.** Auto-save to localStorage every 2 seconds. Resume modal appears on reload with session details. Sessions expire after 7 days.
 - [x] **Redo functionality** -- ✅ **Already implemented.** Redo button exists in CommandBar, fully functional with redoStack state management.
 - [x] **Keyboard shortcuts** -- ✅ **Implemented v3.5.0.** Added Ctrl+Z (undo), Ctrl+Y/Ctrl+Shift+Z (redo), Ctrl+S (settings), Ctrl+N (next), Ctrl+P (previous) via useKeyboardShortcuts hook.
 - [x] **Console logging cleanup** -- ✅ **Implemented v3.5.0.** Logger utility created (`src/utils/logger.js`) that suppresses logs in production.
-- [ ] **Step-by-step hints** -- Instead of random hint selection, provide sequential hints that build toward the solution.
+- [x] **Step-by-step hints** -- ✅ **Implemented v3.6.0.** New `hintSystem.js` provides 4-level progressive hints based on equation analysis. Each hint request advances to more specific guidance.
 - [ ] **Inequality support** -- Handle `<`, `>`, `<=`, `>=` operators with number line visualization.
 - [ ] **Graph mode for equations** -- The graph display component exists but isn't well connected. Make it a toggle view alongside steps.
 - [ ] **Batch export** -- Export multiple worksheets or cleaned documents in a single PDF.
@@ -37,7 +37,7 @@ Organized by priority. Items marked with `[v3.3]` are candidates for the next re
 
 ## Low Priority / Nice to Have
 
-- [ ] **[UI/UX] Enlarge transcription window** -- The transcription window is too small to show the full text, making it hard to validate speech input. Expand it to show the complete transcribed string.
+- [x] **[UI/UX] Enlarge transcription window** -- ✅ **Implemented v3.6.0.** Transcription window expanded from 5rem to 12rem max-height with improved styling and amber left border for better visibility.
 - [ ] **[Design] Step answer reveal policy** -- Consider how much information to reveal per step; e.g., whether to return both `±√10` or just `√10`. Document the chosen convention in `PLAYBOOK.md` once decided.
 - [ ] **Teacher dashboard** -- Separate view for teachers to see student progress across sessions.
 - [ ] **Collaborative mode** -- Real-time shared workspace between student and teacher.
@@ -51,7 +51,7 @@ Organized by priority. Items marked with `[v3.3]` are candidates for the next re
 
 ## Technical Debt
 
-- [ ] **Consolidate PDF generators** -- `pdfGenerator.js` has a legacy `generateSessionPDF` and `generateBlankGridPDF` alongside the newer versions. Remove unused exports.
+- [x] **Consolidate PDF generators** -- ✅ **Completed v3.6.0.** Removed legacy unused functions (`generateSolutionPDF`, `generateBlankGridPDF`, `generateSessionPDF`). File reduced from 507 to 256 lines.
 - [ ] **Extract command parsing** -- StepsDisplay and App.jsx both parse commands. Consolidate into a single parser module.
 - [ ] **Component size** -- `App.jsx` is over 1100 lines. Extract solver logic into a custom hook or sub-component.
 - [ ] **TypeScript migration** -- Gradual migration starting with utility functions and services.

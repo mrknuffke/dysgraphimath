@@ -20,7 +20,8 @@ const CommandBar = ({
     hasNext,
     hasPrev,
     isLikelySolved,
-    onFinish
+    onFinish,
+    isOnline = true
 }) => {
     const [input, setInput] = useState("");
     const inputRef = useRef(null);
@@ -57,8 +58,8 @@ const CommandBar = ({
                         type="button"
                         className={`icon-btn voice-btn ${isRecording ? 'recording' : ''}`}
                         onClick={onVoiceToggle}
-                        title={isRecording ? "Stop Recording" : "Voice Command"}
-                        disabled={isProcessing}
+                        title={!isOnline ? "Voice requires internet" : isRecording ? "Stop Recording" : "Voice Command"}
+                        disabled={isProcessing || !isOnline}
                     >
                         <Mic size={28} />
                     </button>
@@ -105,10 +106,10 @@ const CommandBar = ({
 
                     <div className="divider-vertical"></div>
 
-                    <button type="button" className="icon-btn" onClick={onPhoto} title="Upload Image" disabled={isProcessing}>
+                    <button type="button" className="icon-btn" onClick={onPhoto} title={!isOnline ? "Image upload requires internet" : "Upload Image"} disabled={isProcessing || !isOnline}>
                         <Image size={28} />
                     </button>
-                    <button type="button" className="icon-btn" onClick={onDraw} title="Draw Step" disabled={isProcessing}>
+                    <button type="button" className="icon-btn" onClick={onDraw} title={!isOnline ? "Drawing requires internet" : "Draw Step"} disabled={isProcessing || !isOnline}>
                         <PenTool size={28} />
                     </button>
                     <button type="button" className="icon-btn" onClick={onUndo} title="Undo" disabled={!canUndo || isProcessing}>

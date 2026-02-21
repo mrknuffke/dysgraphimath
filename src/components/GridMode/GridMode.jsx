@@ -7,7 +7,7 @@ import ExportOptionsModal from '../ExportOptions/ExportOptionsModal';
 import WebcamCapture from '../WebcamCapture/WebcamCapture';
 import './GridMode.css';
 
-const GridMode = ({ studentName }) => {
+const GridMode = ({ studentName, isOnline = true }) => {
   // Grid settings
   const [paperSize, setPaperSize] = useState('a4');
   const [gridStyle, setGridStyle] = useState('boxes');
@@ -41,6 +41,11 @@ const GridMode = ({ studentName }) => {
   const handleFile = async (file) => {
     if (!file) return;
     setError(null);
+
+    if (!isOnline) {
+      setError('Worksheet maker requires internet connection. Please go online to process problem sets.');
+      return;
+    }
 
     const MAX_MB = 20;
     if (file.size > MAX_MB * 1024 * 1024) {

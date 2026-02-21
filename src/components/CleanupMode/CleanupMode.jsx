@@ -8,7 +8,7 @@ import ExportOptionsModal from '../ExportOptions/ExportOptionsModal';
 import WebcamCapture from '../WebcamCapture/WebcamCapture';
 import './CleanupMode.css';
 
-const CleanupMode = ({ studentName = '' }) => {
+const CleanupMode = ({ studentName = '', isOnline = true }) => {
   const [phase, setPhase] = useState('upload'); // 'upload' | 'processing' | 'review'
   const [originalImage, setOriginalImage] = useState(null);
   const [imageDataUrl, setImageDataUrl] = useState(null); // full data URL for PDF embedding
@@ -34,6 +34,11 @@ const CleanupMode = ({ studentName = '' }) => {
   const handleFile = async (file) => {
     if (!file) return;
     setError(null);
+
+    if (!isOnline) {
+      setError('OCR requires internet connection. Please go online to process handwriting.');
+      return;
+    }
 
     const MAX_MB = 20;
     if (file.size > MAX_MB * 1024 * 1024) {

@@ -5,7 +5,7 @@ import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
 import WebcamCapture from '../WebcamCapture/WebcamCapture';
 
-const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
+const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) => {
     // State
     const [magicInput, setMagicInput] = React.useState("");
     const [nameInput, setNameInput] = React.useState(() => localStorage.getItem("studentName") || "");
@@ -175,7 +175,8 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
                     <button
                         className={`mic-icon-btn ${isRecording ? 'recording' : ''}`}
                         onClick={handleMicClick}
-                        title={isRecording ? "Stop Recording" : "Speak"}
+                        title={!isOnline ? "Voice requires internet" : isRecording ? "Stop Recording" : "Speak"}
+                        disabled={!isOnline}
                     >
                         <Mic size={20} />
                     </button>
@@ -186,10 +187,11 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
                     className="primary-btn full-width"
                     style={{ marginTop: '1rem', padding: '1rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}
                     onClick={handleMagicSubmit}
-                    disabled={!magicInput.trim() || isProcessing}
+                    disabled={!magicInput.trim() || isProcessing || !isOnline}
+                    title={!isOnline ? "AI problem generation requires internet" : ""}
                 >
                     {isProcessing ? <Sparkles size={20} className="spin" /> : <Rocket size={20} />}
-                    <span>Start Working</span>
+                    <span>Start Working{!isOnline ? " (Offline)" : ""}</span>
                 </button>
                 {isProcessing && <div className="processing-indicator">Setting up your problem...</div>}
                 {statusMessage && <div className="status-message">{statusMessage}</div>}

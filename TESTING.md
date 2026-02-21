@@ -14,6 +14,18 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] Each mode card navigates to the correct mode
 - [ ] PWA install prompt appears (on supported browsers)
 
+## Offline Mode (v3.6.0)
+
+- [ ] Disconnect from internet - orange offline banner appears at top
+- [ ] Banner shows clear message about offline mode and what's available
+- [ ] Voice button disabled with tooltip "Voice requires internet"
+- [ ] Image upload disabled with tooltip "Image upload requires internet"
+- [ ] Draw button disabled with tooltip "Drawing requires internet"
+- [ ] Magic Start disabled with tooltip "AI problem generation requires internet"
+- [ ] Local math operations (add, subtract, multiply, divide, etc.) still work offline
+- [ ] Reconnect to internet - offline banner disappears automatically
+- [ ] All features re-enable when back online
+
 ## Mode 1: Clean Up My Work
 
 ### Upload Phase
@@ -42,7 +54,7 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 ## Mode 2: Solve Step-by-Step
 
 ### Session Setup
-- [ ] "Ready to Work?" modal appears on entering solver mode
+- [ ] "Ready to Work?" modal appears on entering solver mode (unless resuming)
 - [ ] Student name input pre-fills from localStorage
 - [ ] Magic Start: typing a topic description (e.g., "algebra word problems") generates an AI problem
 - [ ] Magic Start: typing an equation directly (e.g., "2x + 5 = 15") loads it as a custom problem
@@ -54,6 +66,20 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] X button closes the modal and returns to home (when no problem loaded)
 - [ ] Multi-problem detection: uploading a worksheet with multiple equations queues them
 
+### Session Resume (v3.6.0)
+- [ ] Complete a partial session and close the app
+- [ ] Reopen the app and enter Solve mode
+- [ ] Resume modal appears showing session details
+- [ ] Session timestamp shows "X minutes/hours/days ago"
+- [ ] Progress summary shows "X of Y problems completed"
+- [ ] Current problem name displays
+- [ ] Steps completed count displays
+- [ ] "Resume Session" button restores all state (problem, queue, steps, visual settings)
+- [ ] "Start Fresh" button clears saved session and starts new
+- [ ] Cancel button closes modal and shows setup
+- [ ] Session auto-saves every 2 seconds while working
+- [ ] Sessions older than 7 days are automatically cleared
+
 ### Solving Workspace
 - [ ] Problem header shows topic, subtopic, and problem text
 - [ ] Initial equation displays in the steps area
@@ -62,6 +88,21 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] Click-to-select: tapping an equation term shows contextual actions
 - [ ] Step editing: clicking a step equation or description opens inline edit
 - [ ] Voice input records and executes math commands
+- [ ] Voice transcription window shows enlarged (12rem height) with amber border
+- [ ] Transcription text is readable and scrollable if long
+
+### Hints & Tutoring (v3.6.0)
+- [ ] Open tutor modal with greeting message
+- [ ] "Get Hint" button appears in hint shortcuts section
+- [ ] Click "Get Hint" - receive Level 0 hint (gentle nudge)
+- [ ] Click "Get Hint" again - receive Level 1 hint (more direction)
+- [ ] Click "Get Hint" again - receive Level 2 hint (specific action)
+- [ ] Click "Get Hint" again - receive Level 3 hint (detailed instruction)
+- [ ] Each hint level shows appropriate indicator message
+- [ ] Type "I'm stuck" - receives structured hint instead of AI response
+- [ ] Ask a specific question - receives AI tutor response
+- [ ] Hints analyze current equation state correctly
+- [ ] Hints suggest appropriate next step based on equation structure
 
 ### Operations (verify each works without errors)
 - [ ] Add both sides (e.g., "add 5")
@@ -74,8 +115,14 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] Factor
 - [ ] Explicit solve (e.g., typing "x = 5")
 
-### Navigation
+### Navigation & Keyboard Shortcuts
 - [ ] Undo removes the last step
+- [ ] Redo button restores undone step
+- [ ] Ctrl+Z triggers undo
+- [ ] Ctrl+Y or Ctrl+Shift+Z triggers redo
+- [ ] Ctrl+S opens settings modal
+- [ ] Ctrl+N goes to next problem
+- [ ] Ctrl+P goes to previous problem
 - [ ] "Mark Solved" marks problem complete and shows completion modal
 - [ ] Next problem advances to the next queued problem
 - [ ] Previous problem goes back to the last visited problem
@@ -153,5 +200,28 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] No API key: app shows fallback problem instead of crashing
 - [ ] Network failure during AI call: error message displays, app remains usable
 - [ ] Invalid file upload: error message displays
+- [ ] File size >20MB: toast error message appears
 - [ ] HEIC conversion failure: error message with suggestion to convert manually
+- [ ] OCR failure in Cleanup Mode: moves to review phase with empty textarea for manual entry
 - [ ] Console: no unhandled promise rejections or React warnings in normal use
+
+## Toast Notifications (v3.5.0)
+
+- [ ] Success toasts appear green with checkmark
+- [ ] Error toasts appear red with alert icon
+- [ ] Warning toasts appear orange
+- [ ] Info toasts appear blue
+- [ ] Toasts auto-dismiss after timeout
+- [ ] Multiple toasts stack vertically
+- [ ] Toast close button works
+- [ ] No blocking alert() dialogs appear anywhere
+
+## Webcam Capture (v3.5.0)
+
+- [ ] Desktop: "Take Photo" opens webcam preview modal
+- [ ] Camera preview shows live feed
+- [ ] Flip camera button works (if multiple cameras)
+- [ ] Capture button takes photo and closes modal
+- [ ] Cancel button closes modal without capture
+- [ ] Mobile: "Take Photo" opens native camera (no modal)
+- [ ] Webcam unavailable: falls back to file picker gracefully
