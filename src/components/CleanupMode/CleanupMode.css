@@ -95,8 +95,13 @@
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Review Phase - Side by Side */
@@ -166,8 +171,15 @@
 }
 
 @keyframes pulse-mic {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.6;
+  }
 }
 
 .cleanup-image-container {
@@ -206,6 +218,11 @@
   outline: none;
   border-color: var(--accent-primary);
   box-shadow: 0 0 0 3px rgba(51, 154, 240, 0.25);
+}
+
+/* Make text selection amber-colored to match correction toolbar theme */
+.cleanup-editor::selection {
+  background: rgba(245, 158, 11, 0.35);
 }
 
 /* Actions */
@@ -280,4 +297,135 @@
   .cleanup-drop-zone {
     padding: 2rem 1.5rem;
   }
+}
+
+/* ── Fix Selection Toolbar ───────────────────────────────────────────────── */
+.cleanup-correction-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.5rem;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 10px;
+  animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cleanup-correction-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #b45309;
+}
+
+/* Full selected-text preview — shows everything, scrollable */
+.cleanup-correction-preview {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.85rem;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 80px;
+  overflow-y: auto;
+  line-height: 1.4;
+}
+
+.cleanup-correction-controls {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.cleanup-correction-input {
+  flex: 1;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.cleanup-correction-input:focus {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+}
+
+.cleanup-correction-mic,
+.cleanup-correction-apply,
+.cleanup-correction-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0 0.75rem;
+  height: 34px;
+  white-space: nowrap;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.cleanup-correction-mic:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.cleanup-correction-mic.recording {
+  background: rgba(250, 82, 82, 0.1);
+  border-color: var(--error);
+  color: var(--error);
+  animation: pulse-mic 1.5s infinite;
+}
+
+.cleanup-correction-apply {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #fff;
+}
+
+.cleanup-correction-apply:hover:not(:disabled) {
+  background: #d97706;
+  border-color: #d97706;
+}
+
+.cleanup-correction-apply:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cleanup-correction-cancel:hover {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.cleanup-editor.has-selection {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.15);
 }

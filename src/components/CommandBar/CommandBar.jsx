@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Mic, Image, PenTool, Loader2, Settings, RotateCcw, ArrowRight, CheckCircle, FileText, Calculator } from 'lucide-react';
+import { Send, Mic, Image, PenTool, Loader2, Settings, RotateCcw, RotateCw, ArrowRight, CheckCircle, FileText, Calculator } from 'lucide-react';
 import './CommandBar.css';
 
 const CommandBar = ({
@@ -12,6 +12,8 @@ const CommandBar = ({
     onShowOperations,
     onUndo,
     canUndo,
+    onRedo,
+    canRedo,
     onNext,
     onPrev,
     onMarkSolved,
@@ -111,6 +113,9 @@ const CommandBar = ({
                     </button>
                     <button type="button" className="icon-btn" onClick={onUndo} title="Undo" disabled={!canUndo || isProcessing}>
                         <RotateCcw size={28} />
+                    </button>
+                    <button type="button" className="icon-btn" onClick={onRedo} title="Redo" disabled={!canRedo || isProcessing}>
+                        <RotateCw size={28} />
                     </button>
                 </div>
             </form>

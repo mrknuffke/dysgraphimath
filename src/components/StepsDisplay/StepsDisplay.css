@@ -229,12 +229,19 @@
 }
 
 .step-transcript {
-    font-size: 0.85rem;
-    color: var(--text-tertiary);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
     font-style: italic;
-    margin-top: 0.25rem;
+    margin-top: 0.4rem;
+    padding: 0.35rem 0.75rem;
     padding-left: 1.2rem;
-    /* Indent slightly under the arrow */
+    max-height: 5rem;
+    overflow-y: auto;
+    background: var(--bg-secondary);
+    border-left: 2px solid var(--border-color);
+    border-radius: 0 4px 4px 0;
+    word-break: break-word;
+    line-height: 1.5;
 }
 
 @keyframes popIn {

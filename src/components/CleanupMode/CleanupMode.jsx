@@ -1,6 +1,6 @@
-import { useState, useRef, useEffect } from 'react';
-import { Upload, Copy, FileDown, Loader2, AlertCircle, Mic, Camera } from 'lucide-react';
-import { cleanupHandwriting } from '../../services/geminiService';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { Upload, Copy, FileDown, Loader2, AlertCircle, Mic, Camera, Wand2, Check, X } from 'lucide-react';
+import { cleanupHandwriting, applyCleanupCorrection } from '../../services/geminiService';
 import { generateCleanupPDF } from '../../utils/pdfGenerator';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
@@ -10,12 +10,20 @@ import './CleanupMode.css';
 const CleanupMode = ({ studentName = '' }) => {
   const [phase, setPhase] = useState('upload'); // 'upload' | 'processing' | 'review'
   const [originalImage, setOriginalImage] = useState(null);
+  const [imageDataUrl, setImageDataUrl] = useState(null); // full data URL for PDF embedding
   const [cleanedText, setCleanedText] = useState('');
   const [error, setError] = useState(null);
   const [copyFeedback, setCopyFeedback] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [showExportOptions, setShowExportOptions] = useState(false);
+
+  // Correction toolbar state
+  const [selection, setSelection] = useState({ start: 0, end: 0, text: '' });
+  const [correctionInput, setCorrectionInput] = useState('');
+  const [isApplyingCorrection, setIsApplyingCorrection] = useState(false);
+  const [correctionRecording, setCorrectionRecording] = useState(false);
+
   const fileInputRef = useRef(null);
   const cameraInputRef = useRef(null);
   const textareaRef = useRef(null);
@@ -24,6 +32,13 @@ const CleanupMode = ({ studentName = '' }) => {
   const handleFile = async (file) => {
     if (!file) return;
     setError(null);
+
+    const MAX_MB = 20;
+    if (file.size > MAX_MB * 1024 * 1024) {
+      setError(`File too large (max ${MAX_MB}MB). Please compress or crop your image.`);
+      return;
+    }
+
 
     let processBlob = file;
     let mimeType = file.type || 'image/jpeg';
@@ -41,14 +56,14 @@ const CleanupMode = ({ studentName = '' }) => {
       }
     }
 
-    // Use object URL for fast image display
     const displayUrl = URL.createObjectURL(processBlob);
     setOriginalImage(displayUrl);
 
-    // Read base64 for Gemini API
     const reader = new FileReader();
     reader.onloadend = () => {
-      const base64 = reader.result.replace(/^data:.+;base64,/, '');
+      const dataUrl = reader.result; // keep full data URL for PDF
+      const base64 = dataUrl.replace(/^data:.+;base64,/, '');
+      setImageDataUrl(dataUrl);
       processCleanup(base64, mimeType);
     };
     reader.readAsDataURL(processBlob);
@@ -99,16 +114,13 @@ const CleanupMode = ({ studentName = '' }) => {
     }
   };
 
-  const handleExportPDF = () => {
-    setShowExportOptions(true);
-  };
+  const handleExportPDF = () => setShowExportOptions(true);
 
   const handleExportConfirm = ({ studentName: name, topic }) => {
     setShowExportOptions(false);
-    generateCleanupPDF(cleanedText, name, topic);
+    generateCleanupPDF(cleanedText, name, topic, imageDataUrl);
   };
 
-  // Revoke object URLs on cleanup
   useEffect(() => {
     return () => {
       if (originalImage && originalImage.startsWith('blob:')) {
@@ -123,10 +135,86 @@ const CleanupMode = ({ studentName = '' }) => {
     }
     setPhase('upload');
     setOriginalImage(null);
+    setImageDataUrl(null);
     setCleanedText('');
     setError(null);
+    setSelection({ start: 0, end: 0, text: '' });
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
+
+  // ── Selection tracking ─────────────────────────────────────────────────────
+
+  const handleTextareaSelect = useCallback(() => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    if (start !== end) {
+      setSelection({ start, end, text: ta.value.substring(start, end) });
+    } else {
+      setSelection({ start, end, text: '' });
+    }
+  }, []);
+
+  const clearSelection = useCallback(() => {
+    setSelection({ start: 0, end: 0, text: '' });
+    setCorrectionInput('');
+  }, []);
+
+  // ── Apply AI correction to selected text ───────────────────────────────────
+
+  const applyCorrection = async (instruction) => {
+    if (!instruction.trim() || !selection.text) return;
+    setIsApplyingCorrection(true);
+    setError(null);
+    try {
+      const { correctedSelection } = await applyCleanupCorrection(
+        cleanedText,
+        selection.text,
+        instruction
+      );
+      // Splice the correction back in
+      const before = cleanedText.substring(0, selection.start);
+      const after = cleanedText.substring(selection.end);
+      const newText = before + correctedSelection + after;
+      setCleanedText(newText);
+      clearSelection();
+    } catch (err) {
+      setError(err.message || 'Correction failed. Please try again.');
+    } finally {
+      setIsApplyingCorrection(false);
+    }
+  };
+
+  // ── Correction toolbar mic ─────────────────────────────────────────────────
+
+  const handleCorrectionMic = async () => {
+    if (correctionRecording) {
+      setCorrectionRecording(false);
+      const blob = await stopRecording();
+      if (blob && blob.size > 0) {
+        setIsApplyingCorrection(true);
+        try {
+          const { transcribeAudio } = await import('../../services/operationParser');
+          const result = await transcribeAudio(blob);
+          if (result.error) {
+            setError('Transcription error: ' + result.error);
+            setIsApplyingCorrection(false);
+          } else if (result.text) {
+            await applyCorrection(result.text);
+          }
+        } catch (err) {
+          setError('Transcription error: ' + err.message);
+          setIsApplyingCorrection(false);
+        }
+      }
+    } else {
+      setCorrectionRecording(true);
+      await startRecording();
+    }
+  };
+
+  // ── Main mic (no selection) — insert at cursor ─────────────────────────────
 
   const handleMicClick = async () => {
     if (isRecording) {
@@ -174,7 +262,7 @@ const CleanupMode = ({ studentName = '' }) => {
     }
   };
 
-  // Upload phase
+  // ─── Upload phase ────────────────────────────────────────────────────────────
   if (phase === 'upload') {
     return (
       <div className="cleanup-container">
@@ -221,7 +309,7 @@ const CleanupMode = ({ studentName = '' }) => {
     );
   }
 
-  // Processing phase
+  // ─── Processing phase ────────────────────────────────────────────────────────
   if (phase === 'processing') {
     return (
       <div className="cleanup-container">
@@ -234,7 +322,9 @@ const CleanupMode = ({ studentName = '' }) => {
     );
   }
 
-  // Review phase (side-by-side)
+  // ─── Review phase ────────────────────────────────────────────────────────────
+  const hasSelection = selection.text.length > 0;
+
   return (
     <div className="cleanup-container">
       <div className="cleanup-compare">
@@ -248,22 +338,78 @@ const CleanupMode = ({ studentName = '' }) => {
         <div className="cleanup-panel cleanup-cleaned">
           <div className="cleanup-panel-header">
             <h3>Cleaned Up Version</h3>
-            <button
-              className={`cleanup-mic-btn ${isRecording ? 'recording' : ''}`}
-              onClick={handleMicClick}
-              disabled={isTranscribing}
-              title={isRecording ? 'Stop recording' : isTranscribing ? 'Transcribing...' : 'Dictate corrections'}
-            >
-              <Mic size={18} />
-              {isRecording && <span className="cleanup-mic-label">Listening...</span>}
-              {isTranscribing && <span className="cleanup-mic-label">Transcribing...</span>}
-            </button>
+            {/* Main mic — only shown when nothing is selected */}
+            {!hasSelection && (
+              <button
+                className={`cleanup-mic-btn ${isRecording ? 'recording' : ''}`}
+                onClick={handleMicClick}
+                disabled={isTranscribing}
+                title={isRecording ? 'Stop recording' : isTranscribing ? 'Transcribing...' : 'Dictate corrections'}
+              >
+                <Mic size={18} />
+                {isRecording && <span className="cleanup-mic-label">Listening...</span>}
+                {isTranscribing && <span className="cleanup-mic-label">Transcribing...</span>}
+              </button>
+            )}
           </div>
+
+          {/* Fix selection toolbar — shown only when text is selected */}
+          {hasSelection && (
+            <div className="cleanup-correction-bar">
+              <div className="cleanup-correction-label">
+                <Wand2 size={14} />
+                <span>Fix selected text:</span>
+              </div>
+              <div className="cleanup-correction-preview">
+                {selection.text}
+              </div>
+              <div className="cleanup-correction-controls">
+                <input
+                  className="cleanup-correction-input"
+                  type="text"
+                  placeholder="Type correction instruction…"
+                  value={correctionInput}
+                  onChange={(e) => setCorrectionInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && applyCorrection(correctionInput)}
+                  disabled={isApplyingCorrection || correctionRecording}
+                  autoFocus
+                />
+                <button
+                  className={`cleanup-correction-mic ${correctionRecording ? 'recording' : ''}`}
+                  onClick={handleCorrectionMic}
+                  disabled={isApplyingCorrection}
+                >
+                  <Mic size={14} />
+                  {correctionRecording ? 'Stop' : 'Speak'}
+                </button>
+                <button
+                  className="cleanup-correction-apply"
+                  onClick={() => applyCorrection(correctionInput)}
+                  disabled={isApplyingCorrection || !correctionInput.trim()}
+                >
+                  {isApplyingCorrection ? <Loader2 size={14} className="spinner" /> : <Check size={14} />}
+                  {isApplyingCorrection ? 'Fixing…' : 'Fix it'}
+                </button>
+                <button
+                  className="cleanup-correction-cancel"
+                  onClick={clearSelection}
+                  disabled={isApplyingCorrection}
+                >
+                  <X size={14} />
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+
           <textarea
             ref={textareaRef}
-            className="cleanup-editor"
+            className={`cleanup-editor ${hasSelection ? 'has-selection' : ''}`}
             value={cleanedText}
             onChange={(e) => setCleanedText(e.target.value)}
+            onSelect={handleTextareaSelect}
+            onMouseUp={handleTextareaSelect}
+            onKeyUp={handleTextareaSelect}
           />
         </div>
       </div>

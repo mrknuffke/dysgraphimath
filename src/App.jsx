@@ -43,6 +43,7 @@ function App() {
   const [currentProblem, setCurrentProblem] = useState(null);
   const [problemQueue, setProblemQueue] = useState([]);
   const [steps, setSteps] = useState([]);
+  const [redoStack, setRedoStack] = useState([]);
 
   // Ref to track queue for event handlers to avoid stale closures
   const queueRef = useRef(problemQueue);
@@ -708,6 +709,7 @@ function App() {
 
       const newSteps = [...steps, newStep];
       setSteps(newSteps);
+      setRedoStack([]); // clear redo whenever a new step is added
       setCurrentEquation(result.newEquation);
 
       if (checkSolved(result.newEquation, currentProblem?.solution)) {
@@ -741,18 +743,30 @@ function App() {
 
   function undoLastStep() {
     if (steps.length === 0) return;
-
+    const removed = steps[steps.length - 1];
     const newSteps = steps.slice(0, -1);
+    setRedoStack(prev => [...prev, removed]);
     setSteps(newSteps);
-
     if (newSteps.length === 0) {
       setCurrentEquation(currentProblem.initialEquation);
     } else {
       setCurrentEquation(newSteps[newSteps.length - 1].equation);
     }
-
     setIsSolved(false);
     setShowCompletionModal(false);
+  }
+
+  function redoStep() {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    setRedoStack(prev => prev.slice(0, -1));
+    const newSteps = [...steps, next];
+    setSteps(newSteps);
+    setCurrentEquation(next.equation);
+    // Re-check solved state after redo
+    if (checkSolved(next.equation, currentProblem?.solution)) {
+      setIsSolved(true);
+    }
   }
 
   function resetProblem() {
@@ -1045,6 +1059,8 @@ function App() {
                   onShowOperations={() => setShowOperationPanel(true)}
                   onUndo={undoLastStep}
                   canUndo={steps.length > 0}
+                  onRedo={redoStep}
+                  canRedo={redoStack.length > 0}
                   onNext={handleNextProblem}
                   onPrev={handlePrevProblem}
                   onMarkSolved={handleManualComplete}

@@ -364,3 +364,41 @@ Output ONLY the cleaned text. No preamble, no explanation, no commentary.`;
         throw new Error('Failed to clean up handwriting. Please try again.');
     }
 };
+
+/**
+ * Applies a student's correction instruction to a selected portion of cleanup text.
+ * Only the selected range is modified; the rest of the document is preserved.
+ *
+ * @param {string} fullText       - The complete current cleaned text
+ * @param {string} selectedText   - The highlighted substring the student wants to fix
+ * @param {string} instruction    - The student's correction (typed or transcribed)
+ * @returns {Promise<{ correctedSelection: string }>}
+ */
+export const applyCleanupCorrection = async (fullText, selectedText, instruction) => {
+    if (!model) throw new Error('Gemini not initialized.');
+
+    const prompt = `A student is reviewing their OCR-cleaned handwritten work and wants to correct a specific section.
+
+Full document (for context only — do NOT modify it):
+"""
+${fullText}
+"""
+
+Selected text to correct:
+"""
+${selectedText}
+"""
+
+Student's correction instruction: "${instruction}"
+
+Apply the correction to the selected text ONLY. Return ONLY the corrected replacement for the selected portion — no extra commentary, no explanation, no surrounding text from the document.`;
+
+    try {
+        const result = await model.generateContent(prompt);
+        const correctedSelection = result.response.text().trim();
+        return { correctedSelection };
+    } catch (error) {
+        console.error('Cleanup correction error:', error);
+        throw new Error('Could not apply correction. Please try again.');
+    }
+};

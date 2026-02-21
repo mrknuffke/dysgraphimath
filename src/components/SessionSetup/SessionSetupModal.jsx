@@ -69,6 +69,12 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
     const handleFile = async (file) => {
         if (!file) return;
 
+        const MAX_MB = 20;
+        if (file.size > MAX_MB * 1024 * 1024) {
+            setStatusMessage(`File too large (max ${MAX_MB}MB). Please compress or crop your image.`);
+            return;
+        }
+
         let processBlob = file;
         let mimeType = file.type || 'image/jpeg';
 

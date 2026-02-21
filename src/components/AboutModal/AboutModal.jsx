@@ -18,17 +18,19 @@ const MODE_GUIDES = {
                     "Tap the upload zone or drag a photo/scan of your handwritten work",
                     "Wait a few seconds while AI reads your handwriting",
                     "Review the cleaned text side-by-side with your original",
-                    "Edit anything the AI got wrong in the text box",
-                    "Copy the text to your clipboard or export as a PDF"
+                    "To fix a mistake: highlight the text you want changed, then type or speak a correction in the toolbar that appears",
+                    "Or edit freely in the text box without selecting — the mic inserts spoken text at your cursor",
+                    "Copy the text to your clipboard or export as a two-column PDF (image + cleaned text)"
                 ]
             },
             {
                 heading: "Tips",
                 steps: [
                     "Works best with clear photos in good lighting",
-                    "Supports photos (JPG, PNG) and scanned PDFs",
+                    "Supports photos (JPG, PNG, HEIC) and scanned PDFs up to 20 MB",
                     "Crossed-out work appears with strikethrough so you can see changes",
-                    "Diagrams are described in [brackets]"
+                    "Diagrams are described in [brackets]",
+                    "Highlight any text to use the AI 'Fix selection' toolbar for targeted corrections"
                 ]
             }
         ]
@@ -46,7 +48,7 @@ const MODE_GUIDES = {
                 heading: "Getting Started",
                 steps: [
                     "Type or speak a problem (e.g. \"2x + 5 = 15\")",
-                    "Upload a photo of problems to load them in batch",
+                    "Upload a photo of problems (up to 20 MB) to load them in batch",
                     "Describe a topic (e.g. \"algebra word problems\") to generate practice problems"
                 ]
             },
@@ -54,10 +56,9 @@ const MODE_GUIDES = {
                 heading: "Solving",
                 steps: [
                     "Type commands like \"subtract 5\" or \"divide by 2\" in the command bar",
-                    "Use voice input to speak your commands",
+                    "Use voice input — say \"take the square root of both sides\" or \"factor the equation\"",
                     "Open the Operations panel for clickable math operations",
-                    "Drag terms in the equation to rearrange",
-                    "Use Undo to go back a step if you make a mistake"
+                    "Use Undo (↺) to go back a step, Redo (↻) to restore it"
                 ]
             },
             {

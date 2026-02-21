@@ -252,62 +252,113 @@ export const generateSessionPDF = (problems, studentName, topic = '') => {
  * @param {string} cleanedText - The cleaned digital text
  * @param {string} studentName - Student name (optional)
  */
-export const generateCleanupPDF = (cleanedText, studentName = '', topic = '') => {
-    const doc = new jsPDF();
-    const pageWidth = doc.internal.pageSize.getWidth();
-    let yPos = 20;
+export const generateCleanupPDF = (cleanedText, studentName = '', topic = '', imageDataUrl = null) => {
+    // Landscape A4 gives two comfortable columns
+    const doc = new jsPDF({ orientation: 'landscape' });
+    const pageW = doc.internal.pageSize.getWidth();  // 297mm
+    const pageH = doc.internal.pageSize.getHeight(); // 210mm
+    const margin = 12;
+    const colGap = 8;
 
-    // Header
-    doc.setFontSize(22);
+    // ── Header ────────────────────────────────────────────────────────────────
+    let headerY = margin;
+    doc.setFontSize(16);
     doc.setTextColor(51, 154, 240);
-    doc.text('DysgraphiMath - Work Cleanup', pageWidth / 2, yPos, { align: 'center' });
-    yPos += 10;
+    doc.text('DysgraphiMath – Work Cleanup', pageW / 2, headerY, { align: 'center' });
+    headerY += 7;
 
     if (topic) {
-        doc.setFontSize(13);
+        doc.setFontSize(11);
         doc.setTextColor(80);
-        doc.text(topic, pageWidth / 2, yPos, { align: 'center' });
-        yPos += 8;
-    }
-    yPos += 2;
-
-    if (studentName) {
-        doc.setFontSize(14);
-        doc.setTextColor(0);
-        doc.text(`Student: ${studentName}`, 20, yPos);
-        yPos += 10;
+        doc.text(topic, pageW / 2, headerY, { align: 'center' });
+        headerY += 5;
     }
 
-    const today = new Date().toLocaleString();
-    doc.setFontSize(10);
-    doc.setTextColor(100);
-    doc.text(`Date: ${today}`, 20, yPos);
-    yPos += 15;
+    const metaParts = [];
+    if (studentName) metaParts.push(`Student: ${studentName}`);
+    metaParts.push(`Date: ${new Date().toLocaleDateString()}`);
+    doc.setFontSize(9);
+    doc.setTextColor(130);
+    doc.text(metaParts.join('   |   '), pageW / 2, headerY, { align: 'center' });
+    headerY += 5;
 
-    // Cleaned text content
-    doc.setFontSize(12);
-    doc.setTextColor(0);
-    doc.setFont('helvetica', 'normal');
+    // Divider
+    doc.setDrawColor(200);
+    doc.setLineWidth(0.4);
+    doc.line(margin, headerY, pageW - margin, headerY);
+    headerY += 4;
 
-    const splitText = doc.splitTextToSize(cleanedText, pageWidth - 40);
-    splitText.forEach((line) => {
-        if (yPos > 270) {
-            doc.addPage();
-            yPos = 20;
+    // ── Column layout ─────────────────────────────────────────────────────────
+    const contentH = pageH - headerY - margin - 8; // leave footer room
+
+    if (imageDataUrl) {
+        // Two columns: image left (45%), text right (55%)
+        const imgColW = (pageW - margin * 2 - colGap) * 0.45;
+        const txtColX = margin + imgColW + colGap;
+        const txtColW = pageW - txtColX - margin;
+
+        // Left: image
+        try {
+            doc.addImage(imageDataUrl, margin, headerY, imgColW, contentH, undefined, 'FAST');
+        } catch (e) {
+            // If image fails, just leave the column blank with a label
+            doc.setFontSize(9);
+            doc.setTextColor(180);
+            doc.text('[Original image not available]', margin + imgColW / 2, headerY + contentH / 2, { align: 'center' });
         }
-        doc.text(line, 20, yPos);
-        yPos += 7;
-    });
+
+        // Column separator
+        doc.setDrawColor(220);
+        doc.setLineWidth(0.3);
+        doc.line(margin + imgColW + colGap / 2, headerY, margin + imgColW + colGap / 2, headerY + contentH);
+
+        // Right: cleaned text
+        doc.setFontSize(10);
+        doc.setTextColor(0);
+        doc.setFont('helvetica', 'normal');
+        const lineH = 5.5;
+        const splitText = doc.splitTextToSize(cleanedText, txtColW);
+        let yPos = headerY;
+        splitText.forEach((line) => {
+            if (yPos + lineH > headerY + contentH) {
+                doc.addPage({ orientation: 'landscape' });
+                // Repeat column header line on new page
+                doc.setDrawColor(200);
+                doc.setLineWidth(0.3);
+                doc.line(margin + imgColW + colGap / 2, margin, margin + imgColW + colGap / 2, pageH - margin - 8);
+                yPos = margin;
+            }
+            doc.text(line, txtColX, yPos);
+            yPos += lineH;
+        });
+    } else {
+        // No image — full-width text only
+        doc.setFontSize(11);
+        doc.setTextColor(0);
+        doc.setFont('helvetica', 'normal');
+        const lineH = 6;
+        const splitText = doc.splitTextToSize(cleanedText, pageW - margin * 2);
+        let yPos = headerY;
+        splitText.forEach((line) => {
+            if (yPos + lineH > pageH - margin - 8) {
+                doc.addPage({ orientation: 'landscape' });
+                yPos = margin;
+            }
+            doc.text(line, margin, yPos);
+            yPos += lineH;
+        });
+    }
 
     // Footer
-    doc.setFontSize(10);
-    doc.setTextColor(150);
-    doc.text('Generated by DysgraphiMath', pageWidth / 2, 285, { align: 'center' });
+    doc.setFontSize(8);
+    doc.setTextColor(170);
+    doc.text('Generated by DysgraphiMath', pageW / 2, pageH - 5, { align: 'center' });
 
     const namePart = studentName ? studentName.replace(/\s+/g, '_') + '_' : '';
     const topicPart = topic ? topic.replace(/\s+/g, '_') + '_' : '';
     doc.save(`DysgraphiMath_Cleanup_${namePart}${topicPart}${new Date().toISOString().slice(0, 10)}.pdf`);
 };
+
 
 // Paper dimensions in mm (jsPDF uses mm by default)
 const PAPER_SIZES = {

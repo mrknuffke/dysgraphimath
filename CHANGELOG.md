@@ -1,6 +1,30 @@
 # Changelog
 
-## [3.3.0] - 2026-02-16
+## [3.4.0] - 2026-02-21
+
+### Voice Pipeline, Clean My Work Enhancements, and Quality-of-Life Fixes
+
+#### Added
+- **AI-assisted correction in Clean My Work**: Highlight any text in the cleaned output → "Fix selected text" toolbar appears → type or speak a correction → Gemini replaces only the selected range. Existing mic-at-cursor behaviour is preserved when no text is selected.
+- **Two-column Cleanup PDF**: Export PDF now uses landscape A4 with the original student image on the left (45%) and the cleaned text on the right (55%). Falls back to full-width text if no image is available.
+- **Redo functionality**: Redo button (`↻`) added to the action bar alongside the existing Undo button. Undo pushes to a redo stack; any new operation clears it.
+- **File size validation**: Files over 20 MB are rejected at upload in both Clean My Work and Session Setup with a clear inline error message.
+- **`src/utils/debug.js`**: Gated logging utility (`log`, `warn`, `err`) — all output is suppressed in production builds.
+
+#### Changed
+- **Two-stage voice pipeline** (`operationParser.js` rewritten): Stage 1 (`transcribeAudio`) converts spoken audio to text with deterministic JavaScript math-symbol normalisation (`normalizeMathSpeech`) applied after Gemini transcription — guaranteeing "equals" → `=`, "squared" → `^2`, number words → digits, etc. Stage 2 (`parseTextIntent`) matches plain text semantically against `VALID_OPERATIONS` exported from `equationSolver.js`. Adding a new operation to `equationSolver.js` automatically makes it recognisable by voice.
+- **Transcript display** (`StepsDisplay.css`): `.step-transcript` is now taller, scrollable, and has a left-border stripe for readability.
+- **Correction toolbar labels**: "Speak / Stop", "Fix it / Fixing…", "Cancel" text labels added to icon-only buttons.
+- **Selected text preview**: Correction bar now shows the full selected text (no truncation) in an amber scrollable block.
+
+#### Fixed
+- **Operation picker z-index**: `.operation-panel-overlay` z-index raised from 100 → 1100, fixing the picker being hidden behind the action bar.
+- **Square root / factor via voice**: Both now handled by the two-stage pipeline without prompt patching.
+- **Equation transcription ("equals zero")**: `normalizeMathSpeech()` post-processing guarantees symbol conversion regardless of Gemini's instruction-following.
+
+---
+
+
 
 ### Camera Capture, Document Titles, and Export Options
 

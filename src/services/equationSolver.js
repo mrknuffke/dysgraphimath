@@ -1,5 +1,38 @@
 import * as math from 'mathjs';
 
+/**
+ * Canonical list of all supported operations.
+ * This is the single source of truth used by the voice intent parser.
+ * When adding a new operation to the switch below, add it here too.
+ */
+export const VALID_OPERATIONS = {
+    add_both_sides: "Add a number or expression to both sides",
+    subtract_both_sides: "Subtract a number or expression from both sides",
+    multiply_both_sides: "Multiply both sides by a number or expression",
+    divide_both_sides: "Divide both sides by a number or expression",
+    distribute: "Distribute / expand a product across a sum (e.g. 2(x+3) → 2x+6)",
+    combine_like_terms: "Combine like terms on each side",
+    simplify: "Simplify both sides",
+    factor: "Factor the expression (e.g. x²+5x+6 → (x+2)(x+3))",
+    expand: "Expand / multiply out brackets",
+    square_both_sides: "Square both sides (raise to power 2)",
+    sqrt_both_sides: "Take the square root of both sides",
+    power_both_sides: "Raise both sides to a given power",
+    root_both_sides: "Take the Nth root of both sides",
+    log_both_sides: "Take the base-10 log of both sides",
+    ln_both_sides: "Take the natural log (ln) of both sides",
+    sin_both_sides: "Apply sin to both sides",
+    cos_both_sides: "Apply cos to both sides",
+    tan_both_sides: "Apply tan to both sides",
+    arcsin_both_sides: "Apply arcsin (inverse sine) to both sides",
+    arccos_both_sides: "Apply arccos (inverse cosine) to both sides",
+    arctan_both_sides: "Apply arctan (inverse tangent) to both sides",
+    solve: "Directly state the answer / solution value",
+    replace_term: "Replace a specific term or number with another value",
+};
+
+
+
 export function executeOperation(currentEquation, operation) {
     // Parse equation into left and right sides
     const [leftStr, rightStr] = currentEquation.split('=').map(s => s.trim());

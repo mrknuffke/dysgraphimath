@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Square, ArrowRight, Sparkles, Pencil, Check, X } from 'lucide-react';
 import SelectableEquation from '../EquationDisplay/SelectableEquation';
-import { transcribeCommand } from '../../services/operationParser';
+import { transcribeAudio } from '../../services/operationParser';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import { colorizeEquation } from '../../utils/colorCoder';
 import './StepsDisplay.css';
@@ -29,11 +29,9 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation, 
             setIsTranscribing(true);
             const blob = await stopRecording();
             if (blob) {
-                const text = await transcribeCommand(blob);
-                if (text) {
-                    // Heuristic: if it looks like an equation, fix formatting? 
-                    // The prompt handles "equals" -> "="
-                    setInputValue(text);
+                const result = await transcribeAudio(blob);
+                if (result.text) {
+                    setInputValue(result.text);
                 }
             }
             setIsTranscribing(false);
