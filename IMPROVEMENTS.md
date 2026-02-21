@@ -44,6 +44,7 @@ Organized by priority. Items marked with `[v3.3]` are candidates for the next re
 ## Technical Debt
 
 - [x] **Consolidate PDF generators** -- ✅ **Completed v3.6.0.** Removed legacy unused functions (`generateSolutionPDF`, `generateBlankGridPDF`, `generateSessionPDF`). File reduced from 507 to 256 lines.
-- [ ] **Extract command parsing** -- StepsDisplay and App.jsx both parse commands. Consolidate into a single parser module.
+- [x] **Unify voice and text command pipelines** -- ✅ **Completed v3.8.0.** Voice commands now use the same `handleCommand()` pipeline as text input. This eliminates the VALID_OPERATIONS bottleneck and allows voice to handle strategic intents like "set equal to zero" via the Gemini fallback. Voice input now transcribes to text, shows a toast with the transcript, then executes through the same regex + AI pipeline. Removed deprecated `parseVoiceCommand()` and `VoiceConfirmationModal`.
+- [ ] **Extract command parsing** -- StepsDisplay and App.jsx both parse commands. Consider consolidating regex patterns into a shared module (though current duplication is minimal).
 - [ ] **Component size** -- `App.jsx` is over 1100 lines. Extract solver logic into a custom hook or sub-component.
 - [ ] **TypeScript migration** -- Gradual migration starting with utility functions and services.

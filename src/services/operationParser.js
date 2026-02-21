@@ -97,14 +97,14 @@ Return ONLY the transcribed text. No explanation.`;
 
 // ─── Stage 2: Text-only semantic intent parsing ───────────────────────────────
 //
-// Goal: given plain text + the current equation, determine which mathematical
-// operation the student intended.
+// DEPRECATED: This function is no longer used in the main app flow.
+// Voice commands now use the same pipeline as text commands (handleCommand in App.jsx),
+// which includes regex parsing + Gemini fallback via executeMathStep.
 //
-// The valid operations list is derived from VALID_OPERATIONS (equationSolver.js)
-// — the single source of truth. When a new operation is added there, it is
-// automatically available here with no prompt maintenance required.
+// This function constrained voice to VALID_OPERATIONS, while text could do anything.
+// The new architecture unifies both input methods for consistency and flexibility.
 
-export async function parseTextIntent(text, currentEquation) {
+async function parseTextIntent(text, currentEquation) {
     const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
     // Build a human-readable operations reference from the canonical map
@@ -169,14 +169,19 @@ Return ONLY valid JSON:
 
 // ─── Public API ───────────────────────────────────────────────────────────────
 //
-// Combines Stage 1 + Stage 2. This is what callers use.
+// DEPRECATED: parseVoiceCommand() is no longer used.
+// Voice commands now transcribe audio, then pass the text directly to handleCommand()
+// in App.jsx, which uses the same pipeline as typed text (regex + Gemini fallback).
+//
+// This eliminates the VALID_OPERATIONS bottleneck and allows voice to handle
+// strategic intents like "set equal to zero" that previously failed.
 
-export async function parseVoiceCommand(audioBlob, currentEquation) {
+// Old function kept for reference but no longer exported
+async function parseVoiceCommand_DEPRECATED(audioBlob, currentEquation) {
     if (!genAI) {
         return { operation: null, value: null, isValid: false, reason: "Gemini API Key is missing.", transcript: "" };
     }
 
-    // Stage 1: transcribe
     const transcription = await transcribeAudio(audioBlob);
     if (transcription.error || !transcription.text) {
         return {
@@ -186,6 +191,5 @@ export async function parseVoiceCommand(audioBlob, currentEquation) {
         };
     }
 
-    // Stage 2: parse intent from plain text
     return parseTextIntent(transcription.text, currentEquation);
 }

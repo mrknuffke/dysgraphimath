@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.8.0] - 2026-02-21
+
+### Voice Command Architecture Refactor
+
+#### Changed
+- **Voice command pipeline unified with text commands**: Voice commands now use the same execution pipeline as text input. After transcription via `transcribeAudio()`, the text is passed directly to `handleCommand()` which performs regex parsing first, then falls back to Gemini's `executeMathStep()` for natural language interpretation. This eliminates the `VALID_OPERATIONS` bottleneck that prevented strategic intents like "set the equation equal to zero" from working via voice.
+- **Non-blocking transcript feedback**: Voice commands now show a success toast with "I heard: {transcript}" instead of a confirmation modal. Incorrect commands can be undone with the existing Undo button (Ctrl+Z).
+- **Removed voice confirmation modal**: `VoiceConfirmationModal` component and `pendingVoiceCommand` state removed as voice now executes immediately like text input.
+
+#### Technical
+- **Deprecated functions**: `parseVoiceCommand()` and `parseTextIntent()` in `operationParser.js` marked as deprecated with documentation explaining the new architecture. Only `transcribeAudio()` is now exported.
+- **Import cleanup**: `App.jsx` now imports `transcribeAudio` instead of `parseVoiceCommand`.
+- **Documentation updates**: `CLAUDE.md` updated with voice architecture explanation and expanded pre-commit checklist. `TESTING.md` updated with comprehensive voice command test cases including strategic intents.
+
+#### Benefits
+- Voice and text input now have identical capabilities
+- Strategic/high-level math intents ("set equal to zero", "move x to the left") work via voice
+- No need to maintain `VALID_OPERATIONS` for voice commands
+- Simpler code path: one command handler instead of two parallel systems
+- Natural undo workflow instead of blocking confirmation modals
+
+---
+
 ## [3.7.0] - 2026-02-21
 
 ### Security, Accessibility, UX, and Inequality Support

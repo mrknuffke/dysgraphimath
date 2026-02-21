@@ -91,6 +91,55 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] Voice transcription window shows enlarged (12rem height) with amber border
 - [ ] Transcription text is readable and scrollable if long
 
+### Voice Command System (v3.8.0)
+
+**Architecture Verification:**
+- [ ] Voice commands use the same execution pipeline as text commands
+- [ ] Toast appears showing "I heard: {transcript}" after each voice command
+- [ ] Voice commands execute immediately (no confirmation modal)
+- [ ] Failed voice commands can be undone with Ctrl+Z or Undo button
+
+**Basic Operations via Voice:**
+- [ ] Say "add 5" - should add 5 to both sides
+- [ ] Say "subtract 3" - should subtract 3 from both sides
+- [ ] Say "multiply by 2" - should multiply both sides by 2
+- [ ] Say "divide by 4" - should divide both sides by 4
+- [ ] Say "distribute" - should distribute/expand expressions
+- [ ] Say "combine like terms" - should combine like terms
+- [ ] Say "simplify" - should simplify both sides
+- [ ] Say "factor" - should factor the expression
+
+**Strategic Intents via Voice (NEW - these should now work):**
+- [ ] Say "set the equation equal to zero" - should move all terms to one side
+- [ ] Say "move x to the left side" - should subtract x from both sides
+- [ ] Say "move the constant to the right" - should subtract the constant appropriately
+- [ ] Say "get x by itself" - should perform appropriate isolation steps
+- [ ] Say "square both sides" - should square both sides
+- [ ] Say "take the square root of both sides" - should apply sqrt to both sides
+
+**Natural Language via Voice:**
+- [ ] Say "I want to add five to both sides" - should execute add operation
+- [ ] Say "let's divide everything by two" - should execute divide operation
+- [ ] Say "can you simplify this" - should execute simplify operation
+- [ ] Say conversational command variations - should execute via AI fallback
+
+**Error Handling:**
+- [ ] Say unintelligible phrase - should show error toast
+- [ ] Say non-math command - should show "could not understand" message
+- [ ] Microphone permission denied - should show error message
+- [ ] Offline mode - voice button should be disabled with tooltip
+
+**Transcript Accuracy:**
+- [ ] Math vocabulary: "equals", "plus", "minus", "times", "divided by"
+- [ ] Number words: "five", "ten", "twenty" convert to digits
+- [ ] Special math terms: "squared", "cubed", "square root of"
+- [ ] Mixed format: "2x plus 3" or "two x plus three"
+
+**Comparison with Text Input:**
+- [ ] Type "add 5" and say "add 5" - should produce identical results
+- [ ] Type "set equal to zero" and say "set the equation equal to zero" - should produce identical results
+- [ ] Type complex command and say equivalent - should produce identical results
+
 ### Hints & Tutoring (v3.6.0)
 - [ ] Open tutor modal with greeting message
 - [ ] "Get Hint" button appears in hint shortcuts section
@@ -105,6 +154,8 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] Hints suggest appropriate next step based on equation structure
 
 ### Operations (verify each works without errors)
+
+**Basic Operations:**
 - [ ] Add both sides (e.g., "add 5")
 - [ ] Subtract both sides (e.g., "subtract 3")
 - [ ] Multiply both sides (e.g., "multiply by 2")
@@ -114,6 +165,17 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] Simplify
 - [ ] Factor
 - [ ] Explicit solve (e.g., typing "x = 5")
+
+**Inequality Operations (v3.7.0):**
+- [ ] Start with inequality: "2x + 3 < 10"
+- [ ] Subtract 3 from both sides - inequality direction unchanged
+- [ ] Divide by 2 - inequality direction unchanged
+- [ ] Multiply both sides by -1 - inequality flips from < to >
+- [ ] Divide both sides by -2 - inequality flips appropriately
+- [ ] Operations panel shows "Inequality Operations" category
+- [ ] "Multiply by negative" operation available
+- [ ] "Divide by negative" operation available
+- [ ] All inequality symbols work: <, >, <=, >=
 
 ### Navigation & Keyboard Shortcuts
 - [ ] Undo removes the last step

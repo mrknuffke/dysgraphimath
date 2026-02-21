@@ -79,14 +79,22 @@ src/
 
 **Gemini API proxy:** The API key is never exposed client-side. All Gemini calls go through `geminiProxy.js` which POSTs to `/api/gemini`. In production, Vercel serves the serverless function at `api/gemini.js`. In local dev, a Vite plugin in `vite.config.js` intercepts `/api/gemini` and calls the SDK directly using `GEMINI_API_KEY` from `.env`.
 
+**Voice command architecture:** Voice commands use the same pipeline as text input. Audio is transcribed via `transcribeAudio()` in `operationParser.js`, then passed to `handleCommand()` which runs regex parsing first, then falls back to Gemini's `executeMathStep()` for natural language intents. This unified approach allows voice to handle strategic commands like "set equal to zero" that don't map to fixed operations.
+
 ## Before Committing
 
-1. Run `npm run build` and verify it succeeds
-2. Update `DEVELOPMENT.md` if you changed architecture or added technologies
-3. Update `ROADMAP.md` if you completed or added features
-4. Update `CHANGELOG.md` with a summary of changes
-5. Do NOT use emoji in commit messages or code
-6. Do NOT push without explicit user approval
+**IMPORTANT:** Follow this checklist exactly before every commit:
+
+1. **Run `npm run build`** and verify it succeeds with no errors
+2. **Update `DEVELOPMENT.md`** if you changed architecture or added technologies
+3. **Update `ROADMAP.md`** if you completed or added features
+4. **Update `CHANGELOG.md`** with a summary of changes (use semantic versioning)
+5. **Update `TESTING.md`** with new test cases for changed functionality
+6. **Update `CLAUDE.md`** (this file) if you changed critical patterns or added new rules
+7. **Export `TESTING.md` as PDF** using `TESTING.pdf` for distribution
+8. **Verify all documentation** references are accurate (PLAYBOOK.md, IMPROVEMENTS.md, etc.)
+9. **Do NOT use emoji** in commit messages or code
+10. **Do NOT push** without explicit user approval
 
 ## Adding New Content
 
@@ -94,6 +102,7 @@ src/
 - **Curriculum materials:** Place files in `curriculum/` directory, organized by subject. Tell Claude to analyze and integrate them.
 - **Problem types** are registered in `PLAYBOOK.md` Section 8 (Registry of Types). Update the registry when adding new types.
 - **HEIC images** are auto-converted to JPEG on upload in all modes (CleanupMode, SessionSetup, GridMode).
+- **Testing:** Update `TESTING.md` whenever functionality changes. Export as PDF before committing.
 
 ## Common Pitfalls
 

@@ -5,7 +5,6 @@ import StepsDisplay from './components/StepsDisplay/StepsDisplay'
 import OperationPanel, { OPERATIONS } from "./components/OperationPanel/OperationPanel";
 import CustomProblemModal from './components/CustomProblem/CustomProblemModal'
 import GraphDisplay from './components/GraphDisplay/GraphDisplay'
-import VoiceConfirmationModal from './components/VoiceConfirmation/VoiceConfirmationModal'
 import SessionSetupModal from './components/SessionSetup/SessionSetupModal'
 import CompletionModal from './components/CompletionModal/CompletionModal'
 import SolveModal from './components/SolveModal/SolveModal'
@@ -16,7 +15,7 @@ import CommandBar from './components/CommandBar/CommandBar'
 import FocusGuard from './components/FocusMode/FocusGuard'
 import VisualDisplay from './components/VisualDisplay/VisualDisplay';
 import { executeOperation, checkSolved } from './services/equationSolver'
-import { parseVoiceCommand } from './services/operationParser'
+import { transcribeAudio } from './services/operationParser'
 import { generateProblem } from './services/problemGenerator'
 import { generateSessionPDF } from './services/SessionManager'
 import { useAudioRecorder } from './utils/useAudioRecorder'
@@ -98,7 +97,7 @@ function App() {
   const [initialCustomMode, setInitialCustomMode] = useState("type");
 
   // Voice/Audio State
-  const [pendingVoiceCommand, setPendingVoiceCommand] = useState(null);
+  // (removed pendingVoiceCommand - voice now uses same pipeline as text)
 
   // Session Resume State
   const [showResumeModal, setShowResumeModal] = useState(false);
@@ -473,28 +472,21 @@ function App() {
 
       if (audioBlob) {
         try {
-          const result = await parseVoiceCommand(audioBlob, currentEquation);
+          // Transcribe audio to text
+          const transcription = await transcribeAudio(audioBlob);
 
-          if (result.isValid) {
-            // Execute immediately without confirmation
-            const description = `${result.operation.replace(/_/g, " ")} ${result.value || ""}`;
-
-            if (result.operation === 'solve') {
-              handleExplicitSolve(result.value, "Voice command", result.transcript);
-            } else {
-              handleManualOperation(result.operation, result.value, result.transcript);
-            }
-
-            // Show toast feedback (could be enhanced with a real toast component later)
-            const toast = document.createElement('div');
-            toast.className = 'voice-toast';
-            toast.textContent = `Executed: ${description}`;
-            document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 3000);
-
-          } else {
-            toast.error(`Could not understand: ${result.reason || "Please try again."}`);
+          if (transcription.error || !transcription.text) {
+            toast.error(transcription.error || "Could not transcribe audio.");
+            setIsProcessing(false);
+            return;
           }
+
+          // Show what was heard
+          toast.success(`I heard: "${transcription.text}"`);
+
+          // Use the same command pipeline as text input
+          await handleCommand(transcription.text);
+
         } catch (error) {
           console.error(error);
           toast.error("Error processing voice command.");
@@ -508,19 +500,6 @@ function App() {
       }
     }
   }
-
-  function confirmVoiceCommand(confirmedCommand) {
-    if (confirmedCommand) {
-      if (confirmedCommand.operation === 'solve') {
-        handleExplicitSolve(confirmedCommand.value);
-      } else {
-        handleManualOperation(confirmedCommand.operation, confirmedCommand.value);
-      }
-    }
-    setPendingVoiceCommand(null);
-  }
-
-
 
   function handleExplicitSolve(value, explanation, transcript = null) {
     if (!currentProblem) return;
@@ -1121,14 +1100,6 @@ function App() {
                 )}
 
                 {isProcessing && <div className="processing-indicator">Processing...</div>}
-
-                {pendingVoiceCommand && (
-                  <VoiceConfirmationModal
-                    command={pendingVoiceCommand}
-                    onConfirm={confirmVoiceCommand}
-                    onCancel={() => setPendingVoiceCommand(null)}
-                  />
-                )}
 
                 <CommandBar
                   onCommand={handleCommand}

@@ -103,7 +103,13 @@ Uses a `queueRef` to maintain a live reference to `problemQueue` for event handl
 ### `equationSolver.js`
 - `executeOperation(currentEquation, operation)` — Local mathjs-based step execution
 - `checkSolved(equation, expectedSolution)` — Solution verification
-- Operations: add/subtract/multiply/divide both sides, distribute, combine like terms, simplify, factor, expand, powers, roots, logs, trig
+- `VALID_OPERATIONS` — Canonical map of all supported operations (exported, used by documentation/UI)
+- Operations: add/subtract/multiply/divide both sides, distribute, combine like terms, simplify, factor, expand, powers, roots, logs, trig, inequality operations
+
+### `operationParser.js` (v3.8.0)
+- `transcribeAudio(audioBlob)` — Stage 1: Converts spoken audio to text with deterministic math-symbol normalization
+- **Architecture Note:** Voice commands no longer use a separate parsing pipeline. After transcription, the text is passed directly to `handleCommand()` in `App.jsx`, which performs regex parsing first, then falls back to Gemini's `executeMathStep()` for natural language interpretation. This unified approach allows voice to handle strategic intents like "set equal to zero" that don't map to fixed operations.
+- **Deprecated Functions:** `parseVoiceCommand()` and `parseTextIntent()` are kept for reference but no longer exported or used
 
 ### `SessionManager.js`
 - `generateSessionPDF(sessionProblems, studentName, topic)` — Compact 2-column A4 session report with optional topic header
