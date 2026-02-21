@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Stage, Layer, Circle, Line, Text, Group, Rect } from 'react-konva';
 import { MousePointer, CircleDot, Trash2, ZoomIn, ZoomOut, Check, Link } from 'lucide-react';
+import { useToast } from '../../context/ToastContext';
 
 const VisualDisplay = ({ problem, onUpdate }) => {
+    const toast = useToast();
+
     // Canvas size
     const width = window.innerWidth > 800 ? 600 : window.innerWidth - 40;
     const height = 400;
@@ -147,7 +150,7 @@ const VisualDisplay = ({ problem, onUpdate }) => {
 
     const handleCheck = () => {
         if (!problem.solutionData) {
-            alert("This problem has no auto-check data yet.");
+            toast.info("This problem has no auto-check data yet.");
             return;
         }
 
@@ -163,9 +166,9 @@ const VisualDisplay = ({ problem, onUpdate }) => {
         const correctCount = userPoints.length === expected.length;
 
         if (allFound && correctCount) {
-            alert("Correct! Great job!");
+            toast.success("Correct! Great job!");
         } else {
-            alert("Not quite. Check your coordinates.");
+            toast.error("Not quite. Check your coordinates.");
         }
     };
 

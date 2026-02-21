@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.5.0] - 2026-02-21
+
+### Major UX Improvements: Webcam, Toast Notifications, and Keyboard Shortcuts
+
+#### Added
+- **Desktop webcam capture**: "Take Photo" button now opens webcam preview modal on desktop with camera flip and capture controls. Automatically falls back to file input on mobile or when webcam is unavailable.
+- **Toast notification system**: All `alert()` calls replaced with non-blocking toast notifications (success, error, warning, info). Toasts auto-dismiss and can be manually closed.
+- **Keyboard shortcuts**:
+  - `Ctrl+Z`: Undo last step
+  - `Ctrl+Y` / `Ctrl+Shift+Z`: Redo step
+  - `Ctrl+S`: Open settings
+  - `Ctrl+N`: Next problem
+  - `Ctrl+P`: Previous problem
+- **Image rotation editor**: ImageEditor component for rotating uploaded images before processing (ready for integration).
+- **Error recovery in Cleanup Mode**: When OCR fails, users can now manually type their work instead of restarting the upload process.
+- **Logger utility** (`src/utils/logger.js`): Development-only logging wrapper that suppresses console output in production.
+
+#### Changed
+- **File size validation expanded**: 20MB limit now enforced across all upload points (SessionSetup, CleanupMode, GridMode, CustomProblemModal).
+- **WebcamCapture component**: Reusable component integrated into SessionSetup, CleanupMode, GridMode, and CustomProblemModal.
+
+---
+
 ## [3.4.0] - 2026-02-21
 
 ### Voice Pipeline, Clean My Work Enhancements, and Quality-of-Life Fixes

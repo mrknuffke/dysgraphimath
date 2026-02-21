@@ -5,6 +5,7 @@ import { generateCleanupPDF } from '../../utils/pdfGenerator';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
 import ExportOptionsModal from '../ExportOptions/ExportOptionsModal';
+import WebcamCapture from '../WebcamCapture/WebcamCapture';
 import './CleanupMode.css';
 
 const CleanupMode = ({ studentName = '' }) => {
@@ -17,6 +18,7 @@ const CleanupMode = ({ studentName = '' }) => {
   const [isDragActive, setIsDragActive] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [showExportOptions, setShowExportOptions] = useState(false);
+  const [showWebcam, setShowWebcam] = useState(false);
 
   // Correction toolbar state
   const [selection, setSelection] = useState({ start: 0, end: 0, text: '' });
@@ -76,8 +78,9 @@ const CleanupMode = ({ studentName = '' }) => {
       setCleanedText(result);
       setPhase('review');
     } catch (err) {
-      setError(err.message || 'Something went wrong. Please try again.');
-      setPhase('upload');
+      setError(err.message || 'OCR failed. You can manually type your work below instead.');
+      setPhase('review');
+      setCleanedText('');
     }
   };
 
@@ -262,6 +265,20 @@ const CleanupMode = ({ studentName = '' }) => {
     }
   };
 
+  const handleWebcamCapture = (blob) => {
+    setShowWebcam(false);
+    const file = new File([blob], 'webcam-capture.jpg', { type: 'image/jpeg' });
+    handleFile(file);
+  };
+
+  const handleTakePhoto = () => {
+    if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      setShowWebcam(true);
+    } else {
+      cameraInputRef.current?.click();
+    }
+  };
+
   // ─── Upload phase ────────────────────────────────────────────────────────────
   if (phase === 'upload') {
     return (
@@ -294,7 +311,7 @@ const CleanupMode = ({ studentName = '' }) => {
               onChange={handleFileSelect}
             />
           </div>
-          <button className="cleanup-camera-btn" onClick={() => cameraInputRef.current?.click()}>
+          <button className="cleanup-camera-btn" onClick={handleTakePhoto}>
             <Camera size={18} />
             Take Photo
           </button>
@@ -441,6 +458,13 @@ const CleanupMode = ({ studentName = '' }) => {
           studentName={studentName}
           onExport={handleExportConfirm}
           onCancel={() => setShowExportOptions(false)}
+        />
+      )}
+
+      {showWebcam && (
+        <WebcamCapture
+          onCapture={handleWebcamCapture}
+          onClose={() => setShowWebcam(false)}
         />
       )}
     </div>

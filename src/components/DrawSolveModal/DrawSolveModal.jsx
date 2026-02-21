@@ -3,11 +3,13 @@ import { Bot, RotateCcw, Trash2, X } from 'lucide-react';
 import DrawingCanvas from '../DrawingCanvas/DrawingCanvas';
 import { extractEquationFromImage } from '../../services/ocrService';
 import { colorizeEquation } from '../../utils/colorCoder';
+import { useToast } from '../../context/ToastContext';
 import './DrawSolveModal.css';
 
 const DrawSolveModal = ({ isOpen, onClose, onSolve, currentEquation }) => {
     const canvasRef = useRef(null);
     const [isProcessing, setIsProcessing] = useState(false);
+    const toast = useToast();
 
     if (!isOpen) return null;
 
@@ -19,7 +21,8 @@ const DrawSolveModal = ({ isOpen, onClose, onSolve, currentEquation }) => {
             const equation = await extractEquationFromImage(base64Data);
 
             if (!equation) {
-                alert("Could not recognize. Try writing clearly.");
+                toast.warning("Could not recognize. Try writing clearly.");
+                setIsProcessing(false);
                 return;
             }
 
@@ -27,9 +30,10 @@ const DrawSolveModal = ({ isOpen, onClose, onSolve, currentEquation }) => {
             // or a step. For now, let's pass it to onSolve which handles verification.
             onSolve(equation, "Solved via handwriting");
             canvasRef.current.clear();
+            toast.success("Handwriting recognized!");
         } catch (error) {
             console.error("Draw Solve Error:", error);
-            alert("Error recognizing handwriting.");
+            toast.error("Error recognizing handwriting.");
         } finally {
             setIsProcessing(false);
         }

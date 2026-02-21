@@ -87,6 +87,9 @@ Uses a `queueRef` to maintain a live reference to `problemQueue` for event handl
 - **`AboutModal`** — About page with per-mode user guides (clickable), beta notice, contact/ko-fi links
 - **`ErrorBoundary`** — Catches React errors gracefully
 - **`ReloadPrompt`** — PWA update notification
+- **`WebcamCapture`** — Desktop webcam preview modal with camera flip and capture (v3.5.0)
+- **`ImageEditor`** — Image rotation editor for uploaded photos (v3.5.0)
+- **`Toast` / `ToastContainer`** — Non-blocking notification system (v3.5.0)
 
 ## Services
 
@@ -125,6 +128,15 @@ Problems have a `type` (`equation`, `word`, `visual`, `system_equation`) and an 
 
 ### Visual Content
 Problems can include `visualContent` array with tables, diagrams, and images that persist through all solving steps. These are rendered by `ProblemDisplay.renderStemVisuals()`.
+
+## Contexts and Hooks (v3.5.0)
+- **`ToastContext`** — Global toast notification provider. Use `useToast()` hook to access `toast.success()`, `toast.error()`, `toast.warning()`, `toast.info()`.
+- **`useKeyboardShortcuts(shortcuts)`** — Register keyboard shortcuts. Takes array of `{ key, ctrl, shift, alt, action }` objects.
+- **`useAudioRecorder()`** — Returns `{ isRecording, startRecording, stopRecording }` for voice input.
+- **`useDarkMode()`** — Returns `{ isDarkMode, toggleDarkMode }`.
+
+## Utilities (v3.5.0)
+- **`logger.js`** — Development-only logging wrapper (`logger.log()`, `logger.error()`, `logger.warn()`) that suppresses output in production builds.
 
 ## Future Maintenance
 - **Model Upgrades:** When upgrading Gemini models, check `geminiService.js`, `intentParser.js`, and `geminiTutor.js`.

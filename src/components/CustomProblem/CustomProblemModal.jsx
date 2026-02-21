@@ -2,12 +2,15 @@ import React, { useState, useRef } from 'react';
 import { Camera, Bot, PenTool, Type, Trash2, RotateCcw } from 'lucide-react';
 import { extractEquationFromImage } from '../../services/ocrService';
 import DrawingCanvas from '../DrawingCanvas/DrawingCanvas';
+import WebcamCapture from '../WebcamCapture/WebcamCapture';
+import { useToast } from '../../context/ToastContext';
 import './CustomProblemModal.css';
 
 const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode = "type" }) => {
     const [mode, setMode] = useState(initialMode); // 'type' | 'draw'
     const [input, setInput] = useState(initialValue);
     const canvasRef = useRef(null);
+    const toast = useToast();
 
     React.useEffect(() => {
         if (initialValue) setInput(initialValue);
@@ -20,6 +23,7 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
     const [isProcessing, setIsProcessing] = useState(false);
     const [fileInputKey, setFileInputKey] = useState(0);
     const [isDragging, setIsDragging] = useState(false);
+    const [showWebcam, setShowWebcam] = useState(false);
     const fileInputRef = useRef(null);
 
     const handleDragOver = (e) => {
@@ -43,7 +47,13 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
 
     const processFile = (file) => {
         if (!file.type.startsWith('image/')) {
-            alert("Please upload an image file.");
+            toast.error("Please upload an image file.");
+            return;
+        }
+
+        const MAX_MB = 20;
+        if (file.size > MAX_MB * 1024 * 1024) {
+            toast.error(`File too large (max ${MAX_MB}MB). Please compress or crop your image.`);
             return;
         }
 
@@ -56,11 +66,12 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
                 setInput(equation);
                 setMode('type');
                 setIsProcessing(false);
+                toast.success("Image scanned successfully!");
             };
             reader.readAsDataURL(file);
         } catch (error) {
             console.error(error);
-            alert("Failed to scan image. Please try again.");
+            toast.error("Failed to scan image. Please try again.");
             setIsProcessing(false);
         }
         setFileInputKey(prev => prev + 1);
@@ -80,15 +91,17 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
             const equation = await extractEquationFromImage(base64Data);
 
             if (!equation || equation.length === 0) {
-                alert("OCR returned empty result. Please try writing larger or clearer.");
+                toast.warning("OCR returned empty result. Please try writing larger or clearer.");
+                setIsProcessing(false);
                 return;
             }
 
             setInput(equation);
-            setMode('type'); // Switch to type mode to edit/confirm
+            setMode('type');
+            toast.success("Handwriting recognized!");
         } catch (error) {
             console.error("Recognition Error:", error);
-            alert("Could not recognize handwriting. See console for details.");
+            toast.error("Could not recognize handwriting. Please try again.");
         } finally {
             setIsProcessing(false);
         }
@@ -112,6 +125,20 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
             onSubmit(customProblem);
         } else {
             console.error("onSubmit prop missing in CustomProblemModal");
+        }
+    };
+
+    const handleWebcamCapture = (blob) => {
+        setShowWebcam(false);
+        const file = new File([blob], 'webcam-capture.jpg', { type: 'image/jpeg' });
+        processFile(file);
+    };
+
+    const handleDropZoneClick = () => {
+        if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            setShowWebcam(true);
+        } else {
+            fileInputRef.current?.click();
         }
     };
 
@@ -169,10 +196,10 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
                                 onDragOver={handleDragOver}
                                 onDragLeave={handleDragLeave}
                                 onDrop={handleDrop}
-                                onClick={() => fileInputRef.current?.click()}
+                                onClick={handleDropZoneClick}
                             >
                                 <Camera size={32} />
-                                <p>Drag & Drop Image<br /><span>or Click to Upload</span></p>
+                                <p>Drag & Drop Image<br /><span>or Click to Take Photo / Upload</span></p>
                                 <input
                                     ref={fileInputRef}
                                     key={fileInputKey}
@@ -218,6 +245,13 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
                     )}
                 </div>
             </div>
+
+            {showWebcam && (
+                <WebcamCapture
+                    onCapture={handleWebcamCapture}
+                    onClose={() => setShowWebcam(false)}
+                />
+            )}
         </div>
     );
 };

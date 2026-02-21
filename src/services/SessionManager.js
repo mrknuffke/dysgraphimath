@@ -9,7 +9,7 @@ import { jsPDF } from "jspdf";
  */
 export const generateSessionPDF = (sessionProblems, studentName = "", topic = "") => {
     if (!sessionProblems || sessionProblems.length === 0) {
-        alert("No problems to include in the report.");
+        console.warn("generateSessionPDF: No problems to include in the report.");
         return;
     }
 

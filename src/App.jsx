@@ -22,6 +22,8 @@ import { generateSessionPDF } from './services/SessionManager'
 import { useAudioRecorder } from './utils/useAudioRecorder'
 import { updateProgress } from './utils/progressTracker'
 import { useDarkMode } from './utils/useDarkMode'
+import { useToast } from './context/ToastContext'
+import { useKeyboardShortcuts } from './utils/useKeyboardShortcuts'
 
 import { speakText } from './services/ttsService'
 import { extractEquation } from './services/ocrService'
@@ -95,6 +97,17 @@ function App() {
   // Custom Hooks
   const { isDarkMode, toggleDarkMode } = useDarkMode();
   const { isRecording, startRecording, stopRecording } = useAudioRecorder();
+  const toast = useToast();
+
+  // Keyboard shortcuts
+  useKeyboardShortcuts([
+    { key: 'z', ctrl: true, shift: false, alt: false, action: () => undoLastStep() },
+    { key: 'y', ctrl: true, shift: false, alt: false, action: () => redoStep() },
+    { key: 'z', ctrl: true, shift: true, alt: false, action: () => redoStep() },
+    { key: 's', ctrl: true, shift: false, alt: false, action: () => setShowSettings(true) },
+    { key: 'n', ctrl: true, shift: false, alt: false, action: () => handleNextProblem() },
+    { key: 'p', ctrl: true, shift: false, alt: false, action: () => handlePrevProblem() },
+  ]);
 
   // --- Helpers ---
 
@@ -310,7 +323,7 @@ function App() {
               setShowCustomProblem(true);
             }
           } catch (error) {
-            alert("Could not analyze file. Please try again or type manually.");
+            toast.error("Could not analyze file. Please try again or type manually.");
             console.error(error);
             setInitialCustomValue("");
             setShowCustomProblem(true);
@@ -359,7 +372,7 @@ function App() {
             loadProblem(problem);
           } catch (err) {
             console.error("AI Gen Error:", err);
-            alert("Could not generate problem. Please try again.");
+            toast.error("Could not generate problem. Please try again.");
           } finally {
             setIsProcessing(false);
           }
@@ -414,18 +427,18 @@ function App() {
             setTimeout(() => toast.remove(), 3000);
 
           } else {
-            alert(`Could not understand: ${result.reason || "Please try again."}`);
+            toast.error(`Could not understand: ${result.reason || "Please try again."}`);
           }
         } catch (error) {
           console.error(error);
-          alert("Error processing voice command.");
+          toast.error("Error processing voice command.");
         }
       }
       setIsProcessing(false);
     } else {
       const started = await startRecording();
       if (!started) {
-        alert("Could not access microphone.");
+        toast.error("Could not access microphone.");
       }
     }
   }
@@ -479,7 +492,7 @@ function App() {
     try {
       userValue = math.evaluate(String(value));
     } catch (e) {
-      alert("Invalid number or expression.");
+      toast.error("Invalid number or expression.");
       return;
     }
 
@@ -523,7 +536,7 @@ function App() {
           if (checkSolved(finalCheck, null)) {
             isCorrect = true;
           } else {
-            alert("Could not verify. Try using the step-by-step tools to reach the answer.");
+            toast.warning("Could not verify. Try using the step-by-step tools to reach the answer.");
             return;
           }
         }
@@ -562,7 +575,7 @@ function App() {
       });
       // setShowCompletionModal(true); // User requested manual only
     } else {
-      alert(`That doesn't seem right. Try checking your work.`);
+      toast.error(`That doesn't seem right. Try checking your work.`);
     }
   }
 
@@ -678,11 +691,11 @@ function App() {
           }
         }
       } else {
-        alert("I couldn't understand that command. Try rephrasing.");
+        toast.error("I couldn't understand that command. Try rephrasing.");
       }
     } catch (error) {
       console.error("Command Error:", error);
-      alert("Something went wrong executing that command.");
+      toast.error("Something went wrong executing that command.");
     } finally {
       setIsProcessing(false);
     }
@@ -731,7 +744,7 @@ function App() {
       }
     } catch (error) {
       console.error("Manual Op Error:", error);
-      alert("Could not perform operation. Check your input.");
+      toast.error("Could not perform operation. Check your input.");
     }
   }
 
@@ -831,7 +844,7 @@ function App() {
     // Simple alert for now, or use a customized Toast/Modal
     const hints = currentProblem.hints || ["Try to isolate the variable.", "Check your arithmetic."];
     const randomHint = hints[Math.floor(Math.random() * hints.length)];
-    alert(`💡 Hint: ${randomHint}`);
+    toast.info(`💡 Hint: ${randomHint}`, 5000);
   }
 
   function togglePinnedOp(opId) {

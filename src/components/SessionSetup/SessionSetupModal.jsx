@@ -3,6 +3,7 @@ import { Pencil, Mic, Rocket, FileText, Camera, FileDown, Sparkles, Library, Cal
 import './SessionSetupModal.css';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
+import WebcamCapture from '../WebcamCapture/WebcamCapture';
 
 const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
     // State
@@ -11,6 +12,7 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
     const [isTranscribing, setIsTranscribing] = React.useState(false);
     const [statusMessage, setStatusMessage] = React.useState("");
     const [isDragActive, setIsDragActive] = React.useState(false);
+    const [showWebcam, setShowWebcam] = React.useState(false);
 
     React.useEffect(() => {
         if (nameInput) {
@@ -126,6 +128,20 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
         }
     };
 
+    const handleWebcamCapture = (blob) => {
+        setShowWebcam(false);
+        const file = new File([blob], 'webcam-capture.jpg', { type: 'image/jpeg' });
+        handleFile(file);
+    };
+
+    const handleTakePhoto = () => {
+        if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            setShowWebcam(true);
+        } else {
+            cameraInputRef.current?.click();
+        }
+    };
+
     return (
         <div className="setup-overlay">
             <div className="setup-modal">
@@ -211,7 +227,7 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
                         onChange={handleFileUploadSelector}
                     />
                 </div>
-                <button className="setup-camera-btn" onClick={() => cameraInputRef.current?.click()}>
+                <button className="setup-camera-btn" onClick={handleTakePhoto}>
                     <Camera size={18} />
                     Take Photo
                 </button>
@@ -224,6 +240,13 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing }) => {
                     {/* Browse Topics removed */}
                 </div>
             </div>
+
+            {showWebcam && (
+                <WebcamCapture
+                    onCapture={handleWebcamCapture}
+                    onClose={() => setShowWebcam(false)}
+                />
+            )}
         </div>
     );
 };

@@ -4,6 +4,7 @@ import { generateGridPaperPDF, generateWorksheetPDF } from '../../utils/pdfGener
 import { extractEquation } from '../../services/ocrService';
 import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
 import ExportOptionsModal from '../ExportOptions/ExportOptionsModal';
+import WebcamCapture from '../WebcamCapture/WebcamCapture';
 import './GridMode.css';
 
 const GridMode = ({ studentName }) => {
@@ -19,6 +20,7 @@ const GridMode = ({ studentName }) => {
   const [error, setError] = useState(null);
   const [isDragActive, setIsDragActive] = useState(false);
   const [showExportOptions, setShowExportOptions] = useState(null); // 'blank' | 'worksheet' | null
+  const [showWebcam, setShowWebcam] = useState(false);
   const fileInputRef = useRef(null);
   const cameraInputRef = useRef(null);
 
@@ -39,6 +41,13 @@ const GridMode = ({ studentName }) => {
   const handleFile = async (file) => {
     if (!file) return;
     setError(null);
+
+    const MAX_MB = 20;
+    if (file.size > MAX_MB * 1024 * 1024) {
+      setError(`File too large (max ${MAX_MB}MB). Please compress or crop your image.`);
+      return;
+    }
+
     setIsProcessing(true);
 
     try {
@@ -107,6 +116,20 @@ const GridMode = ({ studentName }) => {
   const handleFileSelect = (e) => {
     const file = e.target.files?.[0];
     if (file) handleFile(file);
+  };
+
+  const handleWebcamCapture = (blob) => {
+    setShowWebcam(false);
+    const file = new File([blob], 'webcam-capture.jpg', { type: 'image/jpeg' });
+    handleFile(file);
+  };
+
+  const handleTakePhoto = () => {
+    if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      setShowWebcam(true);
+    } else {
+      cameraInputRef.current?.click();
+    }
   };
 
   const handleGenerateWorksheet = () => {
@@ -245,7 +268,7 @@ const GridMode = ({ studentName }) => {
                 onChange={handleFileSelect}
               />
             </div>
-            <button className="grid-camera-btn" onClick={() => cameraInputRef.current?.click()}>
+            <button className="grid-camera-btn" onClick={handleTakePhoto}>
               <Camera size={18} />
               Take Photo
             </button>
@@ -291,6 +314,13 @@ const GridMode = ({ studentName }) => {
           studentName={studentName}
           onExport={handleExportConfirm}
           onCancel={() => setShowExportOptions(null)}
+        />
+      )}
+
+      {showWebcam && (
+        <WebcamCapture
+          onCapture={handleWebcamCapture}
+          onClose={() => setShowWebcam(false)}
         />
       )}
     </div>

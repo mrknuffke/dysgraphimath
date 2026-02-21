@@ -1,0 +1,166 @@
+.image-editor-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 1rem;
+}
+
+.image-editor-modal {
+  background: var(--bg);
+  border-radius: 12px;
+  max-width: 900px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.image-editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.image-editor-header h3 {
+  margin: 0;
+  color: var(--text);
+}
+
+.image-editor-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.image-editor-close:hover {
+  background: var(--bg-secondary);
+  color: var(--text);
+}
+
+.image-editor-canvas-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: #1a1a1a;
+  overflow: auto;
+}
+
+.image-editor-canvas {
+  max-width: 100%;
+  max-height: 100%;
+  border: 1px solid var(--border);
+  cursor: move;
+}
+
+.image-editor-controls {
+  display: flex;
+  gap: 0.5rem;
+  padding: 1rem;
+  justify-content: center;
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+
+.image-editor-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  transition: all 0.2s;
+}
+
+.image-editor-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--primary);
+}
+
+.image-editor-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+.image-editor-actions {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  justify-content: flex-end;
+  border-top: 1px solid var(--border);
+}
+
+.image-editor-cancel,
+.image-editor-save {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.image-editor-cancel {
+  background: var(--bg-secondary);
+  color: var(--text);
+}
+
+.image-editor-cancel:hover {
+  background: var(--bg-hover);
+}
+
+.image-editor-save {
+  background: var(--primary);
+  color: white;
+}
+
+.image-editor-save:hover {
+  background: var(--primary-dark);
+}
+
+@media (max-width: 768px) {
+  .image-editor-modal {
+    max-width: 100%;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+
+  .image-editor-canvas-wrapper {
+    padding: 0.5rem;
+  }
+
+  .image-editor-controls {
+    flex-wrap: wrap;
+  }
+
+  .image-editor-btn {
+    flex: 1;
+    min-width: 120px;
+  }
+}
