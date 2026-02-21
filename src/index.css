@@ -192,3 +192,134 @@ button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
+
+/* Print-Friendly Styles */
+@media print {
+  /* Force light mode colors for printing */
+  body {
+    background-color: white !important;
+    color: black !important;
+  }
+
+  /* Hide navigation and UI controls */
+  .mode-selector,
+  .back-button,
+  .settings-button,
+  .action-bar,
+  .command-bar,
+  .operation-panel-overlay,
+  button:not(.print-keep),
+  .toast-container,
+  .offline-banner {
+    display: none !important;
+  }
+
+  /* Remove shadows and borders for cleaner print */
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Optimize text for printing */
+  body,
+  p,
+  div {
+    font-size: 12pt;
+    line-height: 1.4;
+  }
+
+  /* Math color coding - keep visible in print */
+  .math-var {
+    color: #1d4ed8 !important;
+    font-weight: 600;
+  }
+
+  .math-func {
+    color: #6b21a8 !important;
+    font-weight: 500;
+  }
+
+  .math-op {
+    color: #374151 !important;
+  }
+
+  /* Step display optimization */
+  .step-row {
+    page-break-inside: avoid;
+    margin-bottom: 1em;
+  }
+
+  .step-equation {
+    font-size: 14pt !important;
+    font-weight: bold;
+  }
+
+  .step-description {
+    font-size: 11pt !important;
+  }
+
+  /* Current equation highlight */
+  .current-step {
+    border: 2px solid black !important;
+    background-color: #f3f4f6 !important;
+    padding: 1em;
+    page-break-inside: avoid;
+  }
+
+  /* Problem display */
+  .problem-header,
+  .problem-display {
+    page-break-inside: avoid;
+    margin-bottom: 1em;
+  }
+
+  /* Page breaks between problems */
+  .problem-container + .problem-container {
+    page-break-before: always;
+  }
+
+  /* Grid paper - optimize for printing */
+  .grid-canvas,
+  .worksheet-preview {
+    border: 1px solid black !important;
+  }
+
+  /* Cleanup mode text area */
+  .cleanup-textarea {
+    border: 1px solid black !important;
+    background-color: white !important;
+    color: black !important;
+    font-size: 11pt;
+  }
+
+  /* Remove background patterns for print */
+  .bg-grid,
+  .bg-dots,
+  .bg-plain {
+    background-image: none !important;
+    background-color: white !important;
+  }
+
+  /* Ensure links are visible */
+  a {
+    color: black !important;
+    text-decoration: underline;
+  }
+
+  a[href]:after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+  }
+
+  /* Headers and titles */
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+    color: black !important;
+  }
+
+  /* Remove unnecessary spacing */
+  .modal-overlay,
+  .modal-content {
+    display: none !important;
+  }
+}

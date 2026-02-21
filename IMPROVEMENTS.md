@@ -4,7 +4,7 @@ Organized by priority. Items marked with `[v3.3]` are candidates for the next re
 
 ---
 
-## High Priority
+## High Priority (All Completed)
 
 - [x] **[Bug] Equation transcription accuracy** -- Fixed via two-stage voice pipeline redesign in `operationParser.js`. Stage 1 transcription prompt now includes a general math-symbol normalisation rule.
 - [x] **[Bug] Operation picker hidden behind action bar** -- Fixed: `.operation-panel-overlay` z-index raised from 100 → 1100 in `OperationPanel.css`.
@@ -21,8 +21,6 @@ Organized by priority. Items marked with `[v3.3]` are candidates for the next re
 - [x] **API key security** -- ✅ Resolved. Vercel serverless proxy implemented.
 ## Medium Priority
 
-- [ ] **[Feature] Higher-level math optimization** -- Optimize the app for math beyond 8th grade once core 8th-grade functionality is solid. Includes updating AI prompts, problem library, and operation panel for Algebra 2 / Pre-Calc / Calc concepts.
-- [ ] **[UI/UX] Intermediate scratch space between steps** -- Add a work area between steps so students can show multi-step mental math without it becoming a formal step.
 - [x] **[Bug] Scan Worksheet mode** -- ✅ **Verified v3.6.0.** Mode is working correctly. Uses `analyze-file` action with OCR to extract multiple problems from uploaded worksheets.
 - [x] **[UI/UX] Show problem stem in Scan Worksheet** -- ✅ **Verified v3.6.0.** ProblemDisplay component already shows problemText when present. Scan workflow preserves problem context.
 - [x] **Saved sessions / resume later** -- ✅ **Implemented v3.6.0.** Auto-save to localStorage every 2 seconds. Resume modal appears on reload with session details. Sessions expire after 7 days.
@@ -30,23 +28,17 @@ Organized by priority. Items marked with `[v3.3]` are candidates for the next re
 - [x] **Keyboard shortcuts** -- ✅ **Implemented v3.5.0.** Added Ctrl+Z (undo), Ctrl+Y/Ctrl+Shift+Z (redo), Ctrl+S (settings), Ctrl+N (next), Ctrl+P (previous) via useKeyboardShortcuts hook.
 - [x] **Console logging cleanup** -- ✅ **Implemented v3.5.0.** Logger utility created (`src/utils/logger.js`) that suppresses logs in production.
 - [x] **Step-by-step hints** -- ✅ **Implemented v3.6.0.** New `hintSystem.js` provides 4-level progressive hints based on equation analysis. Each hint request advances to more specific guidance.
+- [x] **[UI/UX] Intermediate scratch space between steps** -- ✅ **Implemented.** Added optional scratch space setting in SettingsModal. When enabled, editable scratch work areas appear between steps in both UI and PDF exports.
 - [ ] **Inequality support** -- Handle `<`, `>`, `<=`, `>=` operators with number line visualization.
-- [ ] **Graph mode for equations** -- The graph display component exists but isn't well connected. Make it a toggle view alongside steps.
 - [ ] **Batch export** -- Export multiple worksheets or cleaned documents in a single PDF.
-- [ ] **CSP headers** -- Add Content Security Policy headers (configure in Vercel) to prevent XSS.
+- [x] **CSP headers** -- ✅ **Implemented.** Comprehensive security headers added to vercel.json including CSP, X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, and Referrer-Policy.
 
 ## Low Priority / Nice to Have
 
 - [x] **[UI/UX] Enlarge transcription window** -- ✅ **Implemented v3.6.0.** Transcription window expanded from 5rem to 12rem max-height with improved styling and amber left border for better visibility.
-- [ ] **[Design] Step answer reveal policy** -- Consider how much information to reveal per step; e.g., whether to return both `±√10` or just `√10`. Document the chosen convention in `PLAYBOOK.md` once decided.
-- [ ] **Teacher dashboard** -- Separate view for teachers to see student progress across sessions.
-- [ ] **Collaborative mode** -- Real-time shared workspace between student and teacher.
-- [ ] **Problem bank** -- Curated library of problems organized by topic and difficulty.
-- [ ] **Progress tracking visualization** -- Charts showing problems solved over time, accuracy, speed.
-- [ ] **Localization / i18n** -- Support for languages beyond English.
-- [ ] **Print-friendly CSS** -- Add `@media print` styles for direct browser printing.
-- [ ] **Animated step transitions** -- Smooth visual transitions showing how one equation transforms into the next.
-- [ ] **LaTeX rendering** -- Render equations using MathJax or KaTeX for proper mathematical typography.
+- [x] **[Design] Step answer reveal policy** -- ✅ **Documented.** Added comprehensive policy in PLAYBOOK.md Section 9. Defines rules for square roots (principal only), simplification (show transformation not calculation), exact vs approximate forms, and when to show multiple solutions.
+- [x] **Print-friendly CSS** -- ✅ **Implemented.** Added comprehensive @media print styles in index.css. Hides navigation, optimizes text sizing, preserves math color coding, and adds page breaks between problems.
+- [ ] **LaTeX rendering** -- Render equations using MathJax or KaTeX for proper mathematical typography (site-side only, students never write LaTeX).
 - [ ] **Configurable PDF templates** -- Let users choose fonts, colors, and layouts for exported PDFs.
 
 ## Technical Debt

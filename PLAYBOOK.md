@@ -216,7 +216,106 @@ To integrate new curricular materials:
 
 ---
 
-## 9. File Reference for Content Changes
+## 9. Step Answer Reveal Policy
+
+This policy defines how much information to reveal per step to accurately represent student thinking without over-explaining. The goal is to show what a student would naturally write down, not every computational detail.
+
+### Guiding Principle
+**Show the transformation, not the intermediate calculation.**
+
+Each step should show:
+1. What operation was applied (description)
+2. The resulting equation after the operation
+3. **NOT** the sub-steps of how to perform the operation
+
+### Specific Rules by Operation
+
+#### Square Root Operations (`sqrt_both_sides`)
+- **Show:** `sqrt(x^2) = sqrt(16)` → `x = 4`
+- **Don't show:** Both `±4` unless the context requires it (e.g., physics problems where negative solutions make sense)
+- **Rationale:** Students solving for a variable typically work with the principal root. If both roots matter, the problem should explicitly ask for "all solutions."
+
+#### Simplification (`simplify`, `combine_like_terms`)
+- **Show:** The final simplified form only
+- **Don't show:** Each individual term being combined
+- **Example:**
+  - ✓ `2x + 3x - 1 = 14` → `5x - 1 = 14` (Simplified)
+  - ✗ `2x + 3x - 1 = 14` → `(2+3)x - 1 = 14` → `5x - 1 = 14`
+
+#### Distribution (`distribute`)
+- **Show:** The expanded form
+- **Don't show:** Each multiplication step
+- **Example:**
+  - ✓ `3(x + 2) = 15` → `3x + 6 = 15` (Distributed)
+  - ✗ `3(x + 2) = 15` → `3·x + 3·2 = 15` → `3x + 6 = 15`
+
+#### Factoring (`factor`)
+- **Show:** The factored form
+- **Don't show:** The process of finding factors
+- **Example:**
+  - ✓ `x^2 + 5x + 6 = 0` → `(x + 2)(x + 3) = 0` (Factored)
+  - ✗ Show factor pairs, trial and error, etc.
+
+#### Solving for Variable (`solve`)
+- **Show:** Exact form when possible, decimal approximation when needed
+- **Prefer exact form:** `x = √10` over `x = 3.162...`
+- **Use decimals when:** The answer is inherently decimal (measurements, money) or exact form is overly complex
+- **Example:**
+  - ✓ `x^2 = 10` → `x = √10` (exact)
+  - ✓ `x^2 = 2` → `x = √2` (exact)
+  - Acceptable: `x ≈ 1.414` if problem context suggests approximation
+
+#### Trigonometric/Logarithmic Operations
+- **Show:** The operation applied to both sides
+- **Keep symbolic:** Don't evaluate unless the problem asks for decimal answer
+- **Example:**
+  - ✓ `log(x) = 2` → `x = 10^2` → `x = 100`
+  - ✗ `log(x) = 2.5` → `x = 10^2.5` → `x = 316.227766...` (stop at `x = 10^2.5` unless requested)
+
+### When to Show Multiple Solutions
+- **Always show both:** When solving quadratics with two distinct real solutions
+  - `(x - 3)(x + 2) = 0` → `x = 3 or x = -2`
+- **Principal root only:** When taking square root during equation solving
+  - `sqrt(x^2) = sqrt(25)` → `x = 5` (not `x = ±5` unless problem says "find all values")
+- **Context matters:** Physics problems may need both positive and negative roots
+
+### Special Cases
+
+#### Fractions
+- **Keep as fractions** when exact: `x = 3/4` not `x = 0.75`
+- **Exception:** When problem context is decimal (money, measurements)
+
+#### Radicals
+- **Simplify radicals** but keep in radical form: `√32` → `4√2`
+- **Don't rationalize denominators** unless the operation explicitly does so
+  - `1/√2` is acceptable; don't auto-convert to `√2/2`
+
+#### Negative Signs
+- **Show standard form:** `-x = -5` → `x = 5` (multiply by -1)
+- **Don't leave:** Leading negatives on isolated variables
+
+### Implementation in Code
+
+These rules are enforced in:
+- `src/services/equationSolver.js`: Each operation's description and equation transformation
+- `src/services/geminiService.js`: AI step execution prompts should follow these guidelines
+- `src/services/intentParser.js`: Voice command interpretation should align with expected output
+
+### Examples
+
+| Initial Equation | Operation | Correct Step | Why |
+|-----------------|-----------|--------------|-----|
+| `2x + 5 = 13` | Subtract 5 | `2x = 8` | Shows transformation, not `13 - 5 = 8` |
+| `2x = 8` | Divide by 2 | `x = 4` | Shows answer, not `8 ÷ 2 = 4` |
+| `x^2 = 25` | Square root | `x = 5` | Principal root only |
+| `(x-1)^2 = 9` | Square root | `x - 1 = 3` | Principal root (will get both solutions when solving) |
+| `3(x + 2) = 15` | Distribute | `3x + 6 = 15` | Expansion only, no intermediate steps |
+| `x^2 - 5x + 6 = 0` | Factor | `(x - 2)(x - 3) = 0` | Factored form only |
+| `x^2 - 5x + 6 = 0` → factored | Solve | `x = 2 or x = 3` | Both solutions from zero product property |
+
+---
+
+## 10. File Reference for Content Changes
 
 | What you're changing | Primary files |
 |---------------------|---------------|

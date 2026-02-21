@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Type } from 'lucide-react';
+import { X, Type, FileEdit } from 'lucide-react';
 
 const SettingsModal = ({
     isOpen,
@@ -71,6 +71,31 @@ const SettingsModal = ({
                                 type="checkbox"
                                 checked={settings.syntaxHighlighting}
                                 onChange={(e) => onUpdateSettings('syntaxHighlighting', e.target.checked)}
+                            />
+                            <span className="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+                )}
+
+                {settings.showScratchSpace !== undefined && (
+                <div style={{ marginBottom: '1.5rem' }}>
+                    <h3 style={{ fontSize: '1rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <FileEdit size={16} /> Work Space
+                    </h3>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div>
+                            <div>Show Scratch Space</div>
+                            <div style={{ fontSize: '0.85rem', color: 'var(--text-tertiary)', marginTop: '0.25rem' }}>
+                                Add work area between steps for mental math
+                            </div>
+                        </div>
+                        <label className="switch">
+                            <input
+                                type="checkbox"
+                                checked={settings.showScratchSpace}
+                                onChange={(e) => onUpdateSettings('showScratchSpace', e.target.checked)}
                             />
                             <span className="slider round"></span>
                         </label>

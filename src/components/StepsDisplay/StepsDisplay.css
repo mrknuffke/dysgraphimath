@@ -284,3 +284,45 @@
     font-weight: 500;
     animation: pulse 1.5s infinite;
 }
+
+/* Scratch Space */
+.step-scratch-space {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border-color);
+}
+
+.scratch-space-label {
+    font-size: 0.85rem;
+    color: var(--text-tertiary);
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.scratch-space-content {
+    min-height: 60px;
+    max-height: 150px;
+    padding: 0.75rem;
+    background: rgba(245, 158, 11, 0.03);
+    border: 1px dashed var(--border-color);
+    border-radius: 6px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    outline: none;
+    overflow-y: auto;
+    line-height: var(--math-line-height, 1.5);
+}
+
+.scratch-space-content:focus {
+    background: rgba(245, 158, 11, 0.05);
+    border-color: #f59e0b;
+    border-style: solid;
+}
+
+.scratch-space-content:empty:before {
+    content: "Click to add scratch work...";
+    color: var(--text-tertiary);
+    font-style: italic;
+    font-size: 0.9rem;
+}

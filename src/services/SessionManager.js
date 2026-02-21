@@ -6,8 +6,10 @@ import { jsPDF } from "jspdf";
  *
  * @param {Array} sessionProblems - Array of { problem, steps, finalEquation, explanation }
  * @param {string} studentName - Student name (optional)
+ * @param {string} topic - Topic name (optional)
+ * @param {Object} visualSettings - Visual settings including showScratchSpace (optional)
  */
-export const generateSessionPDF = (sessionProblems, studentName = "", topic = "") => {
+export const generateSessionPDF = (sessionProblems, studentName = "", topic = "", visualSettings = {}) => {
     if (!sessionProblems || sessionProblems.length === 0) {
         console.warn("generateSessionPDF: No problems to include in the report.");
         return;
@@ -169,6 +171,19 @@ export const generateSessionPDF = (sessionProblems, studentName = "", topic = ""
                 doc.setFont("helvetica", "normal");
                 doc.setFontSize(7.5);
                 y += 0.5;
+
+                // Scratch space box if enabled
+                if (visualSettings.showScratchSpace) {
+                    if (y > pageHeight - 20) { newPage(); y = yLeft; }
+                    const scratchHeight = 15; // mm
+                    doc.setDrawColor(200);
+                    doc.setFillColor(250, 250, 250);
+                    doc.rect(x + 5, y, colWidth - 10, scratchHeight, 'FD');
+                    doc.setFontSize(6);
+                    doc.setTextColor(150);
+                    doc.text("Scratch Work:", x + 7, y + 2);
+                    y += scratchHeight + 1;
+                }
             });
         }
 

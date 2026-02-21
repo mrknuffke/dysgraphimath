@@ -6,7 +6,7 @@ import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import { colorizeEquation } from '../../utils/colorCoder';
 import './StepsDisplay.css';
 
-const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation, onEditStep }) => {
+const StepsDisplay = ({ steps, currentEquation, isSolved, problem, visualSettings, onOperation, onEditStep }) => {
     const bottomRef = useRef(null);
     const [inputValue, setInputValue] = useState("");
     const [isTranscribing, setIsTranscribing] = useState(false);
@@ -211,6 +211,16 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, onOperation, 
                                         → {step.description}
                                         {onEditStep && <Pencil size={12} className="step-edit-icon" />}
                                         {step.transcript && <div className="step-transcript">"{step.transcript}"</div>}
+                                    </div>
+                                )}
+
+                                {/* Scratch space - show if enabled in settings */}
+                                {visualSettings?.showScratchSpace && (
+                                    <div className="step-scratch-space">
+                                        <div className="scratch-space-label">Scratch Work:</div>
+                                        <div className="scratch-space-content" contentEditable suppressContentEditableWarning>
+                                            {/* Empty area for scratch work */}
+                                        </div>
                                     </div>
                                 )}
                             </div>

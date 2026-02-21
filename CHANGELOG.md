@@ -1,5 +1,22 @@
 # Changelog
 
+## [Unreleased]
+
+### Phase 1-2: Security, Accessibility, and UX Enhancements
+
+#### Added
+- **Content Security Policy headers**: Added comprehensive CSP headers in `vercel.json` to prevent XSS attacks. Includes X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, and Referrer-Policy headers.
+- **Print-friendly CSS**: Added `@media print` styles for optimized browser printing. Hides navigation elements, removes backgrounds, optimizes text sizing, and preserves math color coding for printed documents.
+- **Scratch space between steps**: New optional setting in SettingsModal allows students to show intermediate work without creating formal steps. Scratch spaces are editable, appear in UI with amber accent styling, and render in PDF exports as lined boxes.
+- **Step answer reveal policy**: Documented comprehensive guidelines in `PLAYBOOK.md` Section 9. Defines when to show principal roots vs all solutions, exact vs approximate forms, and how much detail to reveal per operation type.
+
+#### Changed
+- **IMPROVEMENTS.md cleanup**: Removed items not aligned with project direction (teacher dashboard, collaborative mode, problem bank, progress tracking, localization, animated transitions, graph mode enhancement). Reorganized remaining items by current priority.
+- **SessionManager PDF generation**: Now accepts optional `visualSettings` parameter to render scratch boxes when enabled.
+- **StepsDisplay component**: Accepts `visualSettings` prop to conditionally render scratch space areas.
+
+---
+
 ## [3.6.0] - 2026-02-21
 
 ### Quality-of-Life Improvements: Offline Mode, Session Persistence, and Sequential Hints

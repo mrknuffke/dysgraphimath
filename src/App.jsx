@@ -68,7 +68,8 @@ function App() {
     useDyslexicFont: false,
     lineHeight: 1.5,
     syntaxHighlighting: false,
-    backgroundStyle: 'plain'
+    backgroundStyle: 'plain',
+    showScratchSpace: false
   });
 
   // UI Visibility State
@@ -888,9 +889,9 @@ function App() {
     if (explanation && sessionProblems.length > 0) {
       const updatedProblems = [...sessionProblems];
       updatedProblems[updatedProblems.length - 1].explanation = explanation;
-      generateSessionPDF(updatedProblems, studentName, topic);
+      generateSessionPDF(updatedProblems, studentName, topic, visualSettings);
     } else {
-      generateSessionPDF(sessionProblems, studentName, topic);
+      generateSessionPDF(sessionProblems, studentName, topic, visualSettings);
     }
     setSessionProblems([]);
     setStudentName("");
@@ -1109,6 +1110,7 @@ function App() {
                     currentEquation={currentEquation}
                     isSolved={isSolved}
                     problem={currentProblem}
+                    visualSettings={visualSettings}
                     onOperation={handleManualOperation}
                     onEditStep={(index, field, value) => {
                       setSteps(prev => prev.map((s, i) =>
@@ -1214,7 +1216,7 @@ function App() {
               studentName={studentName}
               onExport={({ studentName: name, topic }) => {
                 setStudentName(name);
-                generateSessionPDF(sessionProblems, name, topic);
+                generateSessionPDF(sessionProblems, name, topic, visualSettings);
                 setShowSessionSummary(false);
                 setSessionProblems([]);
               }}
