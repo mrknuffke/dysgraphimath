@@ -1,8 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [3.7.0] - 2026-02-21
 
-### Phase 1-3: Security, Accessibility, UX, and Inequality Support
+### Security, Accessibility, UX, and Inequality Support
 
 #### Added
 - **Content Security Policy headers**: Added comprehensive CSP headers in `vercel.json` to prevent XSS attacks. Includes X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, and Referrer-Policy headers.
