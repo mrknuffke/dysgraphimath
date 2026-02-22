@@ -28,7 +28,7 @@ DysgraphiMath is a React 19 + Vite single-page app that helps students with dysg
 api/
 └── gemini.js                # Vercel serverless function -- proxies Gemini API calls server-side
 src/
-├── App.jsx                  # Main component, all top-level state, mode routing
+├── App.jsx                  # Main component: app-level state, mode routing, thin render shell
 ├── App.css                  # Main layout styles
 ├── index.css                # Design system (CSS variables, dark mode, body classes)
 ├── main.jsx                 # Entry point (React root + PWA reload prompt)
@@ -55,6 +55,8 @@ src/
 │   ├── operationParser.js   # Voice command parsing (via proxy)
 │   └── problemGenerator.js  # Problem generation
 ├── utils/
+│   ├── useSolverState.js    # Custom hook: all solver state + handlers (v3.9.1+)
+│   ├── commandParser.js     # Shared text-to-operation regex parser (v3.9.1+)
 │   ├── pdfGenerator.js      # All other PDF generators (cleanup, grid, worksheet)
 │   └── colorCoder.jsx       # Math syntax highlighting
 ├── context/
@@ -65,9 +67,23 @@ src/
 
 ## Key Patterns
 
-**State lives in App.jsx.** Most important state: `activeMode`, `currentProblem`, `problemQueue`, `sessionProblems`, `problemHistory`, `visualSettings`, `studentName`. Props are drilled down — no global state library.
+**State Architecture (v3.9.1+):**
+- **App-level state** (in App.jsx): `activeMode`, `visualSettings`, `showSettings`, `showAbout`
+- **Solver state** (in `useSolverState` hook): All solver-specific state and handlers
+  - Problem management: `currentProblem`, `problemQueue`, `sessionProblems`, `problemHistory`
+  - Solver state: `steps`, `redoStack`, `currentEquation`, `isSolved`, `viewMode`
+  - UI visibility: `showSessionSetup`, `showCustomProblem`, `showOperationPanel`, etc.
+  - Student data: `studentName`
+  - Hook signature: `useSolverState({ toast, isOnline, isRecording, startRecording, stopRecording })`
+  - Returns ~40 properties/handlers as a clean API
 
-**Multi-problem queue** uses a `queueRef` (useRef) alongside `problemQueue` state to avoid stale closures in event handlers.
+**Command Parsing (v3.9.1+):**
+- Single source of truth in `src/utils/commandParser.js`
+- `parseCommandToOperation(text)` returns `{ opId, opValue }` or `null`
+- Used by both App.jsx (CommandBar) and StepsDisplay.jsx (inline input)
+- Eliminates duplicate regex patterns across components
+
+**Multi-problem queue** uses a `queueRef` (useRef, internal to hook) alongside `problemQueue` state to avoid stale closures in event handlers.
 
 **Visual settings** are applied via body classes and CSS variables in a `useEffect`:
 - `body.dyslexic-font` — OpenDyslexic font

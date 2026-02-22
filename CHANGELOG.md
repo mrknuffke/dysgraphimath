@@ -1,5 +1,40 @@
 # Changelog
 
+## [3.9.1] - 2026-02-22
+
+### Technical Debt Refactor: State Management & Code Deduplication
+
+#### Changed
+- **App.jsx refactor (1264 → 429 lines, 66% reduction)**: Extracted all solver-specific state and handlers into a custom `useSolverState` hook (`src/utils/useSolverState.js`). App.jsx is now a thin render shell that manages app-level state (activeMode, visualSettings) and passes solver state down to components. This separation of concerns makes the codebase significantly easier to read, test, and maintain.
+- **Command parsing deduplication**: Created `src/utils/commandParser.js` as a single source of truth for text-to-operation regex parsing. Both App.jsx (CommandBar) and StepsDisplay.jsx (inline input) now import `parseCommandToOperation()` instead of maintaining duplicate regex patterns. Eliminated ~90 lines of duplicate code in StepsDisplay.jsx.
+
+#### Added
+- **`src/utils/useSolverState.js` (666 lines)**: Custom React hook encapsulating all solver logic:
+  - Problem queue, steps, undo/redo, session management
+  - Voice/text command handling, explicit solve, draw solve
+  - Session persistence and resume functionality
+  - All UI visibility state (modals, panels)
+  - Clean API: ~40 exported properties/handlers
+  - Accepts dependencies via options: `{ toast, isOnline, isRecording, startRecording, stopRecording }`
+- **`src/utils/commandParser.js` (62 lines)**: Shared command parsing utility:
+  - Regex patterns for "divide by X", "add X", "simplify", etc.
+  - Returns `{ opId, opValue }` or `null` for consistent handling
+  - Used by both CommandBar and StepsDisplay inline input
+
+#### Technical
+- **State architecture**: App-level state (modes, settings) separated from solver-specific state (problems, steps, sessions)
+- **DRY principle**: Single location to update command parsing or solver behavior
+- **Testability**: Solver logic isolated in hook, easier to unit test independently
+- **Build verified**: Production build succeeds with no errors
+
+#### Benefits
+- Improved maintainability: Single source of truth for solver logic
+- Better separation of concerns: App vs solver state clearly delineated
+- Easier onboarding: Reduced cognitive load reading App.jsx
+- Reduced duplication: No more parallel regex patterns across files
+
+---
+
 ## [3.9.0] - 2026-02-22
 
 ### Sprint Bug Fixes & Voice Command Pipeline Refactor

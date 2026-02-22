@@ -39,15 +39,33 @@ The app uses a single-page conditional rendering approach (no router):
 - `ModeSelector` is the landing page with mode cards and student name input
 
 ### Key State in App.jsx
+**App-level state** (managed in App.jsx):
 - `activeMode` — current mode or null for landing page
+- `visualSettings` — font, line height, syntax highlighting, background style (app-wide)
+- `showSettings` / `showAbout` — app-level modal visibility
+
+**Solver state** (managed via `useSolverState` hook):
 - `currentProblem` / `problemQueue` — solver mode active problem and queue
 - `sessionProblems` — accumulated solved problems for PDF report
 - `problemHistory` — stack for back-navigation (separate from sessionProblems)
-- `visualSettings` — font, line height, syntax highlighting, background style
 - `studentName` — persisted to localStorage, used across all modes
+- `steps` / `redoStack` / `currentEquation` — solver state
+- All UI visibility state (showSessionSetup, showCustomProblem, showOperationPanel, etc.)
+
+### State Management Architecture (v3.9.1+)
+**Custom Hook Pattern:** Solver-specific state has been extracted into `src/utils/useSolverState.js`, a custom React hook that:
+- Encapsulates all solver state and handlers (~40 exported properties)
+- Accepts dependencies via options object: `{ toast, isOnline, isRecording, startRecording, stopRecording }`
+- Manages session persistence, problem navigation, undo/redo, voice/text commands
+- Returns clean API that App.jsx consumes
+
+**Command Parsing:** Shared regex-to-operation parsing logic lives in `src/utils/commandParser.js`:
+- Single source of truth for text commands like "divide by 3", "add 5", "simplify"
+- Used by both App.jsx (CommandBar) and StepsDisplay.jsx (inline input)
+- Returns `{ opId, opValue }` or `null` for consistent handling
 
 ### Multi-Problem Queue
-Uses a `queueRef` to maintain a live reference to `problemQueue` for event handlers, preventing stale closure issues during rapid state updates.
+Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live reference to `problemQueue` for event handlers, preventing stale closure issues during rapid state updates.
 
 ### Problem Navigation
 - `handleNextProblem`: pushes current problem to `problemHistory`, pops next from queue

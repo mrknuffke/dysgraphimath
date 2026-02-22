@@ -287,3 +287,32 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] Cancel button closes modal without capture
 - [ ] Mobile: "Take Photo" opens native camera (no modal)
 - [ ] Webcam unavailable: falls back to file picker gracefully
+
+## Code Architecture (v3.9.1)
+
+### State Management Refactor
+- [ ] Solver state managed by `useSolverState` hook in `src/utils/useSolverState.js`
+- [ ] App.jsx is now a thin render shell (~429 lines, down from 1264)
+- [ ] Hook accepts dependencies: `{ toast, isOnline, isRecording, startRecording, stopRecording }`
+- [ ] Hook returns clean API with ~40 properties/handlers
+- [ ] Session persistence works via hook
+- [ ] Session resume works via hook
+
+### Command Parsing Deduplication
+- [ ] `parseCommandToOperation()` in `src/utils/commandParser.js` handles all text commands
+- [ ] StepsDisplay inline input uses shared parser
+- [ ] CommandBar uses shared parser
+- [ ] No duplicate regex patterns across files
+- [ ] Local operations (add, subtract, etc.) parse correctly via shared utility
+- [ ] Returns `{ opId, opValue }` or `null` consistently
+
+### Integration Testing
+- [ ] All solver features work with new hook architecture
+- [ ] Voice commands work with refactored state
+- [ ] Text commands work with refactored state
+- [ ] Problem queue navigation works
+- [ ] Undo/redo works
+- [ ] Session persistence and resume work
+- [ ] Multi-problem upload/queueing works
+- [ ] All modals open/close correctly
+- [ ] No regressions in existing functionality
