@@ -4,6 +4,7 @@ import SelectableEquation from '../EquationDisplay/SelectableEquation';
 import { transcribeAudio } from '../../services/operationParser';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import { colorizeEquation } from '../../utils/colorCoder';
+import { parseCommandToOperation } from '../../utils/commandParser';
 import './StepsDisplay.css';
 
 const StepsDisplay = ({ steps, currentEquation, isSolved, problem, visualSettings, onOperation, onEditStep }) => {
@@ -64,27 +65,11 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, visualSetting
         if (!inputValue.trim()) return;
 
         const val = inputValue.trim();
-        const lower = val.toLowerCase();
 
-        // Check keywords FIRST (before = sign check, since natural language may contain =)
-        // Pattern: "distribute" (with optional extra words)
-        if (/^distribute/i.test(lower)) {
-            onOperation('distribute', null);
-            setInputValue("");
-            return;
-        }
-        if (/^combine/i.test(lower)) {
-            onOperation('combine_like_terms', null);
-            setInputValue("");
-            return;
-        }
-        if (/^simplify/i.test(lower)) {
-            onOperation('simplify', null);
-            setInputValue("");
-            return;
-        }
-        if (/^factor/i.test(lower)) {
-            onOperation('factor', null);
+        // Use shared command parser
+        const parsed = parseCommandToOperation(val);
+        if (parsed) {
+            onOperation(parsed.opId, parsed.opValue);
             setInputValue("");
             return;
         }
@@ -94,65 +79,6 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, visualSetting
             onOperation('solve', val);
             setInputValue("");
             return;
-        }
-
-        // Natural language patterns:
-        // "divide both sides by 3" / "divide by 3"
-        // "multiply both sides by 2" / "multiply by 2"
-        // "add 5 to both sides" / "add 5"
-        // "subtract 3 from both sides" / "subtract 3" / "sub 3"
-
-        const opMap = {
-            'add': 'add_both_sides',
-            'sub': 'subtract_both_sides',
-            'subtract': 'subtract_both_sides',
-            'mul': 'multiply_both_sides',
-            'multiply': 'multiply_both_sides',
-            'div': 'divide_both_sides',
-            'divide': 'divide_both_sides',
-            'simplify': 'simplify',
-            'distribute': 'distribute',
-            'combine': 'combine_like_terms',
-            'factor': 'factor'
-        };
-
-        // Pattern: "[op] both sides by [value]" or "[op] by [value]"
-        const byPattern = /^(divide|multiply|mul|div)\s+(?:both\s+sides\s+)?by\s+(.+)$/i;
-        const byMatch = lower.match(byPattern);
-        if (byMatch) {
-            const op = opMap[byMatch[1].toLowerCase()];
-            const value = byMatch[2].trim();
-            if (op && value) {
-                onOperation(op, value);
-                setInputValue("");
-                return;
-            }
-        }
-
-        // Pattern: "[op] [value] to/from both sides" or "[op] [value]"
-        const toFromPattern = /^(add|subtract|sub)\s+(.+?)(?:\s+(?:to|from)\s+(?:both\s+sides)?)?$/i;
-        const toFromMatch = lower.match(toFromPattern);
-        if (toFromMatch) {
-            const op = opMap[toFromMatch[1].toLowerCase()];
-            const value = toFromMatch[2].trim();
-            if (op && value) {
-                onOperation(op, value);
-                setInputValue("");
-                return;
-            }
-        }
-
-        // Simple: "[op] [value]" (e.g. "div 3", "add 5")
-        const parts = val.split(/\s+/);
-        const cmd = parts[0].toLowerCase();
-        if (opMap[cmd] && parts.length >= 2) {
-            // Take the last token as value (skip filler words)
-            const value = parts[parts.length - 1];
-            if (!isNaN(parseFloat(value))) {
-                onOperation(opMap[cmd], value);
-                setInputValue("");
-                return;
-            }
         }
 
         // Fallback: treat as solve attempt
