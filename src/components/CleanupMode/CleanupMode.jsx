@@ -276,9 +276,18 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
     handleFile(file);
   };
 
-  const handleTakePhoto = () => {
+  const handleTakePhoto = async () => {
     if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      setShowWebcam(true);
+      try {
+        // Quick check: does the browser actually grant camera access?
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        // Got access – stop the test stream immediately and open the webcam UI
+        stream.getTracks().forEach(track => track.stop());
+        setShowWebcam(true);
+      } catch {
+        // Camera denied or unavailable — silently fallback to file input
+        cameraInputRef.current?.click();
+      }
     } else {
       cameraInputRef.current?.click();
     }

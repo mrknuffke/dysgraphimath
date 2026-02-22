@@ -65,6 +65,7 @@ const MODE_GUIDES = {
                 heading: "Features",
                 steps: [
                     "Multi-problem sessions: load many problems and navigate between them",
+                    "AI Math Tutor: tap 'Tutor' in the header to ask questions or get progressive hints",
                     "Visual Settings: adjust font, spacing, and background to your needs",
                     "Reference Shelf: look up formulas while you work",
                     "Session Reports: download a PDF of all your work when you finish"

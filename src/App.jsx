@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Moon, Sun, PlusCircle, Type, BookOpen, ArrowLeft } from 'lucide-react'
+import { Moon, Sun, PlusCircle, Type, BookOpen, ArrowLeft, GraduationCap } from 'lucide-react'
 import ProblemDisplay from './components/ProblemDisplay/ProblemDisplay'
 import StepsDisplay from './components/StepsDisplay/StepsDisplay'
 import OperationPanel, { OPERATIONS } from "./components/OperationPanel/OperationPanel";
@@ -40,6 +40,7 @@ import ExportOptionsModal from './components/ExportOptions/ExportOptionsModal'
 import ReloadPrompt from './components/ReloadPrompt/ReloadPrompt'
 import OfflineIndicator from './components/OfflineIndicator/OfflineIndicator'
 import ResumeSessionModal from './components/ResumeSessionModal/ResumeSessionModal'
+import TutorModal from './components/Tutor/TutorModal'
 import { Analytics } from '@vercel/analytics/react'
 
 
@@ -84,6 +85,7 @@ function App() {
     catch { return []; }
   });
   const [showSessionSummary, setShowSessionSummary] = useState(false);
+  const [showTutor, setShowTutor] = useState(false);
 
   // Session/Problem State
   const [isSolved, setIsSolved] = useState(false);
@@ -481,8 +483,8 @@ function App() {
             return;
           }
 
-          // Show what was heard
-          toast.success(`I heard: "${transcription.text}"`);
+          // Show what was heard — use info style so it doesn't visually clash with any error toast
+          toast.info(`I heard: "${transcription.text}"`, 2000);
 
           // Use the same command pipeline as text input
           await handleCommand(transcription.text);
@@ -641,41 +643,55 @@ function App() {
       return;
     }
 
-    // Local pre-parser: intercept known command keywords for fast local execution
     const lower = commandText.trim().toLowerCase();
 
-    // Keyword commands (no value needed)
-    if (/^distribute/i.test(lower)) { handleManualOperation('distribute', null); return; }
-    if (/^combine/i.test(lower)) { handleManualOperation('combine_like_terms', null); return; }
-    if (/^simplify/i.test(lower)) { handleManualOperation('simplify', null); return; }
-    if (/^factor/i.test(lower)) { handleManualOperation('factor', null); return; }
-    if (/^expand/i.test(lower)) { handleManualOperation('expand', null); return; }
+    // ── Local pre-parser: try fast local execution first ──────────────────────
+    // These attempt the local mathjs engine. If the local engine throws
+    // (e.g. can't parse a decimal, unexpected term, complex expression),
+    // we fall through to the Gemini path below instead of dead-ending.
 
-    // "divide both sides by X" / "divide by X" / "div X"
-    const divMatch = lower.match(/^(?:divide|div)\s+(?:both\s+sides\s+)?by\s+(.+)$/);
-    if (divMatch) { handleManualOperation('divide_both_sides', divMatch[1].trim()); return; }
+    let localOpId = null;
+    let localOpValue = null;
 
-    // "multiply both sides by X" / "multiply by X" / "mul X"
-    const mulMatch = lower.match(/^(?:multiply|mul)\s+(?:both\s+sides\s+)?by\s+(.+)$/);
-    if (mulMatch) { handleManualOperation('multiply_both_sides', mulMatch[1].trim()); return; }
+    if (/^distribute/i.test(lower)) { localOpId = 'distribute'; localOpValue = null; }
+    else if (/^combine/i.test(lower)) { localOpId = 'combine_like_terms'; localOpValue = null; }
+    else if (/^simplify/i.test(lower)) { localOpId = 'simplify'; localOpValue = null; }
+    else if (/^factor/i.test(lower)) { localOpId = 'factor'; localOpValue = null; }
+    else if (/^expand/i.test(lower)) { localOpId = 'expand'; localOpValue = null; }
+    else {
+      const divMatch = lower.match(/^(?:divide|div)\s+(?:both\s+sides\s+)?by\s+(.+)$/);
+      if (divMatch) { localOpId = 'divide_both_sides'; localOpValue = divMatch[1].trim(); }
+    }
+    if (!localOpId) {
+      const mulMatch = lower.match(/^(?:multiply|mul)\s+(?:both\s+sides\s+)?by\s+(.+)$/);
+      if (mulMatch) { localOpId = 'multiply_both_sides'; localOpValue = mulMatch[1].trim(); }
+    }
+    if (!localOpId) {
+      const addMatch = lower.match(/^add\s+(.+?)(?:\s+to\s+(?:both\s+sides)?)?$/);
+      if (addMatch) { localOpId = 'add_both_sides'; localOpValue = addMatch[1].trim(); }
+    }
+    if (!localOpId) {
+      const subMatch = lower.match(/^(?:subtract|sub)\s+(.+?)(?:\s+from\s+(?:both\s+sides)?)?$/);
+      if (subMatch) { localOpId = 'subtract_both_sides'; localOpValue = subMatch[1].trim(); }
+    }
+    if (!localOpId) {
+      if (/^square\s+root/i.test(lower)) { localOpId = 'sqrt_both_sides'; localOpValue = null; }
+      else if (/^square/i.test(lower)) { localOpId = 'square_both_sides'; localOpValue = null; }
+    }
+    if (!localOpId) {
+      const shortMatch = lower.match(/^(div|mul|add|sub)\s+(\S+)$/);
+      if (shortMatch) {
+        const opMap = { div: 'divide_both_sides', mul: 'multiply_both_sides', add: 'add_both_sides', sub: 'subtract_both_sides' };
+        localOpId = opMap[shortMatch[1]];
+        localOpValue = shortMatch[2];
+      }
+    }
 
-    // "add X to both sides" / "add X"
-    const addMatch = lower.match(/^add\s+(.+?)(?:\s+to\s+(?:both\s+sides)?)?$/);
-    if (addMatch) { handleManualOperation('add_both_sides', addMatch[1].trim()); return; }
-
-    // "subtract X from both sides" / "subtract X" / "sub X"
-    const subMatch = lower.match(/^(?:subtract|sub)\s+(.+?)(?:\s+from\s+(?:both\s+sides)?)?$/);
-    if (subMatch) { handleManualOperation('subtract_both_sides', subMatch[1].trim()); return; }
-
-    // "square both sides" / "square root both sides"
-    if (/^square\s+root/i.test(lower)) { handleManualOperation('sqrt_both_sides', null); return; }
-    if (/^square/i.test(lower)) { handleManualOperation('square_both_sides', null); return; }
-
-    // Short forms: "div 3", "mul 2", "add 5", "sub 3"
-    const shortMatch = lower.match(/^(div|mul|add|sub)\s+(\S+)$/);
-    if (shortMatch) {
-      const opMap = { div: 'divide_both_sides', mul: 'multiply_both_sides', add: 'add_both_sides', sub: 'subtract_both_sides' };
-      handleManualOperation(opMap[shortMatch[1]], shortMatch[2]); return;
+    // If a local operation was matched, try it — but fall through to Gemini on failure
+    if (localOpId) {
+      const succeeded = handleManualOperation(localOpId, localOpValue, null, false);
+      if (succeeded) return; // Local engine handled it, done
+      // else: local engine failed silently → fall through to Gemini below
     }
 
     // Explicit equation entry (contains =) — extract value and solve
@@ -687,7 +703,7 @@ function App() {
       return;
     }
 
-    // Fallback: send to Gemini for natural language interpretation
+    // ── Fallback: send to Gemini for natural language interpretation ────────────
     setIsProcessing(true);
     try {
       const { executeMathStep } = await import('./services/geminiService');
@@ -716,7 +732,6 @@ function App() {
           setIsSolved(true);
           updateProgress(currentProblem?.id, true, newSteps.length);
 
-          // Simplified: Just add to session history. No modal.
           if (currentProblem) {
             const solvedProblem = {
               problem: currentProblem,
@@ -725,14 +740,10 @@ function App() {
               timestamp: Date.now()
             };
             setSessionProblems(prev => {
-              // Avoid duplicates if user keeps clicking
               const exists = prev.find(p => p.problem.id === currentProblem.id);
               if (exists) return prev.map(p => p.problem.id === currentProblem.id ? solvedProblem : p);
               return [...prev, solvedProblem];
             });
-
-            // Optional: Toast or small indicator?
-            // For now, rely on "Likely Solved" visual state in CommandBar or ProblemDisplay
           }
         }
       } else {
@@ -746,10 +757,13 @@ function App() {
     }
   }
 
-  function handleManualOperation(opId, value, transcript = null) {
-    // Direct local execution for buttons (Fast)
+  function handleManualOperation(opId, value, transcript = null, showErrorToast = true) {
+    // Direct local execution for buttons (Fast).
+    // Returns true if the operation succeeded, false if it failed.
+    // When called from handleCommand (voice/text), showErrorToast=false and a
+    // false return causes handleCommand to fall through to the Gemini fallback.
+    // When called from button clicks, showErrorToast=true (default) to inform the user.
     try {
-      const opDef = OPERATIONS.find(o => o.id === opId);
       const operation = {
         operation: opId,
         value: value
@@ -787,9 +801,13 @@ function App() {
         });
         // setShowCompletionModal(true); // User requested manual only
       }
+      return true; // ← local engine succeeded
     } catch (error) {
-      console.error("Manual Op Error:", error);
-      toast.error("Could not perform operation. Check your input.");
+      console.error("Manual Op Error (will retry via Gemini if from voice/text):", error);
+      if (showErrorToast) {
+        toast.error("Could not perform operation. Check your input.");
+      }
+      return false; // ← local engine failed, caller can try Gemini
     }
   }
 
@@ -992,6 +1010,7 @@ function App() {
                 setShowSessionSetup(true);
               }}><PlusCircle size={16} /> New Problem</button>
               <button className="nav-btn" onClick={() => setShowRefPanel(true)} title="Formula Sheet"><BookOpen size={16} /> Ref</button>
+              <button className="nav-btn" onClick={() => setShowTutor(true)} title="AI Math Tutor"><GraduationCap size={16} /> Tutor</button>
               <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
                 <ArrowLeft size={16} /> Home
               </button>
@@ -1203,6 +1222,15 @@ function App() {
             onClose={() => setShowRefPanel(false)}
             problem={currentProblem}
           />
+
+          {showTutor && (
+            <TutorModal
+              problem={currentProblem}
+              steps={steps}
+              currentEquation={currentEquation}
+              onClose={() => setShowTutor(false)}
+            />
+          )}
         </>
       )}
 

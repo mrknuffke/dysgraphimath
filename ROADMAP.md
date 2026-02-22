@@ -24,6 +24,7 @@
 - **Operations Panel**: Categorized clickable math operations (basic, powers/roots, logs/trig, algebra including distribute and expand)
 - **Visual Settings**: Dyslexia-friendly font, adjustable line spacing, syntax highlighting toggle, workspace backgrounds (plain/grid/dots)
 - **Reference Shelf**: Context-aware formula sheets
+- **AI Math Tutor**: Conversational tutor with progressive hints, accessible via "Tutor" button in the solver header
 - **Coaching Mode**: "I'm Stuck" guidance without revealing answers
 - **Session Reports**: Compact 2-column A4 PDF with all problems, steps, and topic/title headers
 - **Step Editing**: Click-to-edit equations and descriptions inline with pencil icon
@@ -58,13 +59,9 @@
 ### Medium Priority
 - **[Bug] Scan Worksheet mode**: Needs a formal test pass to confirm it's working correctly after recent changes
 - **[UI/UX] Problem stem in Scan Worksheet**: Problem stem currently hidden during solving — should remain visible
-- **[UI/UX] Scratch space between steps**: Add intermediate work area for multi-step mental math between formal steps
-- **[UI/UX] Toast notification system**: Replace `alert()` calls with in-app toasts; error recovery fallback in Cleanup mode
 - **[Feature] Higher-level math**: After 8th-grade core is solid, extend AI prompts and problem library for Algebra 2 / Pre-Calc / Calc
 - **[Feature] Step setup via voice**: "I want to set up my solution… 1st I want to do X" — deferred, needs new session state model
 
 ### Longer Term
-- **Saved Sessions**: Persist session data to allow resuming work across browser sessions
 - **Teacher Dashboard**: View student progress and session reports
-- **Inequality Solving**: Support for `<`, `>`, `<=`, `>=` with number line display
 - **Collaborative Mode**: Share workspace state between student and teacher in real time

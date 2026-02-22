@@ -1,5 +1,26 @@
 # Changelog
 
+## [3.9.0] - 2026-02-22
+
+### Sprint Bug Fixes & Voice Command Pipeline Refactor
+
+#### Fixed
+- **Toast transparency**: `Toast.css` was using undefined CSS variables (`--bg`, `--text`). Changed to `--bg-primary` / `--text-primary` with hard fallbacks so toasts always render with a solid background.
+- **Contradictory voice toasts**: The "I heard: ..." confirmation toast now uses `toast.info` (blue, 2s auto-dismiss) instead of `toast.success` so it doesn't visually clash with a subsequent error toast when an operation fails.
+- **Draw to Solve — no visible exit**: The X close button was styled with a near-invisible `var(--text-tertiary)` color. Replaced with a pill-shaped "✕ Close" button with a border and label.
+- **Resume Session button clipped**: Added `max-height: 90vh; overflow-y: auto` to `ResumeSessionModal` so the "Resume Session" primary button is never pushed off-screen on small viewports.
+- **Clean Up photo button (desktop)**: Was opening the webcam UI without testing camera permission — failing silently if denied. Now performs a real `getUserMedia` permission check and gracefully falls back to the `<input capture>` file picker if camera access is denied or unavailable.
+- **Voice commands not reaching Gemini**: The regex pre-parser in `handleCommand` was intercepting voice commands (e.g. "subtract 5 from both sides"), routing them to the local mathjs engine, and dead-ending with an error toast when that engine failed. Gemini was never reached. Fixed with a two-tier fallback pipeline.
+
+#### Changed
+- **Voice command pipeline — two-tier fallback**: `handleCommand` now separates intent-matching from execution. Regex-matched operations attempt the local mathjs engine first (Tier 1); if that throws, the full command text automatically falls through to Gemini `executeMathStep` (Tier 2). This restores the intended architecture where the local engine is a fast path and Gemini is the reliable fallback.
+- **`handleManualOperation` return value**: Now returns `true` on success and `false` on failure. Accepts an optional `showErrorToast` parameter (default `true`). When called from `handleCommand`, `showErrorToast=false` suppresses the toast so failures silently trigger the Gemini retry. Button-click calls are unchanged.
+
+#### Added
+- **Tutor modal surfaced**: `TutorModal` component was fully implemented but never connected to the UI. Added a "Tutor" button (with `GraduationCap` icon) to the solver mode header, between "Ref" and "Home". Opens the AI Math Tutor with full context (current problem, steps, current equation).
+
+---
+
 ## [3.8.0] - 2026-02-21
 
 ### Voice Command Architecture Refactor

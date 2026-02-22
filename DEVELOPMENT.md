@@ -108,7 +108,10 @@ Uses a `queueRef` to maintain a live reference to `problemQueue` for event handl
 
 ### `operationParser.js` (v3.8.0)
 - `transcribeAudio(audioBlob)` — Stage 1: Converts spoken audio to text with deterministic math-symbol normalization
-- **Architecture Note:** Voice commands no longer use a separate parsing pipeline. After transcription, the text is passed directly to `handleCommand()` in `App.jsx`, which performs regex parsing first, then falls back to Gemini's `executeMathStep()` for natural language interpretation. This unified approach allows voice to handle strategic intents like "set equal to zero" that don't map to fixed operations.
+- **Architecture Note:** Voice commands use a two-tier pipeline in `handleCommand()` in `App.jsx`:
+  1. **Tier 1 (fast path):** Regex pattern matching → attempts local mathjs execution via `handleManualOperation()`. If local engine succeeds, done.
+  2. **Tier 2 (Gemini fallback):** If local engine fails (throws), the command falls through to Gemini's `executeMathStep()` for natural language interpretation. This handles complex or ambiguous phrasings that the local engine can't process.
+  - `handleManualOperation()` accepts an optional `showErrorToast` parameter (default `true`). When `handleCommand` calls it, `showErrorToast=false` suppresses the toast so failures fall through silently to Gemini. Direct button-click calls use the default (`true`) to show the toast.
 - **Deprecated Functions:** `parseVoiceCommand()` and `parseTextIntent()` are kept for reference but no longer exported or used
 
 ### `SessionManager.js`

@@ -47,7 +47,7 @@ const DrawSolveModal = ({ isOpen, onClose, onSolve, currentEquation }) => {
                         <label>Current Equation:</label>
                         <div className="equation-display">{colorizeEquation(currentEquation)}</div>
                     </div>
-                    <button className="close-btn" onClick={onClose}><X size={24} /></button>
+                    <button className="close-btn" onClick={onClose}><X size={16} /> Close</button>
                 </div>
 
                 <div className="draw-solve-body">
