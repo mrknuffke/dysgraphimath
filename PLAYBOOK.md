@@ -180,6 +180,12 @@ To integrate new curricular materials:
    - Test all input methods with the new problem types
    - Run `npm run build` to verify no errors
 
+## Integrated Curriculum Registry
+
+| Folder | Unit | Standards | Subtopics | Date |
+|---|---|---|---|---|
+| `grade-8-exponents-scientific-notation` | Grade 8 Unit 7: Exponents & Scientific Notation | 8.EE.A.1, 8.EE.A.3, 8.EE.A.4 | Product Rule, Quotient Rule, Power of a Power, Zero/Negative Exponents, Rational Bases, Combining Bases, Sci. Notation Conversion, Multiply/Divide, Add/Subtract | 2026-02-24 |
+
 ---
 
 ## 8. Registry of Types

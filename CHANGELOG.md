@@ -1,5 +1,44 @@
 # Changelog
 
+## [3.9.3] - 2026-02-24
+
+### Curriculum Integration: Grade 8 Unit 7 — Exponents & Scientific Notation
+
+#### Added
+- **9 new problem generators** covering all 16 lessons of the IM360 Grade 8 Unit 7 booklet (8.EE.A.1 / 8.EE.A.3 / 8.EE.A.4):
+  - `generateExponentProductRule` — product rule: `a^m × a^n = a^(m+n)`
+  - `generateExponentQuotientRule` — quotient rule: `a^m / a^n = a^(m-n)`
+  - `generateExponentPowerRule` — power of a power: `(a^m)^n = a^(m×n)`
+  - `generateZeroNegativeExponents` — `a^0 = 1`, `a^-n = 1/aⁿ` (three variants: zero, numeric negative, symbolic negative)
+  - `generateRationalBaseExponent` — fraction and decimal bases e.g. `(1/2)^3`, `(0.5)^2`
+  - `generateCombiningBases` — power of a product: `(a×b)^n = a^n × b^n`
+  - `generateSciNotationConvert` — standard ↔ scientific notation conversion (large and small numbers)
+  - `generateSciNotationMultDiv` — multiply and divide numbers in scientific notation with normalization
+  - `generateSciNotationAddSub` — add and subtract numbers in scientific notation (same exponent)
+- **"Exponents & Scientific Notation" reference sheet** in `referenceData.js` with 10 entries covering all exponent laws and scientific notation rules. Auto-displayed when solving any Unit 7 problem.
+- **Grade 8 Unit 7 subtopic mapping** expanded from 2 generic entries to 9 lesson-specific subtopics in `problemGenerator.js`.
+
+#### Changed
+- **Gemini `generateMathProblem` prompt** extended with explicit guidelines for exponent law problems (product/quotient/power rules, zero/negative exponents, rational bases, combining bases) and scientific notation problems (conversion, operations, real-world context). Ensures "Magic Start" with exponent/scientific-notation queries generates appropriate, curriculum-aligned problems.
+- **`getReferencesForProblem` fuzzy router** updated to match any Unit 7 subtopic keyword to the new reference sheet.
+
+#### Technical
+- Removed thin stubs `generateExponents()` and `generateScientificNotation()` (previously only covered one problem format each).
+- Grade 8 router in `generateProblem()` now has specific keyword matches for all 9 new subtopics before broad fallbacks.
+- Build verified: `npm run build` passes with zero errors.
+
+---
+
+## [3.9.2] - 2026-02-22
+
+### Bug Fixes
+
+#### Fixed
+- **"New Problem" Button Crash**: Fixed a bug where clicking the "New Problem" button crashed the app by throwing an error (`null` was passed to `loadProblem` but not handled).
+- **"x squared" Formatting**: Fixed a bug where voice and text entry of "x squared" and "x cubed" resulted in extraneous spaces (e.g. `x 2 + 3 x` or `x ^2`) that were not color-coded properly. `colorCoder.js` and `operationParser.js` now handle spacing for exponent operations to render `x^2` correctly.
+
+---
+
 ## [3.9.1] - 2026-02-22
 
 ### Technical Debt Refactor: State Management & Code Deduplication

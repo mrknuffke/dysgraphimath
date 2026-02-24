@@ -343,20 +343,284 @@ const generateSimpleProbability = () => {
 // COURSE: GRADE 8
 // ==========================================
 
-const generateExponents = () => {
-    const base = randomInt(2, 9);
-    const exp1 = randomInt(2, 5);
-    const exp2 = randomInt(2, 5);
+// ==========================================
+// GRADE 8, UNIT 7: EXPONENTS & SCIENTIFIC NOTATION
+// 8.EE.A.1, 8.EE.A.3, 8.EE.A.4
+// ==========================================
 
+// Lesson 2 & 6 – Product Rule: a^m * a^n = a^(m+n)
+const generateExponentProductRule = () => {
+    const base = randomInt(2, 9);
+    const exp1 = randomInt(2, 6);
+    const exp2 = randomInt(2, 6);
     return {
-        id: `g8-exp-${Date.now()}`,
+        id: `g8-exp-prod-${Date.now()}`,
         topic: "Grade 8",
-        subtopic: "Properties of Exponents",
+        subtopic: "Product Rule of Exponents",
         type: "equation",
         difficulty: "practice",
-        problemText: "Simplify (e.g., 2^5):",
+        problemText: "Simplify using the Product Rule (keep as a power):",
         initialEquation: `${base}^${exp1} * ${base}^${exp2} = x`,
         solution: `${base}^${exp1 + exp2}`
+    };
+};
+
+// Lesson 4 & 6 – Quotient Rule: a^m / a^n = a^(m-n)
+const generateExponentQuotientRule = () => {
+    const base = randomInt(2, 9);
+    const exp1 = randomInt(4, 8);
+    const exp2 = randomInt(1, exp1 - 1);
+    const resultExp = exp1 - exp2;
+    return {
+        id: `g8-exp-quot-${Date.now()}`,
+        topic: "Grade 8",
+        subtopic: "Quotient Rule of Exponents",
+        type: "equation",
+        difficulty: "practice",
+        problemText: "Simplify using the Quotient Rule (keep as a power):",
+        initialEquation: `${base}^${exp1} / ${base}^${exp2} = x`,
+        solution: `${base}^${resultExp}`
+    };
+};
+
+// Lesson 3 & 6 – Power of a Power: (a^m)^n = a^(m*n)
+const generateExponentPowerRule = () => {
+    const base = randomInt(2, 7);
+    const exp1 = randomInt(2, 4);
+    const exp2 = randomInt(2, 4);
+    return {
+        id: `g8-exp-pow-${Date.now()}`,
+        topic: "Grade 8",
+        subtopic: "Power of a Power Rule",
+        type: "equation",
+        difficulty: "practice",
+        problemText: "Simplify using the Power-of-a-Power Rule:",
+        initialEquation: `(${base}^${exp1})^${exp2} = x`,
+        solution: `${base}^${exp1 * exp2}`
+    };
+};
+
+// Lessons 5 & 6 – Zero exponent and negative exponents
+const generateZeroNegativeExponents = () => {
+    const variant = randomChoice(['zero', 'negative_numeric', 'negative_expression']);
+    if (variant === 'zero') {
+        const base = randomInt(2, 12);
+        return {
+            id: `g8-exp-zero-${Date.now()}`,
+            topic: "Grade 8",
+            subtopic: "Zero and Negative Exponents",
+            type: "equation",
+            difficulty: "intro",
+            problemText: "Evaluate (any number to the zero power):",
+            initialEquation: `${base}^0 = x`,
+            solution: 1
+        };
+    } else if (variant === 'negative_numeric') {
+        // Evaluate: base^-n = 1 / base^n (use small bases for whole-number fractions)
+        const base = randomChoice([2, 5, 10]);
+        const exp = randomInt(1, 3);
+        const denom = Math.pow(base, exp);
+        return {
+            id: `g8-exp-neg-${Date.now()}`,
+            topic: "Grade 8",
+            subtopic: "Zero and Negative Exponents",
+            type: "equation",
+            difficulty: "practice",
+            problemText: `Evaluate (write as a fraction): ${base}^-${exp} = x`,
+            initialEquation: `${base}^-${exp} = x`,
+            solution: `1/${denom}`
+        };
+    } else {
+        // Rewrite with positive exponent: x^-4 → 1/x^4
+        const exp = randomInt(2, 5);
+        return {
+            id: `g8-exp-neg2-${Date.now()}`,
+            topic: "Grade 8",
+            subtopic: "Zero and Negative Exponents",
+            type: "equation",
+            difficulty: "practice",
+            problemText: `Rewrite with a positive exponent: x^-${exp} = ?`,
+            initialEquation: `x^-${exp} = ?`,
+            solution: `1/x^${exp}`
+        };
+    }
+};
+
+// Lesson 7 – Rational (fraction/decimal) bases with exponents
+const generateRationalBaseExponent = () => {
+    const variant = randomChoice(['fraction', 'decimal']);
+    if (variant === 'fraction') {
+        // (1/b)^n = 1/b^n
+        const b = randomChoice([2, 3, 4, 5]);
+        const exp = randomInt(2, 4);
+        const ans = Math.round((1 / Math.pow(b, exp)) * 10000) / 10000;
+        return {
+            id: `g8-ratbase-${Date.now()}`,
+            topic: "Grade 8",
+            subtopic: "Rational Bases",
+            type: "equation",
+            difficulty: "practice",
+            problemText: `Evaluate (fraction base):`,
+            initialEquation: `(1/${b})^${exp} = x`,
+            solution: ans
+        };
+    } else {
+        // (0.1)^n or (0.5)^n
+        const base = randomChoice([0.1, 0.5, 0.2]);
+        const exp = randomInt(2, 3);
+        const ans = Math.round(Math.pow(base, exp) * 10000) / 10000;
+        return {
+            id: `g8-ratbase-${Date.now()}`,
+            topic: "Grade 8",
+            subtopic: "Rational Bases",
+            type: "equation",
+            difficulty: "practice",
+            problemText: `Evaluate (decimal base):`,
+            initialEquation: `(${base})^${exp} = x`,
+            solution: ans
+        };
+    }
+};
+
+// Lesson 8 – Combining Bases: (a*b)^n = a^n * b^n
+const generateCombiningBases = () => {
+    const a = randomChoice([2, 3, 5]);
+    const b = randomChoice([2, 3, 5]);
+    const n = randomInt(2, 4);
+    const ans = Math.pow(a * b, n);
+    return {
+        id: `g8-comb-${Date.now()}`,
+        topic: "Grade 8",
+        subtopic: "Combining Bases (Power of a Product)",
+        type: "equation",
+        difficulty: "practice",
+        problemText: "Expand using the Power of a Product Rule, then evaluate:",
+        initialEquation: `(${a} * ${b})^${n} = x`,
+        solution: ans
+    };
+};
+
+// Lessons 9 & 13 – Scientific Notation conversion (standard ↔ scientific)
+const generateSciNotationConvert = () => {
+    const direction = randomChoice(['to_sci', 'to_standard']);
+    if (direction === 'to_sci') {
+        // Large number → scientific notation
+        const isLarge = randomChoice([true, false]);
+        if (isLarge) {
+            const coeff = randomInt(1, 9) + randomInt(0, 9) / 10; // e.g. 3.7
+            const exp = randomInt(3, 9);
+            const standard = coeff * Math.pow(10, exp);
+            return {
+                id: `g8-sci-conv-${Date.now()}`,
+                topic: "Grade 8",
+                subtopic: "Scientific Notation Conversion",
+                type: "equation",
+                difficulty: "practice",
+                problemText: "Write in scientific notation (a × 10^n form):",
+                initialEquation: `${standard} = x × 10^n`,
+                solution: `${coeff} × 10^${exp}`
+            };
+        } else {
+            // Small number → scientific notation
+            const coeff = randomInt(1, 9) + randomInt(0, 9) / 10;
+            const exp = randomInt(2, 6);
+            const standard = coeff * Math.pow(10, -exp);
+            return {
+                id: `g8-sci-conv-sm-${Date.now()}`,
+                topic: "Grade 8",
+                subtopic: "Scientific Notation Conversion",
+                type: "equation",
+                difficulty: "practice",
+                problemText: "Write in scientific notation (a × 10^n form):",
+                initialEquation: `${standard} = x × 10^n`,
+                solution: `${coeff} × 10^-${exp}`
+            };
+        }
+    } else {
+        // Scientific → standard form
+        const coeff = randomInt(1, 9) + randomInt(0, 9) / 10;
+        const exp = randomInt(3, 7);
+        const ans = coeff * Math.pow(10, exp);
+        return {
+            id: `g8-sci-std-${Date.now()}`,
+            topic: "Grade 8",
+            subtopic: "Scientific Notation Conversion",
+            type: "equation",
+            difficulty: "practice",
+            problemText: "Convert to standard (decimal) form:",
+            initialEquation: `${coeff} × 10^${exp} = x`,
+            solution: ans
+        };
+    }
+};
+
+// Lesson 14 – Multiply and Divide in Scientific Notation
+const generateSciNotationMultDiv = () => {
+    const isMultiply = randomChoice([true, false]);
+    const c1 = randomInt(1, 9);
+    const e1 = randomInt(2, 6);
+    const c2 = randomInt(1, 9);
+    const e2 = randomInt(2, 6);
+
+    if (isMultiply) {
+        const rawCoeff = c1 * c2;
+        const rawExp = e1 + e2;
+        // Normalize to scientific notation
+        const finalExp = rawCoeff >= 10 ? rawExp + 1 : rawExp;
+        const finalCoeff = rawCoeff >= 10 ? rawCoeff / 10 : rawCoeff;
+        return {
+            id: `g8-sci-mult-${Date.now()}`,
+            topic: "Grade 8",
+            subtopic: "Multiply & Divide in Scientific Notation",
+            type: "equation",
+            difficulty: "practice",
+            problemText: "Multiply. Express answer in scientific notation:",
+            initialEquation: `(${c1} × 10^${e1}) × (${c2} × 10^${e2}) = x`,
+            solution: `${finalCoeff} × 10^${finalExp}`
+        };
+    } else {
+        // Guarantee integer coefficient after division
+        const divisorCoeff = randomChoice([1, 2, 4]);
+        const dividendCoeff = divisorCoeff * randomInt(2, 5);
+        const rawCoeff = dividendCoeff / divisorCoeff;
+        const rawExp = e1 - e2;
+        const finalExp = rawExp >= 0 ? rawExp : rawExp; // keep as-is; Gemini handles sign
+        return {
+            id: `g8-sci-div-${Date.now()}`,
+            topic: "Grade 8",
+            subtopic: "Multiply & Divide in Scientific Notation",
+            type: "equation",
+            difficulty: "practice",
+            problemText: "Divide. Express answer in scientific notation:",
+            initialEquation: `(${dividendCoeff} × 10^${e1}) / (${divisorCoeff} × 10^${e2}) = x`,
+            solution: `${rawCoeff} × 10^${finalExp}`
+        };
+    }
+};
+
+// Lesson 15 – Add and Subtract in Scientific Notation
+const generateSciNotationAddSub = () => {
+    const isAdd = randomChoice([true, false]);
+    const sharedExp = randomInt(3, 7);
+    const c1 = randomInt(1, 8);
+    const c2 = randomInt(1, 8);
+    let resultCoeff = isAdd ? c1 + c2 : Math.abs(c1 - c2);
+    // Normalize result
+    let resultExp = sharedExp;
+    if (resultCoeff >= 10) { resultCoeff = resultCoeff / 10; resultExp += 1; }
+    if (resultCoeff === 0) { resultCoeff = 1; resultExp = 0; } // edge case
+    const op = isAdd ? '+' : '-';
+    const bigC = Math.max(c1, c2);
+    const smallC = Math.min(c1, c2);
+    return {
+        id: `g8-sci-addsub-${Date.now()}`,
+        topic: "Grade 8",
+        subtopic: "Add & Subtract in Scientific Notation",
+        type: "equation",
+        difficulty: "challenge",
+        problemText: `${isAdd ? 'Add' : 'Subtract'}. Express answer in scientific notation:`,
+        initialEquation: `(${bigC} × 10^${sharedExp}) ${op} (${smallC} × 10^${sharedExp}) = x`,
+        solution: `${resultCoeff} × 10^${resultExp}`
     };
 };
 
@@ -1179,8 +1443,19 @@ export const generateProblem = (course, unit, subtopic) => {
         if (subtopic?.includes("System")) return generateSystemSubstitution();
         if (subtopic?.includes("Function")) return generateFunctionIO();
         if (subtopic?.includes("Scatter") || subtopic?.includes("Best Fit")) return generateScatterPlotTrend();
-        if (subtopic?.includes("Exponent")) return generateExponents();
-        if (subtopic?.includes("Scientific")) return generateScientificNotation();
+        // Unit 7: Exponents & Scientific Notation — lesson-matched subtopics
+        if (subtopic?.includes("Product Rule")) return generateExponentProductRule();
+        if (subtopic?.includes("Quotient Rule")) return generateExponentQuotientRule();
+        if (subtopic?.includes("Power of a Power")) return generateExponentPowerRule();
+        if (subtopic?.includes("Zero and Negative")) return generateZeroNegativeExponents();
+        if (subtopic?.includes("Rational Bases")) return generateRationalBaseExponent();
+        if (subtopic?.includes("Combining Bases")) return generateCombiningBases();
+        if (subtopic?.includes("Conversion")) return generateSciNotationConvert();
+        if (subtopic?.includes("Multiply & Divide")) return generateSciNotationMultDiv();
+        if (subtopic?.includes("Add & Subtract")) return generateSciNotationAddSub();
+        // Broad fallbacks for generic keyword matches
+        if (subtopic?.includes("Exponent") || subtopic?.includes("Properties")) return generateExponentProductRule();
+        if (subtopic?.includes("Scientific")) return generateSciNotationConvert();
         if (subtopic?.includes("Pythagorean")) return generatePythagorean();
         if (subtopic?.includes("Transform")) return generateTriangleCongruence();
         if (subtopic?.includes("Volume")) return generateVolume();
@@ -1269,7 +1544,17 @@ const manualUnitMappings = {
         "Unit 4: Linear Equations and Linear Systems": ["Systems (Substitution)", "Systems (Elimination)"],
         "Unit 5: Functions and Volume": ["Function Evaluation", "Volume of Cylinders"],
         "Unit 6: Associations in Data": ["Line of Best Fit", "Scatter Plot Data"],
-        "Unit 7: Exponents and Scientific Notation": ["Properties of Exponents", "Scientific Notation"],
+        "Unit 7: Exponents and Scientific Notation": [
+            "Product Rule of Exponents",
+            "Quotient Rule of Exponents",
+            "Power of a Power Rule",
+            "Zero and Negative Exponents",
+            "Rational Bases",
+            "Combining Bases (Power of a Product)",
+            "Scientific Notation Conversion",
+            "Multiply & Divide in Scientific Notation",
+            "Add & Subtract in Scientific Notation"
+        ],
         "Unit 8: Pythagorean Theorem and Irrational Numbers": ["Pythagorean Theorem"],
         "Unit 9: Putting it All Together": ["Slope", "Systems (Substitution)", "Properties of Exponents"]
     },

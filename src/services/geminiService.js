@@ -28,6 +28,8 @@ export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
     - For geometry: include measurement, area, perimeter, angle problems with context
     - Vary the operation asked: "solve", "simplify", "evaluate", "determine", or "factor" -- not always "solve for x"
     - Include the operation framing in problemText (e.g. "Simplify the expression:", "Determine the value of:", "A store sells...")
+    - For exponent topics (Grade 8, 8.EE.A.1): generate problems using: product rule (a^m × a^n), quotient rule (a^m / a^n), power of a power ((a^m)^n), zero exponent (a^0 = 1), negative exponents (a^-n = 1/a^n), rational bases ((1/2)^3), combining bases ((2·3)^n). Set operationType "simplify" or "evaluate". Express answers as a single power or fraction.
+    - For scientific notation topics (Grade 8, 8.EE.A.3/A.4): generate problems for: converting standard ↔ scientific notation (a × 10^n where 1 ≤ a < 10), multiplying/dividing numbers in scientific notation, or adding/subtracting numbers in scientific notation. Include real-world context (distances, populations, storage sizes) when appropriate. Express answers in proper scientific notation.
 
     Return a STRICT JSON object with no markdown formatting. The object must have these keys:
     {

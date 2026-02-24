@@ -51,6 +51,7 @@
 - **Visual Content**: Tables, diagrams, and images in problem stems that persist through solving steps
 - **Curriculum Integration**: `curriculum/` directory for uploading materials for AI analysis and integration
 - **Content Playbook**: `PLAYBOOK.md` with checklists for adding new problem types, input formats, and answer types
+- **Grade 8 Unit 7 (Exponents & Scientific Notation)**: Full coverage of all 16 lessons — exponent product/quotient/power rules, zero/negative exponents, rational bases, combining bases, scientific notation conversion, and operations (multiply, divide, add, subtract). Standards: 8.EE.A.1, 8.EE.A.3, 8.EE.A.4.
 
 ---
 
@@ -59,7 +60,7 @@
 ### Medium Priority
 - **[Bug] Scan Worksheet mode**: Needs a formal test pass to confirm it's working correctly after recent changes
 - **[UI/UX] Problem stem in Scan Worksheet**: Problem stem currently hidden during solving — should remain visible
-- **[Feature] Higher-level math**: After 8th-grade core is solid, extend AI prompts and problem library for Algebra 2 / Pre-Calc / Calc
+- **[Feature] Additional curriculum units**: Add remaining Grade 8 units and other courses as curriculum PDFs are provided
 - **[Feature] Step setup via voice**: "I want to set up my solution… 1st I want to do X" — deferred, needs new session state model
 
 ### Longer Term
