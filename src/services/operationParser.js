@@ -47,6 +47,9 @@ function normalizeMathSpeech(text) {
     out = out.replace(/\bdivided\s+by\b/gi, '/');
     out = out.replace(/\bto\s+the\s+power\s+of\s+(\S+)/gi, '^$1');
     out = out.replace(/\bsquare\s+root\s+of\b/gi, 'sqrt');
+    // Ensure "x squared" becomes "x^2" not "x ^2", and "x cubed" becomes "x^3"
+    out = out.replace(/\b([a-z])\s+squared\b/gi, '$1^2');
+    out = out.replace(/\b([a-z])\s+cubed\b/gi, '$1^3');
     out = out.replace(/\bsquared\b/gi, '^2');
     out = out.replace(/\bcubed\b/gi, '^3');
     out = out.replace(/\bequals?\b/gi, '=');

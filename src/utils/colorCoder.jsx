@@ -19,8 +19,13 @@ const OPERATOR_PATTERN = /([+\-×÷*/=<>≤≥²³^])/g;
  * @param {string} equation - The equation string to colorize
  * @returns {React.ReactNode}
  */
-export const colorizeEquation = (equation) => {
-    if (!equation || typeof equation !== 'string') return equation;
+export const colorizeEquation = (rawEquation) => {
+    if (!rawEquation || typeof rawEquation !== 'string') return rawEquation;
+
+    // Normalization to fix AI / Mathjs formatting issues before colorizing
+    let equation = rawEquation.replace(/\b([a-z])\s+(\d+)\b/gi, '$1^$2'); // Fix "x 2" -> "x^2"
+    equation = equation.replace(/\^ \s+/g, '^'); // Fix "^   2" -> "^2"
+    equation = equation.replace(/\s+ \^/g, '^'); // Fix "x   ^2" -> "x^2"
 
     // Known single-letter variables (avoid coloring unit abbreviations)
     const knownVars = new Set(['x', 'y', 'z', 'a', 'b', 'c', 'd', 'n', 'r', 't', 'f', 'θ']);

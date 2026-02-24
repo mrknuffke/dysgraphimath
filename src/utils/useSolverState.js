@@ -107,6 +107,17 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
     }
 
     function loadProblem(problem) {
+        if (!problem) {
+            setCurrentProblem(null);
+            setCurrentEquation('');
+            setSteps([]);
+            setIsSolved(false);
+            setShowCustomProblem(false);
+            setShowCompletionModal(false);
+            setShowOperationPanel(false);
+            setShowSolveModal(false);
+            return;
+        }
         if (!problem.variable) problem.variable = detectVariable(problem.initialEquation);
         setCurrentProblem(problem);
         setCurrentEquation(problem.initialEquation);
