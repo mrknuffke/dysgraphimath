@@ -106,9 +106,11 @@ Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live referen
 
 ### Mode 4: Think Out Loud
 - **`ThinkOutLoud`** — Multi-phase voice scratchpad: idle → problem context prompt → recording (pulsing mic) → AI processing → editable transcript
+- Manages an array of `sessionProblems` to support solving multiple problems in one sitting, with tab navigation between them
+- Cumulative transcripts are rendered below inputs during recording to maintain continuity
 - Uses `useAudioRecorder()` hook + `transcribeAudio()` from `intentParser.js` for STT
-- Uses `organizeThinkOutLoud()` from `geminiThinkOutLoud.js` to clean/structure transcript without solving
-- Export: clipboard copy or `.txt` file download
+- Uses `organizeThinkOutLoud()` from `geminiThinkOutLoud.js` to clean/structure transcript without solving. Instructed strictly to omit filler words.
+- Export: clipboard copy, or download compiled transcripts as `.txt` or paginated `.pdf` (via `jsPDF`)
 - Accent color: `#7c3aed` (purple) throughout component and ModeSelector card
 
 ### Shared

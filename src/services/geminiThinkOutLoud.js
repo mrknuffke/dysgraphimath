@@ -35,6 +35,7 @@ INSTRUCTIONS:
 7. Do NOT solve the problem. Do NOT add steps or hints they didn't mention.
 8. Use plain text only. No markdown headers or bold. Short sentences are fine.
 9. Keep it concise — match the length of what they said.
+10. ABSOLUTELY NO conversational filler from you. Do not say "Here is what you said," "Here is your reasoning," etc. Start immediately with the organized text.
 
 Output ONLY the cleaned, organized text. No preamble or commentary.`;
 

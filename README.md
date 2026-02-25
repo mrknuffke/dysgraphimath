@@ -2,7 +2,10 @@
 
 A smart digital math notebook designed to assist students with dysgraphia. Separates mathematical thinking from motor demand.
 
-## Three Modes
+## Four Modes
+
+### Think Out Loud
+A voice scratchpad for externalizing mathematical reasoning. Students speak their thoughts freely, and AI organizes the transcript into clean mathematical reasoning without solving the problem. Supports multiple problems per session and PDF/TXT exports.
 
 ### Clean Up My Work
 Upload a photo of handwritten math work and get a clean, editable digital version. AI-powered handwriting recognition preserves layout, diagrams, and crossed-out work. Export as PDF or copy to clipboard.
@@ -15,9 +18,9 @@ Generate printable grid or dot paper (A4/A3) with configurable cell sizes. Uploa
 
 ## Features
 - **Multi-Modal Input**: Voice, Text, Drawing, and Photo Upload
-- **Multi-Problem Sessions**: Queue up problems from a single upload and solve them one by one
+- **Multi-Problem Sessions**: Queue up problems from a single upload and solve them one by one, or record multiple Think Out Loud problems in a row
 - **Accessible Design**: OpenDyslexic font, adjustable spacing, high-contrast syntax highlighting, workspace backgrounds (plain/grid/dots)
-- **Session Reports**: Compact 2-column PDF reports of all work done in a session
+- **Session Reports**: Compact 2-column PDF reports of solver work or compiled Think Out Loud transcripts
 - **Scaffolded Learning**: Reference Shelf, Hint System, and AI Coach
 - **Student Name**: Captured once on the landing page, used across all PDF outputs
 - **iPad Ready**: Installable as a PWA for a distraction-free experience

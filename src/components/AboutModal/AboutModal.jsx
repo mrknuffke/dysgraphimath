@@ -120,7 +120,8 @@ const MODE_GUIDES = {
                     "Tap 'Stop & Organize' when you're done",
                     "Review the cleaned-up, organized version of what you said",
                     "Edit the text if you want to add or fix anything",
-                    "Copy to clipboard or save as a text file to share with your teacher"
+                    "Tap 'Next Problem' to start another problem while keeping your work in tabs",
+                    "Copy to clipboard or save as a TXT or PDF file to share with your teacher"
                 ]
             },
             {

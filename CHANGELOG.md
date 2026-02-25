@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.10.1] - 2026-02-25
+
+### Think Out Loud Mode Enhancements
+
+#### Added
+- **Multi-Problem Sessions**: Students can now tackle multiple problems in a single Think Out Loud session. A tabbed interface appears when managing multiple problems, allowing students to switch between transcripts.
+- **PDF Export**: Added a "Save as PDF" button (`jsPDF`) that nicely formats and paginates the entire session's problems and transcripts.
+- **Session-Wide TXT Export**: "Save as TXT" now correctly aggregates all problems completed in the session into a single cleanly formatted document.
+- **Cumulative Worksheet View**: The previously transcribed text to the current problem is shown beneath the inputs during the "Recording" and "Problem Context" phases for easy reference.
+
+#### Changed
+- **Prompt Hardened**: Improved the `geminiThinkOutLoud` prompt to strictly forbid conversational filler (like "Here's what you said") so the output starts directly with the math reasoning.
+- **UI Tweaks**: Replaced the static "Here's what you said" header and adjusted CSS to gracefully handle dynamic layout shifts and wide tab structures.
+
+---
+
 ## [3.10.0] - 2026-02-25
 
 ### Think Out Loud Mode, Dysgraphia Explainer, and Tutor Fix

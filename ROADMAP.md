@@ -58,9 +58,11 @@
 ### Mode 4: Think Out Loud
 - **Voice Brain Dump**: Students speak their mathematical reasoning freely — guesses, attempts, what they're stuck on
 - **Problem Context Prompt**: Optional step to state the problem they're working on before recording
-- **AI Transcript Cleanup**: Raw transcript is cleaned and organized mathematically without solving the problem
+- **AI Transcript Cleanup**: Raw transcript is cleaned and organized mathematically without solving the problem, stripping any AI conversational filler
+- **Cumulative Workspace**: Prior transcripts remain visible while working on new problems or making additions
+- **Multi-Problem Sessions**: Session tabs allow students to queue up multiple problems in one sitting and review past transcripts
 - **Editable Transcript**: Students can review and edit the organized output
-- **Export**: Copy to clipboard or save as `.txt` file to share with teacher
+- **Export Options**: Copy to clipboard, or save compiled transcripts as a `.txt` or `.pdf` file to share with teacher
 - **Dysgraphia explainer in About modal**: "What is dysgraphia?" view with short definition, math-specific impact, common misconceptions, how each mode helps, and external resource links (IDA, Understood.org, NCLD)
 
 ---
