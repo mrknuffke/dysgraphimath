@@ -3,7 +3,7 @@
 ## Current Capabilities
 
 ### Core Architecture
-- **Three-Mode Landing Page**: Students choose between Clean Up, Solve, or Grid Paper modes from a card-based home screen
+- **Four-Mode Landing Page**: Students choose between Clean Up, Solve, Grid Paper, or Think Out Loud modes from a 2×2 card grid on the home screen
 - **Student Name**: Captured once on landing page, persisted to localStorage, used across all PDF outputs
 - **Dark Mode**: System-wide toggle available on every screen
 - **PWA**: Installable as an app for distraction-free use on iPad and other devices
@@ -52,6 +52,16 @@
 - **Curriculum Integration**: `curriculum/` directory for uploading materials for AI analysis and integration
 - **Content Playbook**: `PLAYBOOK.md` with checklists for adding new problem types, input formats, and answer types
 - **Grade 8 Unit 7 (Exponents & Scientific Notation)**: Full coverage of all 16 lessons — exponent product/quotient/power rules, zero/negative exponents, rational bases, combining bases, scientific notation conversion, and operations (multiply, divide, add, subtract). Standards: 8.EE.A.1, 8.EE.A.3, 8.EE.A.4.
+
+---
+
+### Mode 4: Think Out Loud
+- **Voice Brain Dump**: Students speak their mathematical reasoning freely — guesses, attempts, what they're stuck on
+- **Problem Context Prompt**: Optional step to state the problem they're working on before recording
+- **AI Transcript Cleanup**: Raw transcript is cleaned and organized mathematically without solving the problem
+- **Editable Transcript**: Students can review and edit the organized output
+- **Export**: Copy to clipboard or save as `.txt` file to share with teacher
+- **Dysgraphia explainer in About modal**: "What is dysgraphia?" view with short definition, math-specific impact, common misconceptions, how each mode helps, and external resource links (IDA, Understood.org, NCLD)
 
 ---
 

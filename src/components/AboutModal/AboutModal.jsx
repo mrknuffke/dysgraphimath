@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Heart, ExternalLink, Coffee, FileText, Calculator, Grid3X3, ArrowLeft } from 'lucide-react';
+import { X, Heart, ExternalLink, Coffee, FileText, Calculator, Grid3X3, ArrowLeft, MessageCircle, HelpCircle } from 'lucide-react';
 import './AboutModal.css';
 
 const MODE_GUIDES = {
@@ -65,7 +65,7 @@ const MODE_GUIDES = {
                 heading: "Features",
                 steps: [
                     "Multi-problem sessions: load many problems and navigate between them",
-                    "AI Math Tutor: tap 'Tutor' in the header to ask questions or get progressive hints",
+                    "AI Math Tutor: tap 'Tutor' in the header to ask questions or get progressive hints — it will never give you the answer, but will guide you to it",
                     "Visual Settings: adjust font, spacing, and background to your needs",
                     "Reference Shelf: look up formulas while you work",
                     "Session Reports: download a PDF of all your work when you finish"
@@ -102,12 +102,146 @@ const MODE_GUIDES = {
                 ]
             }
         ]
+    },
+    thinkout: {
+        title: "Think Out Loud",
+        icon: <MessageCircle size={28} />,
+        color: "#7c3aed",
+        sections: [
+            {
+                heading: "What It Does",
+                text: "A voice scratchpad for your brain. Speak your reasoning, your guesses, what you've tried, or what you're stuck on — and we'll capture and organize it for you."
+            },
+            {
+                heading: "How To Use",
+                steps: [
+                    "Tap 'Get Started' and optionally type the problem you're working on",
+                    "Tap 'Start Recording' and speak freely — whatever is in your head",
+                    "Tap 'Stop & Organize' when you're done",
+                    "Review the cleaned-up, organized version of what you said",
+                    "Edit the text if you want to add or fix anything",
+                    "Copy to clipboard or save as a text file to share with your teacher"
+                ]
+            },
+            {
+                heading: "Tips",
+                steps: [
+                    "You don't have to say anything perfect — just talk through what you're thinking",
+                    "Great for explaining your reasoning to a teacher even when you're stuck",
+                    "Try narrating each step you take while solving — it can help you catch mistakes",
+                    "The AI organizes your words but does NOT solve the problem for you"
+                ]
+            }
+        ]
     }
+};
+
+const DYSGRAPHIA_INFO = {
+    title: "What Is Dysgraphia?",
+    sections: [
+        {
+            heading: "The Short Version",
+            text: "Dysgraphia is a learning difference that makes the physical act of writing difficult. It's not about intelligence — it's about the connection between the brain and the hand."
+        },
+        {
+            heading: "How It Shows Up in Math",
+            steps: [
+                "Difficulty lining up numbers in columns (leading to arithmetic errors)",
+                "Writing slowly, causing students to lose track of their thinking",
+                "Trouble reading back their own handwriting",
+                "Mixing up symbols like + and ×, or miswriting digits under pressure",
+                "Spending so much energy on the writing that reasoning suffers"
+            ]
+        },
+        {
+            heading: "Common Misconceptions",
+            steps: [
+                "\"They're just being lazy\" — Writing is genuinely harder and more effortful for them",
+                "\"It's a vision problem\" — Dysgraphia is a neurological difference, not a visual one",
+                "\"They'll grow out of it\" — It's lifelong, but strategies and tools make a huge difference",
+                "\"It means they're bad at math\" — Many students with dysgraphia are excellent mathematical thinkers"
+            ]
+        },
+        {
+            heading: "How DysgraphiMath Helps",
+            steps: [
+                "Clean Up My Work: removes the barrier of illegible handwriting from sharing or reviewing work",
+                "Solve Step-by-Step: replaces pencil-and-paper arithmetic with voice and text input",
+                "Grid Paper: provides optimized paper to help with column alignment",
+                "Think Out Loud: lets students externalize their reasoning without writing a single word"
+            ]
+        },
+        {
+            heading: "Learn More",
+            links: [
+                { label: "International Dyslexia Association: Dysgraphia Fact Sheet", url: "https://dyslexiaida.org/understanding-dysgraphia/" },
+                { label: "Understood.org: What Is Dysgraphia?", url: "https://www.understood.org/en/articles/what-is-dysgraphia" },
+                { label: "NCLD: Dysgraphia Overview", url: "https://www.ncld.org/learning-disability-navigator/learning-and-attention-issues-explained/dysgraphia" }
+            ]
+        }
+    ]
 };
 
 const AboutModal = ({ onClose }) => {
     const [activeGuide, setActiveGuide] = useState(null);
+    const [showDysgraphia, setShowDysgraphia] = useState(false);
 
+    // --- Dysgraphia Info View ---
+    if (showDysgraphia) {
+        return (
+            <div className="about-modal-overlay">
+                <div className="about-modal">
+                    <button className="close-icon" onClick={onClose}>
+                        <X size={24} />
+                    </button>
+
+                    <button className="guide-back-btn" onClick={() => setShowDysgraphia(false)}>
+                        <ArrowLeft size={16} /> Back
+                    </button>
+
+                    <div className="about-header">
+                        <div className="logo-icon-large" style={{ color: '#7c3aed' }}>
+                            <HelpCircle size={28} />
+                        </div>
+                        <h2>{DYSGRAPHIA_INFO.title}</h2>
+                    </div>
+
+                    <div className="about-content">
+                        {DYSGRAPHIA_INFO.sections.map((section, i) => (
+                            <section key={i}>
+                                <h3>{section.heading}</h3>
+                                {section.text && <p>{section.text}</p>}
+                                {section.steps && (
+                                    <ol className="guide-steps">
+                                        {section.steps.map((step, j) => (
+                                            <li key={j}>{step}</li>
+                                        ))}
+                                    </ol>
+                                )}
+                                {section.links && (
+                                    <ul className="guide-steps" style={{ listStyle: 'none', paddingLeft: 0 }}>
+                                        {section.links.map((link, j) => (
+                                            <li key={j}>
+                                                <a href={link.url} target="_blank" rel="noopener noreferrer" className="about-resource-link">
+                                                    {link.label} <ExternalLink size={11} />
+                                                </a>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </section>
+                        ))}
+                    </div>
+
+                    <button className="primary-btn full-width" onClick={() => setShowDysgraphia(false)}>
+                        Back to About
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    // --- Mode Guide View ---
     if (activeGuide) {
         const guide = MODE_GUIDES[activeGuide];
         return (
@@ -152,6 +286,7 @@ const AboutModal = ({ onClose }) => {
         );
     }
 
+    // --- Main About View ---
     return (
         <div className="about-modal-overlay">
             <div className="about-modal">
@@ -174,10 +309,13 @@ const AboutModal = ({ onClose }) => {
                             DysgraphiMath separates <strong>mathematical thinking</strong> from <strong>motor demand</strong>.
                             For students with dysgraphia, the physical act of writing can be the biggest barrier to showing what they know.
                         </p>
+                        <button className="about-dysgraphia-link" onClick={() => setShowDysgraphia(true)}>
+                            <HelpCircle size={14} /> What is dysgraphia?
+                        </button>
                     </section>
 
                     <section>
-                        <h3>Three Modes</h3>
+                        <h3>Four Modes</h3>
                         <p style={{ marginBottom: '0.75rem', fontSize: '0.9rem', color: 'var(--text-tertiary)' }}>
                             Tap a mode for its full user guide.
                         </p>
@@ -199,7 +337,7 @@ const AboutModal = ({ onClose }) => {
                     </section>
 
                     <section>
-                        <h3>Privacy & Data</h3>
+                        <h3>Privacy &amp; Data</h3>
                         <p className="privacy-note">
                             <strong>Your work stays yours.</strong> All processing happens in your browser session. We do not store your math problems or personal data on any server.
                         </p>
@@ -213,7 +351,7 @@ const AboutModal = ({ onClose }) => {
                         </p>
                         <div className="about-links">
                             <a href="https://davidknuffke.com/contact" target="_blank" rel="noopener noreferrer" className="about-link-btn">
-                                Bug Reports & Feedback <ExternalLink size={12} />
+                                Bug Reports &amp; Feedback <ExternalLink size={12} />
                             </a>
                             <a href="https://ko-fi.com/davidknuffke" target="_blank" rel="noopener noreferrer" className="about-link-btn kofi">
                                 <Coffee size={14} /> Support on Ko-fi

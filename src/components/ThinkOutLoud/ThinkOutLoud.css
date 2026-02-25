@@ -1,0 +1,240 @@
+/* ===== Think Out Loud Mode ===== */
+
+.tol-container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 60vh;
+    justify-content: center;
+    text-align: center;
+}
+
+.tol-container h2 {
+    font-size: 1.6rem;
+    color: var(--text-primary);
+    margin: 0 0 0.75rem;
+}
+
+.tol-container p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin: 0 0 1rem;
+    line-height: 1.6;
+}
+
+/* ---- Idle ---- */
+.tol-idle-icon {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: rgba(124, 58, 237, 0.12);
+    color: #7c3aed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+}
+
+.tol-idle-desc {
+    max-width: 480px;
+}
+
+.tol-start-btn {
+    margin-top: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #7c3aed;
+    border-color: #7c3aed;
+}
+
+.tol-start-btn:hover {
+    background: #6d28d9;
+    border-color: #6d28d9;
+}
+
+/* ---- Problem context ---- */
+.tol-problem-prompt {
+    width: 100%;
+    max-width: 560px;
+}
+
+.tol-problem-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 1rem;
+    margin-bottom: 1.25rem;
+    transition: border-color 0.2s;
+}
+
+.tol-problem-input:focus {
+    outline: none;
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+}
+
+.tol-problem-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* ---- Recording ---- */
+.tol-recording {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+@keyframes mic-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); transform: scale(1); }
+    50% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); transform: scale(1.05); }
+}
+
+.tol-mic-pulse {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    animation: mic-pulse 1.5s ease-in-out infinite;
+}
+
+.tol-recording-context {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.tol-stop-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 10px;
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.tol-stop-btn:hover {
+    background: #dc2626;
+}
+
+/* ---- Processing ---- */
+.tol-processing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    color: var(--text-secondary);
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.tol-spinner {
+    animation: spin 1s linear infinite;
+    color: #7c3aed;
+}
+
+/* ---- Done ---- */
+.tol-done {
+    width: 100%;
+    max-width: 640px;
+    text-align: left;
+}
+
+.tol-done h2 {
+    text-align: center;
+}
+
+.tol-done-context {
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--text-tertiary);
+    margin-bottom: 1rem;
+}
+
+.tol-transcript-box {
+    background: var(--bg-secondary);
+    border: 1.5px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    font-size: 1rem;
+    color: var(--text-primary);
+    line-height: 1.7;
+    min-height: 140px;
+    margin-bottom: 1.25rem;
+    white-space: pre-wrap;
+}
+
+.tol-transcript-box p {
+    margin: 0 0 0.4rem;
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.tol-transcript-box p:empty {
+    display: none;
+}
+
+.tol-edit-area {
+    width: 100%;
+    background: var(--bg-secondary);
+    border: 1.5px solid #7c3aed;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    font-size: 1rem;
+    color: var(--text-primary);
+    line-height: 1.7;
+    resize: vertical;
+    font-family: inherit;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+}
+
+.tol-edit-area:focus {
+    outline: none;
+}
+
+.tol-done-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .tol-container {
+        padding: 1.5rem 1rem;
+    }
+
+    .tol-done-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

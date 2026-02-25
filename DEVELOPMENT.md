@@ -20,9 +20,13 @@ This project uses Google's Gemini models via the `@google/generative-ai` SDK.
   - Core engine for `classifyProblem`, `executeMathStep`, `coachStudent`, and `cleanupHandwriting`.
 - **Intent Parsing (`src/services/intentParser.js`):** Uses `gemini-2.0-flash`.
   - Used for "Magic Start" to interpret natural language requests.
-  - Used for Audio Transcription.
+  - Used for Audio Transcription (Solver voice, CleanupMode dictation, TutorModal voice, ThinkOutLoud recording).
 - **Tutor (`src/services/geminiTutor.js`):** Uses `gemini-2.0-flash`.
   - Conversational tutor sidebar.
+  - **POLICY:** NEVER reveals the final answer. Redirects deeply stuck students to their teacher.
+- **Think Out Loud (`src/services/geminiThinkOutLoud.js`):** Uses `gemini-2.0-flash`.
+  - Cleans and organizes raw voice transcripts without solving the math problem.
+  - Falls back to raw transcript if AI is unavailable.
 
 ### Environment Variables
 Ensure `.env` contains:
@@ -34,9 +38,9 @@ GEMINI_API_KEY=your_api_key_here
 
 ### Mode System
 The app uses a single-page conditional rendering approach (no router):
-- `activeMode` state in `App.jsx`: `null` (landing page) | `'cleanup'` | `'solver'` | `'grid'`
+- `activeMode` state in `App.jsx`: `null` (landing page) | `'cleanup'` | `'solver'` | `'grid'` | `'thinkout'`
 - Each mode renders its own header + content area
-- `ModeSelector` is the landing page with mode cards and student name input
+- `ModeSelector` is the landing page with mode cards in a **2×2 grid** and student name input
 
 ### Key State in App.jsx
 **App-level state** (managed in App.jsx):
@@ -100,9 +104,16 @@ Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live referen
 - Uses `generateGridPaperPDF()` and `generateWorksheetPDF()` from `pdfGenerator.js`
 - Worksheet maker uses `extractEquation()` from OCR service
 
+### Mode 4: Think Out Loud
+- **`ThinkOutLoud`** — Multi-phase voice scratchpad: idle → problem context prompt → recording (pulsing mic) → AI processing → editable transcript
+- Uses `useAudioRecorder()` hook + `transcribeAudio()` from `intentParser.js` for STT
+- Uses `organizeThinkOutLoud()` from `geminiThinkOutLoud.js` to clean/structure transcript without solving
+- Export: clipboard copy or `.txt` file download
+- Accent color: `#7c3aed` (purple) throughout component and ModeSelector card
+
 ### Shared
 - **`ExportOptionsModal`** — Pre-export prompt for student name and topic/title, used by all PDF export flows
-- **`AboutModal`** — About page with per-mode user guides (clickable), beta notice, contact/ko-fi links
+- **`AboutModal`** — About page with per-mode user guides (clickable), dysgraphia explainer view ("What is dysgraphia?" with misconceptions + external links), beta notice, contact/ko-fi links
 - **`ErrorBoundary`** — Catches React errors gracefully
 - **`ReloadPrompt`** — PWA update notification
 - **`WebcamCapture`** — Desktop webcam preview modal with camera flip and capture (v3.5.0)
@@ -142,6 +153,13 @@ Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live referen
 - `generateGridPaperPDF({..., topic})` — Blank grid/dot paper with topic header
 - `generateWorksheetPDF({..., topic})` — Problem worksheets with grid work space and topic header
 - `generateBlankGridPDF` — Simple grid (legacy)
+
+### `geminiTutor.js`
+- `getTutorResponse(problem, steps, currentEquation, userMessage)` — Conversational tutor sidebar
+- **POLICY:** NEVER reveals the final answer under any circumstances. Deeply stuck students are redirected to their teacher.
+
+### `geminiThinkOutLoud.js`
+- `organizeThinkOutLoud(rawTranscript, problemContext)` — Cleans a raw voice transcript and organizes mathematical reasoning into readable structure WITHOUT solving the problem. Falls back to raw transcript if AI fails.
 
 ## Visual Settings System
 Settings stored in `visualSettings` state, applied via `useEffect` on document body:

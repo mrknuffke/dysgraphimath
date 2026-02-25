@@ -33,6 +33,7 @@ import ReloadPrompt from './components/ReloadPrompt/ReloadPrompt'
 import OfflineIndicator from './components/OfflineIndicator/OfflineIndicator'
 import ResumeSessionModal from './components/ResumeSessionModal/ResumeSessionModal'
 import TutorModal from './components/Tutor/TutorModal'
+import ThinkOutLoud from './components/ThinkOutLoud/ThinkOutLoud'
 import { Analytics } from '@vercel/analytics/react'
 
 
@@ -149,6 +150,27 @@ function App() {
           </header>
           <main className="main-content-centered">
             <GridMode studentName={solver.studentName} isOnline={isOnline} />
+          </main>
+        </>
+      ) : activeMode === 'thinkout' ? (
+        /* ===== Mode 4: Think Out Loud ===== */
+        <>
+          <header className="app-header">
+            <div className="logo-section" onClick={() => setActiveMode(null)} title="Back to Home">
+              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 8 }} /></span>
+              <h1>DysgraphiMath</h1>
+            </div>
+            <div className="header-controls">
+              <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
+                {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+              <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
+                <ArrowLeft size={16} /> Home
+              </button>
+            </div>
+          </header>
+          <main className="main-content-centered">
+            <ThinkOutLoud studentName={solver.studentName} isOnline={isOnline} />
           </main>
         </>
       ) : (

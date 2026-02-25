@@ -1,4 +1,4 @@
-import { FileText, Calculator, Info, Moon, Sun, Grid3X3 } from 'lucide-react';
+import { FileText, Calculator, Info, Moon, Sun, Grid3X3, MessageCircle } from 'lucide-react';
 import './ModeSelector.css';
 
 const ModeSelector = ({ onSelectMode, onShowAbout, isDarkMode, toggleDarkMode, studentName, onStudentNameChange }) => {
@@ -48,6 +48,14 @@ const ModeSelector = ({ onSelectMode, onShowAbout, isDarkMode, toggleDarkMode, s
             </div>
             <h2>Grid Paper</h2>
             <p>Generate printable grid or dot paper. Upload problems to make worksheets with work space.</p>
+          </button>
+
+          <button className="mode-card mode-card-thinkout" onClick={() => onSelectMode('thinkout')}>
+            <div className="mode-card-icon thinkout-icon">
+              <MessageCircle size={40} />
+            </div>
+            <h2>Think Out Loud</h2>
+            <p>Speak whatever is in your head. We&apos;ll capture and organize your reasoning.</p>
           </button>
         </div>
 

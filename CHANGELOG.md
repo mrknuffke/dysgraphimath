@@ -1,6 +1,34 @@
 # Changelog
 
+## [3.10.0] - 2026-02-25
+
+### Think Out Loud Mode, Dysgraphia Explainer, and Tutor Fix
+
+#### Added
+- **Mode 4: Think Out Loud** — A new voice scratchpad for externalizing mathematical reasoning without writing. Full flow: optional problem context → voice recording → AI organizes raw transcript → editable result → copy/save as `.txt`. The AI cleans and structures the transcript without solving the problem.
+  - `src/components/ThinkOutLoud/ThinkOutLoud.jsx` — Multi-phase UI component with pulsing mic animation during recording
+  - `src/components/ThinkOutLoud/ThinkOutLoud.css` — Purple-accented styling (`#7c3aed`)
+  - `src/services/geminiThinkOutLoud.js` — `organizeThinkOutLoud()` cleans voice transcript/organizes math reasoning, falls back to raw if offline
+- **Dysgraphia explainer in About modal** — New "What is dysgraphia?" view accessible from the main About page, covering:
+  - Short definition (motor output difficulty, not intelligence)
+  - How dysgraphia specifically affects math
+  - Common misconceptions (lazy, vision problem, will grow out of it, bad at math)
+  - How each of the four modes addresses a specific barrier
+  - External resource links: IDA Fact Sheet, Understood.org, NCLD
+
+#### Changed
+- **ModeSelector layout**: Three-column card grid changed to **2×2 grid** to accommodate the fourth mode card. Mobile breakpoint lowered to 540px.
+- **AI Tutor — no-answer policy tightened**: Removed the escape clause allowing the tutor to reveal the answer when "completely stuck." The tutor now **NEVER** gives the final answer regardless of what the student says or asks. Deeply stuck students are warmly redirected to bring their work to their teacher.
+- **AboutModal**: "Three Modes" section renamed to "Four Modes"; Think Out Loud guide added to the mode guide list.
+
+#### Technical
+- All new source files lint-clean with zero eslint errors.
+- `activeMode` in `App.jsx` extended: `null | 'cleanup' | 'solver' | 'grid' | 'thinkout'`
+
+---
+
 ## [3.9.3] - 2026-02-24
+
 
 ### Curriculum Integration: Grade 8 Unit 7 — Exponents & Scientific Notation
 
