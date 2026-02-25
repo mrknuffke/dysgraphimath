@@ -175,8 +175,8 @@ const DYSGRAPHIA_INFO = {
             heading: "Learn More",
             links: [
                 { label: "International Dyslexia Association: Dysgraphia Fact Sheet", url: "https://dyslexiaida.org/understanding-dysgraphia/" },
-                { label: "Understood.org: What Is Dysgraphia?", url: "https://www.understood.org/en/articles/what-is-dysgraphia" },
-                { label: "NCLD: Dysgraphia Overview", url: "https://www.ncld.org/learning-disability-navigator/learning-and-attention-issues-explained/dysgraphia" }
+                { label: "Wikipedia: Dysgraphia", url: "https://en.wikipedia.org/wiki/Dysgraphia" },
+                { label: "NCLD: Specific Learning Disabilities", url: "https://ncld.org/understand-the-issues/specific-learning-disabilities/" }
             ]
         }
     ]
