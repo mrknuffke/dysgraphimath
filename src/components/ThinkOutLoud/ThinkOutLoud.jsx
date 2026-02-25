@@ -42,7 +42,7 @@ const ThinkOutLoud = ({ studentName, isOnline }) => {
 
         if (!blob || blob.size === 0) {
             toast.error('No audio recorded. Please try again.');
-            setPhase(PHASES.IDLE);
+            setPhase(organizedText ? PHASES.DONE : PHASES.IDLE);
             return;
         }
 
@@ -51,29 +51,32 @@ const ThinkOutLoud = ({ studentName, isOnline }) => {
 
             if (!isAIReady() || !isOnline) {
                 toast.warning('AI unavailable — showing raw transcript only.');
-                setRawTranscript('(Audio captured but transcription unavailable)');
-                setOrganizedText('(Audio captured but transcription unavailable)');
+                const unavailMsg = '(Audio captured but transcription unavailable)';
+                setRawTranscript(prev => prev ? prev + '\n\n' + unavailMsg : unavailMsg);
+                setOrganizedText(prev => prev ? prev + '\n\n' + unavailMsg : unavailMsg);
+                setEditedText(prev => prev ? prev + '\n\n' + unavailMsg : unavailMsg);
                 setPhase(PHASES.DONE);
                 return;
             }
 
             const { text: raw } = await transcribeAudio(blob);
-            setRawTranscript(raw || '');
 
             if (!raw || raw.trim().length === 0) {
                 toast.warning('No speech detected. Try again.');
-                setPhase(PHASES.IDLE);
+                setPhase(organizedText ? PHASES.DONE : PHASES.IDLE);
                 return;
             }
 
+            setRawTranscript(prev => prev ? prev + '\n\n' + raw : raw);
+
             const organized = await organizeThinkOutLoud(raw, problemContext);
-            setOrganizedText(organized);
-            setEditedText(organized);
+            setOrganizedText(prev => prev ? prev + '\n\n' + organized : organized);
+            setEditedText(prev => prev ? prev + '\n\n' + organized : organized);
             setPhase(PHASES.DONE);
         } catch (err) {
             console.error('Think Out Loud error:', err);
             toast.error('Something went wrong. Please try again.');
-            setPhase(PHASES.IDLE);
+            setPhase(organizedText ? PHASES.DONE : PHASES.IDLE);
         }
     };
 
@@ -222,6 +225,9 @@ const ThinkOutLoud = ({ studentName, isOnline }) => {
                             </>
                         ) : (
                             <>
+                                <button className="primary-btn" onClick={handleBeginRecording}>
+                                    <Mic size={16} /> Add More
+                                </button>
                                 <button className="secondary-btn" onClick={() => { setEditedText(organizedText); setIsEditing(true); }}>
                                     Edit
                                 </button>
@@ -232,7 +238,7 @@ const ThinkOutLoud = ({ studentName, isOnline }) => {
                                 <button className="secondary-btn" onClick={handleExport}>
                                     <Download size={16} /> Save
                                 </button>
-                                <button className="primary-btn" onClick={handleStartOver}>
+                                <button className="secondary-btn" onClick={handleStartOver}>
                                     <RefreshCw size={16} /> Start Over
                                 </button>
                             </>
