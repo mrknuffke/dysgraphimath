@@ -1,4 +1,5 @@
 /**
+import { logger } from './logger';
  * Converts a HEIC/HEIF file to JPEG.
  * Strategy: Try native browser decoding first (Safari/Chrome support HEIC),
  * then fall back to heic2any library.
@@ -27,7 +28,7 @@ export async function convertHeicToJpeg(file) {
     const raw = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
     return new Blob([raw], { type: 'image/jpeg' });
   } catch (libErr) {
-    console.error('heic2any conversion failed:', libErr);
+    logger.error('heic2any conversion failed:', libErr);
   }
 
   throw new Error('HEIC photos cannot be converted in the browser. On iPhone: open the photo, tap Share, then "Save to Files" as JPEG. Or take a screenshot of the photo and upload that instead.');

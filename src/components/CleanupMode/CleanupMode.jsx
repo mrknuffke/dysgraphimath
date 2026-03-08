@@ -7,6 +7,7 @@ import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
 import ExportOptionsModal from '../ExportOptions/ExportOptionsModal';
 import WebcamCapture from '../WebcamCapture/WebcamCapture';
 import './CleanupMode.css';
+import { logger } from '../../utils/logger';
 
 const CleanupMode = ({ studentName = '', isOnline = true }) => {
   const [phase, setPhase] = useState('upload'); // 'upload' | 'processing' | 'review'
@@ -56,7 +57,7 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
         processBlob = await convertHeicToJpeg(file);
         mimeType = 'image/jpeg';
       } catch (err) {
-        console.error('HEIC conversion failed:', err);
+        logger.error('HEIC conversion failed:', err);
         setError(err.message);
         setPhase('upload');
         return;
@@ -259,7 +260,7 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
             setError('Could not understand audio. Try speaking clearly.');
           }
         } catch (err) {
-          console.error(err);
+          logger.error(err);
           setError('Transcription error: ' + err.message);
         } finally {
           setIsTranscribing(false);

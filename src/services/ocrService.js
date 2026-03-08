@@ -1,4 +1,5 @@
 import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
+import { logger } from '../utils/logger';
 
 // API Key handled server-side
 const genAI = new GoogleGenerativeAI("dummy-key");
@@ -45,7 +46,7 @@ export const extractEquation = async (fileBase64, mimeType = "image/png") => {
         const text = response.text().trim();
         return text;
     } catch (error) {
-        console.error("OCR Error:", error);
+        logger.error("OCR Error:", error);
         throw new Error("Failed to extract equation from file.");
     }
 };

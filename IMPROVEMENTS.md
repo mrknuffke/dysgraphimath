@@ -45,6 +45,8 @@ Organized by priority. Items marked with `[v3.3]` are candidates for the next re
 
 - [x] **Consolidate PDF generators** -- ✅ **Completed v3.6.0.** Removed legacy unused functions (`generateSolutionPDF`, `generateBlankGridPDF`, `generateSessionPDF`). File reduced from 507 to 256 lines.
 - [x] **Unify voice and text command pipelines** -- ✅ **Completed v3.8.0.** Voice commands now use the same `handleCommand()` pipeline as text input. This eliminates the VALID_OPERATIONS bottleneck and allows voice to handle strategic intents like "set equal to zero" via the Gemini fallback. Voice input now transcribes to text, shows a toast with the transcript, then executes through the same regex + AI pipeline. Removed deprecated `parseVoiceCommand()` and `VoiceConfirmationModal`.
-- [ ] **Extract command parsing** -- StepsDisplay and App.jsx both parse commands. Consider consolidating regex patterns into a shared module (though current duplication is minimal).
-- [ ] **Component size** -- `App.jsx` is over 1100 lines. Extract solver logic into a custom hook or sub-component.
+- [x] **Extract command parsing** -- ✅ **Completed v3.9.1.** `parseCommandToOperation()` in `src/utils/commandParser.js` is the shared parser used by both CommandBar and StepsDisplay inline input. No duplicate regex patterns remain.
+- [x] **Component size** -- ✅ **Completed v3.9.1.** `App.jsx` refactored from 1264 → 451 lines. Solver logic extracted into `useSolverState` hook.
 - [ ] **TypeScript migration** -- Gradual migration starting with utility functions and services.
+- [x] **Orphaned logging utilities** -- ✅ **Completed v3.10.3.** Deleted `debug.js` (orphan from v3.4.0, superseded by `logger.js`). Routed all raw `console.*` calls across 26 source files through `logger`. Zero raw console calls remain in production code.
+- [x] **progressTracker.js** -- ✅ **Completed v3.10.3.** Removed `progressTracker.js` and its 4 `updateProgress()` call sites in `useSolverState.js`. Data was written silently to localStorage but never displayed — deferred until Teacher Dashboard is built.

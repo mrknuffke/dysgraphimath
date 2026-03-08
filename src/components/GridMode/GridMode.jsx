@@ -6,6 +6,7 @@ import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
 import ExportOptionsModal from '../ExportOptions/ExportOptionsModal';
 import WebcamCapture from '../WebcamCapture/WebcamCapture';
 import './GridMode.css';
+import { logger } from '../../utils/logger';
 
 const GridMode = ({ studentName, isOnline = true }) => {
   // Grid settings
@@ -63,7 +64,7 @@ const GridMode = ({ studentName, isOnline = true }) => {
           processBlob = await convertHeicToJpeg(file);
           mimeType = 'image/jpeg';
         } catch (err) {
-          console.error('HEIC conversion failed:', err);
+          logger.error('HEIC conversion failed:', err);
           setError(err.message);
           setIsProcessing(false);
           return;

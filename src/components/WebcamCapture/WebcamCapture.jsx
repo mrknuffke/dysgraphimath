@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Camera, X, RotateCw } from 'lucide-react';
 import './WebcamCapture.css';
+import { logger } from '../../utils/logger';
 
 const WebcamCapture = ({ onCapture, onClose }) => {
   const videoRef = useRef(null);
@@ -30,7 +31,7 @@ const WebcamCapture = ({ onCapture, onClose }) => {
         videoRef.current.srcObject = mediaStream;
       }
     } catch (err) {
-      console.error('Camera access error:', err);
+      logger.error('Camera access error:', err);
       setError('Unable to access camera. Please check permissions.');
     }
   };

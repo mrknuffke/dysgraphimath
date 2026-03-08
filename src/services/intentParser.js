@@ -1,5 +1,6 @@
 import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
 import { imCurriculum } from "./problemGenerator";
+import { logger } from '../utils/logger';
 
 let genAI;
 let model;
@@ -8,7 +9,7 @@ try {
     genAI = new GoogleGenerativeAI("dummy-key");
     model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 } catch (e) {
-    console.error("Error initializing AI:", e);
+    logger.error("Error initializing AI:", e);
 }
 
 export const isAIReady = () => !!model;
@@ -51,7 +52,7 @@ export async function parseSessionIntent(userText) {
         return JSON.parse(jsonStr);
 
     } catch (error) {
-        console.error("Error parsing intent:", error);
+        logger.error("Error parsing intent:", error);
         return null;
     }
 }
@@ -62,7 +63,7 @@ export async function transcribeAudio(audioBlob) {
     try {
         const audioData = await blobToBase64(audioBlob);
         const mimeType = audioBlob.type || 'audio/webm';
-        console.log("Transcribing audio with mimeType:", mimeType);
+        logger.log("Transcribing audio with mimeType:", mimeType);
 
         const result = await model.generateContent([
             { text: "Transcribe the user's speech exactly. Return ONLY the transcribed text." },
@@ -76,7 +77,7 @@ export async function transcribeAudio(audioBlob) {
         const text = result.response.text().trim();
         return { text };
     } catch (error) {
-        console.error("Transcription error:", error);
+        logger.error("Transcription error:", error);
         return { error: error.message || "Unknown transcription error" };
     }
 }

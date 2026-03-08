@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { logger } from './logger';
 
 export function useAudioRecorder() {
     const [isRecording, setIsRecording] = useState(false);
@@ -31,7 +32,7 @@ export function useAudioRecorder() {
             setIsRecording(true);
             return true;
         } catch (err) {
-            console.error("Error accessing microphone:", err);
+            logger.error("Error accessing microphone:", err);
             alert("Could not access microphone. Please ensure permission is granted.");
             return false;
         }

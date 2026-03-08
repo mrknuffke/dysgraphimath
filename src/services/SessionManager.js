@@ -1,4 +1,5 @@
 import { jsPDF } from "jspdf";
+import { logger } from '../utils/logger';
 
 /**
  * Generates a compact session report PDF with a 2-column layout on A4.
@@ -11,7 +12,7 @@ import { jsPDF } from "jspdf";
  */
 export const generateSessionPDF = (sessionProblems, studentName = "", topic = "", visualSettings = {}) => {
     if (!sessionProblems || sessionProblems.length === 0) {
-        console.warn("generateSessionPDF: No problems to include in the report.");
+        logger.warn("generateSessionPDF: No problems to include in the report.");
         return;
     }
 

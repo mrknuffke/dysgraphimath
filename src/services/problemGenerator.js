@@ -693,7 +693,280 @@ const generateScientificNotation = () => {
     };
 };
 
+// ==========================================
+// GRADE 8, UNITS 3-6: NEW CURRICULUM CONTENT
+// ==========================================
+
+// Unit 3 – Slope-intercept form: y = mx + b
+const generateSlopeIntercept = () => {
+    const m = randomChoice([-3, -2, -1, 1, 2, 3, 4]);
+    const b = randomInt(-8, 8);
+    const x = randomInt(-4, 6);
+    const y = m * x + b;
+    const bSign = b >= 0 ? '+' : '-';
+    return {
+        id: `g8-sli-${Date.now()}`,
+        topic: "Grade 8",
+        subtopic: "Slope-Intercept Form",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `Find y when x = ${x} for the line y = ${m}x ${bSign} ${Math.abs(b)}:`,
+        initialEquation: `y = ${m}(${x}) ${bSign} ${Math.abs(b)}`,
+        solution: y
+    };
+};
+
+// Unit 3 – Equation from two points: find slope then y-intercept
+const generateEquationFromPoints = () => {
+    const m = randomChoice([-2, -1, 1, 2, 3]);
+    const b = randomInt(-6, 6);
+    const x1 = randomChoice([-2, 0, 1, 2, 3]);
+    const x2 = x1 + randomChoice([1, 2, 3]);
+    const y1 = m * x1 + b;
+    const y2 = m * x2 + b;
+    return {
+        id: `g8-eqpts-${Date.now()}`,
+        topic: "Grade 8",
+        subtopic: "Equation from Two Points",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `Find the slope of the line through (${x1}, ${y1}) and (${x2}, ${y2}):`,
+        initialEquation: `(${y2} - ${y1}) / (${x2} - ${x1}) = m`,
+        solution: m
+    };
+};
+
+// Unit 3 – Horizontal and vertical lines
+const generateHorizVertLine = () => {
+    const isHoriz = Math.random() > 0.5;
+    const val = randomInt(-8, 8);
+    if (isHoriz) {
+        return {
+            id: `g8-hvline-${Date.now()}`,
+            topic: "Grade 8",
+            subtopic: "Horizontal & Vertical Lines",
+            type: "equation",
+            difficulty: "intro",
+            problemText: `What is the slope of the line y = ${val}?`,
+            initialEquation: `y = ${val}`,
+            solution: 0
+        };
+    } else {
+        return {
+            id: `g8-hvline2-${Date.now()}`,
+            topic: "Grade 8",
+            subtopic: "Horizontal & Vertical Lines",
+            type: "equation",
+            difficulty: "intro",
+            problemText: `A vertical line passes through (${val}, 0). Write its equation:`,
+            initialEquation: `x = ${val}`,
+            solution: `x = ${val}`
+        };
+    }
+};
+
+// Unit 4 – Solving multi-step linear equations (variables on both sides)
+const generateLinearEquationSolve = () => {
+    const x = randomInt(-8, 8);
+    const a = randomInt(2, 5);
+    const b = randomInt(-10, 10) || 3;
+    const c = randomInt(1, 4);
+    // ax + b = cx + (ax + b - cx)
+    const d = (a - c) * x + b;
+    const bSign = b > 0 ? '+' : '-';
+    return {
+        id: `g8-lineq-${Date.now()}`,
+        topic: "Grade 8",
+        subtopic: "Solving Linear Equations",
+        type: "equation",
+        difficulty: "practice",
+        problemText: "Solve for x:",
+        initialEquation: `${a}x ${bSign} ${Math.abs(b)} = ${c}x + ${d}`,
+        solution: x
+    };
+};
+
+// Unit 4 – Number of solutions (one, none, infinite)
+const generateEquationSolutionCount = () => {
+    const variant = randomChoice(['one', 'none', 'infinite']);
+    if (variant === 'one') {
+        const x = randomInt(-5, 5);
+        const a = randomInt(2, 4);
+        const b = randomInt(1, 8);
+        const rhs = a * x + b;
+        return {
+            id: `g8-solcount-one-${Date.now()}`,
+            topic: "Grade 8",
+            subtopic: "One/None/Infinite Solutions",
+            type: "equation",
+            difficulty: "practice",
+            problemText: "How many solutions does this equation have? Solve it:",
+            initialEquation: `${a}x + ${b} = ${rhs}`,
+            solution: x
+        };
+    } else if (variant === 'none') {
+        // ax + b = ax + c where b ≠ c → no solution
+        const a = randomInt(2, 5);
+        const b = randomInt(1, 10);
+        const c = b + randomInt(1, 5);
+        return {
+            id: `g8-solcount-none-${Date.now()}`,
+            topic: "Grade 8",
+            subtopic: "One/None/Infinite Solutions",
+            type: "equation",
+            difficulty: "challenge",
+            problemText: "How many solutions does this equation have? (Solve to find out)",
+            initialEquation: `${a}x + ${b} = ${a}x + ${c}`,
+            solution: "No solution"
+        };
+    } else {
+        // ax + b = ax + b → infinite solutions
+        const a = randomInt(2, 5);
+        const b = randomInt(1, 10);
+        return {
+            id: `g8-solcount-inf-${Date.now()}`,
+            topic: "Grade 8",
+            subtopic: "One/None/Infinite Solutions",
+            type: "equation",
+            difficulty: "challenge",
+            problemText: "How many solutions does this equation have? (Solve to find out)",
+            initialEquation: `${a}x + ${b} = ${a}x + ${b}`,
+            solution: "Infinitely many solutions"
+        };
+    }
+};
+
+// Unit 5 – Is it a function? (definition-based conceptual problem)
+const generateFunctionDefinition = () => {
+    const scenarios = [
+        { text: "A rule that assigns each student's ID number to their grade level", answer: "Yes, it is a function — each input (ID) has exactly one output (grade).", isFunc: true },
+        { text: "A rule that assigns each phone number to the people who use it (shared family plan)", answer: "No — one input (phone number) maps to multiple outputs (people).", isFunc: false },
+        { text: "A vending machine that gives exactly one item for each button pressed", answer: "Yes, it is a function — each input (button) has exactly one output (item).", isFunc: true },
+        { text: "A rule where the input is a person's age and the output is every matching birth year", answer: "Yes — each age maps to exactly one birth year (for a given reference year).", isFunc: true },
+    ];
+    const s = randomChoice(scenarios);
+    return {
+        id: `g8-funcdef-${Date.now()}`,
+        topic: "Grade 8",
+        subtopic: "Is It a Function?",
+        type: "word",
+        operationType: "determine",
+        difficulty: "intro",
+        problemText: `Is the following a function? Explain: "${s.text}"`,
+        initialEquation: "?",
+        solution: s.answer
+    };
+};
+
+// Unit 5 – Volume of a cone: V = (1/3)πr²h
+const generateConeVolume = () => {
+    const r = randomInt(2, 8);
+    const h = randomInt(3, 12);
+    const vol = Math.round((1 / 3) * Math.PI * r * r * h * 100) / 100;
+    return {
+        id: `g8-cone-${Date.now()}`,
+        topic: "Grade 8",
+        subtopic: "Volume of Cones",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `Find the volume of a cone with radius ${r} and height ${h} (round to 2 decimal places):`,
+        initialEquation: `(1/3) × π × ${r}² × ${h} = x`,
+        solution: vol
+    };
+};
+
+// Unit 6 – Scatter plot interpretation: describe association direction/strength
+const generateScatterPlotInterpret = () => {
+    const scenarios = [
+        {
+            xLabel: "Hours Studied",
+            yLabel: "Test Score",
+            association: "strong positive",
+            description: "As hours studied increase, test scores tend to increase.",
+            points: [[1, 58], [2, 65], [3, 70], [4, 78], [5, 82], [6, 88], [7, 95]],
+        },
+        {
+            xLabel: "Temperature (°F)",
+            yLabel: "Hot Chocolate Sales",
+            association: "strong negative",
+            description: "As temperature increases, hot chocolate sales tend to decrease.",
+            points: [[20, 95], [30, 85], [40, 70], [50, 55], [60, 35], [70, 20], [80, 10]],
+        },
+        {
+            xLabel: "Shoe Size",
+            yLabel: "GPA",
+            association: "no association",
+            description: "There is no clear pattern between shoe size and GPA.",
+            points: [[7, 3.1], [8, 2.4], [9, 3.8], [10, 2.9], [11, 3.5], [12, 2.1], [13, 3.7]],
+        },
+        {
+            xLabel: "Days Watered",
+            yLabel: "Plant Height (cm)",
+            association: "moderate positive",
+            description: "As watering days increase, plant height tends to increase.",
+            points: [[2, 4], [4, 7], [5, 9], [7, 12], [9, 14], [10, 18], [12, 20]],
+        },
+        {
+            xLabel: "Hours of TV",
+            yLabel: "Hours of Sleep",
+            association: "weak negative",
+            description: "As TV hours increase, sleep hours tend to decrease slightly.",
+            points: [[1, 9], [2, 8], [3, 8], [4, 7], [5, 7], [6, 6], [7, 6]],
+        },
+    ];
+    const s = randomChoice(scenarios);
+    return {
+        id: `g8-scatter-int-${Date.now()}`,
+        topic: "Grade 8",
+        subtopic: "Scatter Plot Interpretation",
+        type: "word",
+        operationType: "determine",
+        difficulty: "practice",
+        problemText: `The table below shows data for ${s.xLabel.toLowerCase()} and ${s.yLabel.toLowerCase()}. Describe the association between the two variables (positive/negative/none, and strength):`,
+        initialEquation: "?",
+        solution: `${s.association}: ${s.description}`,
+        visualContent: [
+            {
+                type: "scatterplot",
+                data: s.points.map(([x, y]) => ({ x, y })), // Recharts format
+                xLabel: s.xLabel,
+                yLabel: s.yLabel,
+                caption: `Scatter Plot: ${s.xLabel} vs. ${s.yLabel}`
+            },
+            {
+                type: "table",
+                headers: [s.xLabel, s.yLabel],
+                rows: s.points.map(([x, y]) => [String(x), String(y)]),
+                caption: `Data Table: ${s.xLabel} vs. ${s.yLabel}`
+            }
+        ]
+    };
+};
+
+
+// Unit 6 – Two-way table reading: find totals and relative frequencies
+const generateTwoWayTable = () => {
+    const sport = randomChoice(['soccer', 'basketball', 'tennis']);
+    const preferSport = randomInt(15, 35);
+    const preferOther = randomInt(10, 25);
+    const totalStudents = preferSport + preferOther + randomInt(5, 15);
+    const total6th = Math.round(totalStudents * 0.45);
+    const total7th = totalStudents - total6th;
+    return {
+        id: `g8-twoway-${Date.now()}`,
+        topic: "Grade 8",
+        subtopic: "Two-Way Tables",
+        type: "word",
+        operationType: "evaluate",
+        difficulty: "practice",
+        problemText: `A two-way table shows that ${preferSport} of ${totalStudents} students prefer ${sport}. What percentage prefer ${sport}? (Round to the nearest whole percent)`,
+        initialEquation: `${preferSport} / ${totalStudents} × 100 = x`,
+        solution: Math.round((preferSport / totalStudents) * 100)
+    };
+};
+
 const generateSlopeFromPoints = () => {
+
     const x1 = randomInt(-5, 5);
     const y1 = randomInt(-5, 5);
     const dx = randomInt(1, 5) * (Math.random() > 0.5 ? 1 : -1);
@@ -1438,11 +1711,30 @@ export const generateProblem = (course, unit, subtopic) => {
 
     // GRADE 8
     if (course === "Grade 8") {
-        if (subtopic?.includes("Slope")) return generateSlopeFromPoints();
-        if (subtopic?.includes("Equation") || subtopic?.includes("Linear")) return generateTwoStep();
+        // Unit 3: Linear Relationships — lesson-matched subtopics
+        if (subtopic?.includes("Slope-Intercept")) return generateSlopeIntercept();
+        if (subtopic?.includes("Equation from Two Points")) return generateEquationFromPoints();
+        if (subtopic?.includes("Horizontal & Vertical")) return generateHorizVertLine();
+        if (subtopic?.includes("Slope")) return generateSlopeFromPoints(); // broad fallback
+        // Unit 4: Linear Equations & Systems — lesson-matched subtopics
+        if (subtopic?.includes("Solving Linear Equations")) return generateLinearEquationSolve();
+        if (subtopic?.includes("One/None/Infinite")) return generateEquationSolutionCount();
+        if (subtopic?.includes("Variables on Both Sides")) return generateVariablesBothSides();
+        if (subtopic?.includes("Systems of Equations (Graphing)") || subtopic?.includes("Systems by Graphing")) return generateSystemSubstitution();
         if (subtopic?.includes("System")) return generateSystemSubstitution();
+        if (subtopic?.includes("Equation") || subtopic?.includes("Linear")) return generateLinearEquationSolve();
+        // Unit 5: Functions & Volume — lesson-matched subtopics
+        if (subtopic?.includes("Is It a Function")) return generateFunctionDefinition();
+        if (subtopic?.includes("Volume of Cone") || subtopic?.includes("Cone")) return generateConeVolume();
+        if (subtopic?.includes("Volume of Cylinder") || subtopic?.includes("Cylinder")) return generateVolume();
+        if (subtopic?.includes("Volume")) return generateVolume();
         if (subtopic?.includes("Function")) return generateFunctionIO();
-        if (subtopic?.includes("Scatter") || subtopic?.includes("Best Fit")) return generateScatterPlotTrend();
+        if (subtopic?.includes("Linear vs. Non-Linear")) return generateFunctionIO();
+        // Unit 6: Associations in Data — lesson-matched subtopics
+        if (subtopic?.includes("Scatter Plot Interpretation")) return generateScatterPlotInterpret();
+        if (subtopic?.includes("Two-Way")) return generateTwoWayTable();
+        if (subtopic?.includes("Slope of Fitted")) return generateScatterPlotTrend();
+        if (subtopic?.includes("Bivariate") || subtopic?.includes("Scatter") || subtopic?.includes("Best Fit")) return generateScatterPlotTrend();
         // Unit 7: Exponents & Scientific Notation — lesson-matched subtopics
         if (subtopic?.includes("Product Rule")) return generateExponentProductRule();
         if (subtopic?.includes("Quotient Rule")) return generateExponentQuotientRule();
@@ -1458,7 +1750,6 @@ export const generateProblem = (course, unit, subtopic) => {
         if (subtopic?.includes("Scientific")) return generateSciNotationConvert();
         if (subtopic?.includes("Pythagorean")) return generatePythagorean();
         if (subtopic?.includes("Transform")) return generateTriangleCongruence();
-        if (subtopic?.includes("Volume")) return generateVolume();
         return generateTwoStep(); // Fallback
     }
 
@@ -1540,10 +1831,34 @@ const manualUnitMappings = {
     "Grade 8": {
         "Unit 1: Rigid Transformations and Congruence": ["Transformations", "Similar Triangles"],
         "Unit 2: Dilations, Similarity, and Introducing Slope": ["Slope", "Similar Triangles"],
-        "Unit 3: Linear Relationships": ["Slope-Intercept Form"],
-        "Unit 4: Linear Equations and Linear Systems": ["Systems (Substitution)", "Systems (Elimination)"],
-        "Unit 5: Functions and Volume": ["Function Evaluation", "Volume of Cylinders"],
-        "Unit 6: Associations in Data": ["Line of Best Fit", "Scatter Plot Data"],
+        "Unit 3: Linear Relationships": [
+            "Slope",
+            "Slope-Intercept Form",
+            "Equation from Two Points",
+            "Horizontal & Vertical Lines"
+        ],
+        "Unit 4: Linear Equations and Linear Systems": [
+            "Solving Linear Equations",
+            "Variables on Both Sides",
+            "One/None/Infinite Solutions",
+            "Systems of Equations (Graphing)",
+            "Systems (Substitution)",
+            "Systems (Elimination)"
+        ],
+        "Unit 5: Functions and Volume": [
+            "Is It a Function?",
+            "Function Evaluation",
+            "Linear vs. Non-Linear Functions",
+            "Volume of Cylinders",
+            "Volume of Cones"
+        ],
+        "Unit 6: Associations in Data": [
+            "Scatter Plot Interpretation",
+            "Line of Best Fit",
+            "Slope of Fitted Line",
+            "Two-Way Tables",
+            "Bivariate Data Analysis"
+        ],
         "Unit 7: Exponents and Scientific Notation": [
             "Product Rule of Exponents",
             "Quotient Rule of Exponents",

@@ -1,6 +1,63 @@
 # Changelog
 
+## [3.10.4] - 2026-03-08
+
+### Bug Fixes & Scatter Plot Visualization
+
+#### Fixed
+- **Negative Exponent Parsing**: Fixed an issue in `colorCoder.jsx` where negative exponents (e.g. `5^-4` or `x^(-3)`) were parsed incorrectly, resulting in normal-sized negative signs instead of superscripted typography.
+- **Session Setup Flicker**: Fixed a race condition in `App.jsx` where the Session Setup modal would flash back onto the screen momentarily while "Magic Start" AI was generating the first problem.
+- **Curriculum UI Alignment**: Permanently removed the unused "Browse Topics" manual menu from `SessionSetupModal.jsx` and updated documentation to explicitly enforce that curriculum access must flow exclusively through "Magic Start" intent parsing.
+- **Linear Relationship Generation**: Fixed an issue in `geminiService.js` where requesting "slope" topics would generate word problems with `?` as the initial equation rather than verifiable math expressions.
+
+#### Added
+- **Interactive Scatter Plots**: Problem Generation now supports native Recharts `<ScatterChart>` visualization. Problems testing Grade 8 Unit 6 (Data & Associations) will now render a responsive, interactive purple scatter plot (with tooltips/axes) above the data table in the problem stem.
+
+---
+
+## [3.10.3] - 2026-03-08
+
+### Technical Debt Cleanup
+
+#### Removed
+- **`src/utils/debug.js`** — Orphaned logging wrapper created in v3.4.0, superseded by `logger.js` in v3.5.0, and never imported anywhere. Deleted.
+- **`src/utils/progressTracker.js`** — Accumulated per-problem stats (completedAt, stepCount, attempts) into `localStorage` at 4 call sites in `useSolverState.js`, but the stored data was never read back, never displayed in the UI, and there was no consumer (the Teacher Dashboard it was built for remains a longer-term item). Removed the file and all 4 `updateProgress()` call sites to stop accumulating data silently.
+
+#### Changed
+- **Zero raw `console.*` calls in production** — Routed all `console.error`, `console.warn`, and `console.log` calls across 20+ files through the existing `logger` utility (`src/utils/logger.js`). `logger.error` still always fires (needed for debugging real errors); `logger.log` and `logger.warn` are suppressed in production builds. Affected files: `useSolverState.js`, `sessionStorage.js`, `useAudioRecorder.js`, `heicConverter.js`, `ocrService.js`, `geminiService.js`, `geminiThinkOutLoud.js`, `geminiTutor.js`, `geminiProxy.js`, `equationSolver.js`, `hintSystem.js`, `intentParser.js`, `operationParser.js`, `ttsService.js`, `SessionManager.js`, `CleanupMode.jsx`, `GridMode.jsx`, `SessionSetupModal.jsx`, `CustomProblemModal.jsx`, `TutorModal.jsx`, `SolveModal.jsx`, `DrawSolveModal.jsx`, `WebcamCapture.jsx`, `ThinkOutLoud.jsx`, `ErrorBoundary.jsx`, `ReloadPrompt.jsx`.
+
+#### Technical
+- Build verified: `npm run build` passes in ~3.6s with zero errors
+- Tests verified: 16/16 tests pass
+
+---
+
+## [3.10.2] - 2026-03-08
+
+
+### Curriculum Integration: Grade 8 Units 3–6
+
+#### Added
+- **10 new problem generators** covering Grade 8 curriculum Units 3–6 (IM360 booklets):
+  - **Unit 3 – Linear Relationships**: `generateSlopeIntercept` (y = mx + b evaluation), `generateEquationFromPoints` (slope from two points), `generateHorizVertLine` (slopes/equations of horizontal and vertical lines)
+  - **Unit 4 – Linear Equations & Systems**: `generateLinearEquationSolve` (multi-step equations with variables on both sides), `generateEquationSolutionCount` (one solution, no solution, or infinitely many solutions with 3 variants)
+  - **Unit 5 – Functions and Volume**: `generateFunctionDefinition` (conceptual "Is It a Function?" word problems), `generateConeVolume` (V = 1/3 πr²h with real-world context)
+  - **Unit 6 – Associations in Data**: `generateScatterPlotInterpret` (describe scatter plot associations), `generateTwoWayTable` (read relative frequencies from two-way tables)
+- **2 new reference sheets** in `referenceData.js`:
+  - **"Linear Relationships"** — slope formula, slope-intercept form, point-slope form, horizontal/vertical line rules
+  - **"Functions & Volume"** — function definition/notation, cylinder and cone volume formulas, V(cone) = 1/3 V(cylinder) relationship
+- **Expanded `manualUnitMappings`** in `problemGenerator.js` — Units 3, 4, 5, 6 now have 4–6 lesson-specific subtopics each (up from 1–2 generic entries)
+- **8 new unit tests** in `problemGenerator.test.js` covering all new subtopics
+
+#### Changed
+- **`generateProblem()` dispatcher** — Grade 8 block reorganized with explicit keyword routing for all new subtopics before broad fallbacks
+- **`getReferencesForProblem()` fuzzy router** — now routes slope/intercept subtopics to "Linear Relationships" sheet and function/volume subtopics to "Functions & Volume" sheet
+- **Gemini `generateMathProblem` prompt** — extended with explicit guidelines for linear relationships, linear equations/systems, functions, volume (cones/cylinders), and data/associations topics so Magic Start generates correct problems when a student types topics like "slope", "cone volume", or "scatter plot"
+
+---
+
 ## [3.10.1] - 2026-02-25
+
 
 ### Think Out Loud Mode Enhancements
 

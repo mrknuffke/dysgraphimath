@@ -1,11 +1,12 @@
 import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
+import { logger } from '../utils/logger';
 
 let genAI = null;
 
 try {
     genAI = new GoogleGenerativeAI("dummy-key");
 } catch (e) {
-    console.error("Error initializing AI:", e);
+    logger.error("Error initializing AI:", e);
 }
 
 export const getTutorResponse = async (problem, steps, currentEquation, userMessage) => {
@@ -48,7 +49,7 @@ export const getTutorResponse = async (problem, steps, currentEquation, userMess
         const response = result.response;
         return response.text();
     } catch (error) {
-        console.error("Tutor Error:", error);
+        logger.error("Tutor Error:", error);
         return "I'm having a bit of trouble thinking right now. Can you try asking again?";
     }
 };

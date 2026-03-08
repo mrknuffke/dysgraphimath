@@ -1,4 +1,5 @@
 import * as math from 'mathjs';
+import { logger } from '../utils/logger';
 
 /**
  * Canonical list of all supported operations.
@@ -306,7 +307,7 @@ export function executeOperation(currentEquation, operation) {
         };
 
     } catch (error) {
-        console.error("Equation execution error:", error);
+        logger.error("Equation execution error:", error);
         throw new Error("Could not execute this operation. Please try again.");
     }
 }

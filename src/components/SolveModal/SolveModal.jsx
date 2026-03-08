@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Mic, Check, X } from 'lucide-react';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import './SolveModal.css';
+import { logger } from '../../utils/logger';
 
 const SolveModal = ({ isOpen, onClose, onSolve, problem }) => {
     // Manage input state as object { x: "5", y: "10" }
@@ -120,7 +121,7 @@ const SolveModal = ({ isOpen, onClose, onSolve, problem }) => {
                         setError("Could not understand audio");
                     }
                 } catch (err) {
-                    console.error(err);
+                    logger.error(err);
                     setError("Error processing audio");
                 } finally {
                     setIsTranscribing(false);

@@ -47,6 +47,26 @@ export const referenceData = {
             { label: "Vertex Form", value: "y = a(x - h)² + k" },
             { label: "Standard Form", value: "y = ax² + bx + c" }
         ]
+    },
+    "Linear Relationships": {
+        title: "Linear Relationships",
+        content: [
+            { label: "Slope Formula", value: "m = (y₂ - y₁) / (x₂ - x₁)" },
+            { label: "Slope-Intercept Form", value: "y = mx + b  (m = slope, b = y-intercept)" },
+            { label: "Point-Slope Form", value: "y - y₁ = m(x - x₁)" },
+            { label: "Horizontal Line", value: "y = k  (slope = 0)" },
+            { label: "Vertical Line", value: "x = k  (slope = undefined)" }
+        ]
+    },
+    "Functions & Volume": {
+        title: "Functions & Volume",
+        content: [
+            { label: "Function Definition", value: "A function has exactly one output for each input. Use the vertical line test on a graph." },
+            { label: "Function Notation", value: "f(x) = expression. To evaluate: substitute the input value for x." },
+            { label: "Volume of Cylinder", value: "V = πr²h" },
+            { label: "Volume of Cone", value: "V = (1/3)πr²h" },
+            { label: "Relationship", value: "A cone with the same base and height as a cylinder has 1/3 the volume." }
+        ]
     }
 };
 
@@ -74,6 +94,26 @@ export const getReferencesForProblem = (problem) => {
         subtopic.includes("Negative Exponent") ||
         subtopic.includes("Zero and Negative")
     ) return referenceData["Exponents & Scientific Notation"];
+
+    // Unit 3 – Linear Relationships
+    if (
+        subtopic.includes("Slope") ||
+        subtopic.includes("Intercept") ||
+        subtopic.includes("Equation from Two Points") ||
+        subtopic.includes("Horizontal & Vertical") ||
+        topic.includes("Linear Rel")
+    ) return referenceData["Linear Relationships"];
+
+    // Unit 5 – Functions & Volume
+    if (
+        subtopic.includes("Is It a Function") ||
+        subtopic.includes("Function Evaluation") ||
+        subtopic.includes("Linear vs. Non-Linear") ||
+        subtopic.includes("Volume of Cyl") ||
+        subtopic.includes("Volume of Cone") ||
+        subtopic.includes("Cone") ||
+        subtopic.includes("Cylinder")
+    ) return referenceData["Functions & Volume"];
 
     return referenceData["General"];
 };

@@ -2,6 +2,7 @@ import React from 'react';
 import './ProblemDisplay.css';
 import VisualDisplay from '../VisualDisplay/VisualDisplay';
 import { colorizeEquation } from '../../utils/colorCoder';
+import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 const OPERATION_LABELS = {
     solve: 'Solve:',
@@ -82,7 +83,36 @@ const ProblemDisplay = ({ problem, currentEquation }) => {
                             </div>
                         );
                     }
+                    if (item.type === 'scatterplot') {
+                        return (
+                            <div key={idx} className="stem-visual-item" style={{ width: '100%', maxWidth: '500px' }}>
+                                <div style={{ height: '300px', width: '100%' }}>
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
+                                            <CartesianGrid />
+                                            <XAxis
+                                                type="number"
+                                                dataKey="x"
+                                                name={item.xLabel}
+                                                label={{ value: item.xLabel, position: 'bottom', offset: 0 }}
+                                            />
+                                            <YAxis
+                                                type="number"
+                                                dataKey="y"
+                                                name={item.yLabel}
+                                                label={{ value: item.yLabel, angle: -90, position: 'insideLeft' }}
+                                            />
+                                            <Tooltip cursor={{ strokeDasharray: '3 3' }} />
+                                            <Scatter name="Data" data={item.data} fill="#7c3aed" />
+                                        </ScatterChart>
+                                    </ResponsiveContainer>
+                                </div>
+                                {item.caption && <span className="stem-caption">{item.caption}</span>}
+                            </div>
+                        );
+                    }
                     return null;
+
                 })}
             </div>
         );

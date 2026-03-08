@@ -85,12 +85,12 @@ function App() {
     document.body.classList.toggle('no-syntax', !visualSettings.syntaxHighlighting);
   }, [visualSettings]);
 
-  // Auto-show session setup when entering solver mode
+  // Auto-show session setup when entering solver mode (not during active AI loading)
   useEffect(() => {
-    if (activeMode === 'solver' && !solver.currentProblem && !solver.showSessionSetup) {
+    if (activeMode === 'solver' && !solver.currentProblem && !solver.showSessionSetup && !solver.isProcessing) {
       solver.setShowSessionSetup(true);
     }
-  }, [activeMode, solver.currentProblem, solver.showSessionSetup, solver]);
+  }, [activeMode, solver.currentProblem, solver.showSessionSetup, solver.isProcessing, solver]);
 
   return (
     <div className={`app-container ${isDarkMode ? 'dark-mode' : ''} ${!isOnline ? 'offline' : ''}`}>

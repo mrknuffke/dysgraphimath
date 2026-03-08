@@ -1,5 +1,6 @@
 import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
 import { VALID_OPERATIONS } from "./equationSolver";
+import { logger } from '../utils/logger';
 
 const genAI = new GoogleGenerativeAI("dummy-key");
 
@@ -92,7 +93,7 @@ Return ONLY the transcribed text. No explanation.`;
         const text = normalizeMathSpeech(raw);
         return { text };
     } catch (error) {
-        console.error("Transcription error:", error);
+        logger.error("Transcription error:", error);
         return { error: error.message || "Unknown transcription error" };
     }
 }
@@ -157,7 +158,7 @@ Return ONLY valid JSON:
         }
         return JSON.parse(jsonMatch[0]);
     } catch (error) {
-        console.error("Intent parsing error:", error);
+        logger.error("Intent parsing error:", error);
         return {
             operation: null,
             value: null,

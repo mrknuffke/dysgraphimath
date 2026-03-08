@@ -1,7 +1,7 @@
 {
   "name": "dysgraphimath",
   "private": true,
-  "version": "3.10.1",
+  "version": "3.10.4",
   "type": "module",
   "scripts": {
     "dev": "vite",

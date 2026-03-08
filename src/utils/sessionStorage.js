@@ -6,6 +6,9 @@
 const SESSION_KEY = 'dysgraphimath_active_session';
 const SESSIONS_KEY = 'dysgraphimath_saved_sessions';
 
+import { logger } from './logger';
+
+
 /**
  * Save current session state to localStorage
  */
@@ -19,7 +22,7 @@ export function saveSession(sessionData) {
     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     return true;
   } catch (error) {
-    console.error('Failed to save session:', error);
+    logger.error('Failed to save session:', error);
     return false;
   }
 }
@@ -43,7 +46,7 @@ export function loadSession() {
 
     return session;
   } catch (error) {
-    console.error('Failed to load session:', error);
+    logger.error('Failed to load session:', error);
     return null;
   }
 }
@@ -56,7 +59,7 @@ export function clearSession() {
     localStorage.removeItem(SESSION_KEY);
     return true;
   } catch (error) {
-    console.error('Failed to clear session:', error);
+    logger.error('Failed to clear session:', error);
     return false;
   }
 }
@@ -90,7 +93,7 @@ export function saveSessionToList(sessionData, sessionName) {
 
     return newSession.id;
   } catch (error) {
-    console.error('Failed to save session to list:', error);
+    logger.error('Failed to save session to list:', error);
     return null;
   }
 }
@@ -104,7 +107,7 @@ export function getSavedSessions() {
     if (!data) return [];
     return JSON.parse(data);
   } catch (error) {
-    console.error('Failed to load saved sessions:', error);
+    logger.error('Failed to load saved sessions:', error);
     return [];
   }
 }
@@ -117,7 +120,7 @@ export function loadSavedSession(sessionId) {
     const sessions = getSavedSessions();
     return sessions.find(s => s.id === sessionId) || null;
   } catch (error) {
-    console.error('Failed to load saved session:', error);
+    logger.error('Failed to load saved session:', error);
     return null;
   }
 }
@@ -132,7 +135,7 @@ export function deleteSavedSession(sessionId) {
     localStorage.setItem(SESSIONS_KEY, JSON.stringify(filtered));
     return true;
   } catch (error) {
-    console.error('Failed to delete saved session:', error);
+    logger.error('Failed to delete saved session:', error);
     return false;
   }
 }

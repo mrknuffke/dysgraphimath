@@ -51,7 +51,12 @@
 - **Visual Content**: Tables, diagrams, and images in problem stems that persist through solving steps
 - **Curriculum Integration**: `curriculum/` directory for uploading materials for AI analysis and integration
 - **Content Playbook**: `PLAYBOOK.md` with checklists for adding new problem types, input formats, and answer types
+- **Grade 8 Unit 3 (Linear Relationships)**: Slope, slope-intercept form, equation from two points, horizontal/vertical lines. Standards: 8.EE.B.5, 8.EE.B.6.
+- **Grade 8 Unit 4 (Linear Equations and Linear Systems)**: Solving linear equations (variables on both sides), one/none/infinite solutions, systems by graphing, substitution, and elimination. Standards: 8.EE.C.7, 8.EE.C.8.
+- **Grade 8 Unit 5 (Functions and Volume)**: Function definition (Is It a Function?), function evaluation, linear vs. non-linear, volume of cylinders and cones. Standards: 8.F.A.1, 8.F.A.2, 8.F.B.4, 8.G.C.9.
+- **Grade 8 Unit 6 (Associations in Data)**: Scatter plot interpretation, line of best fit, slope of fitted line, two-way tables, bivariate data analysis. Standards: 8.SP.A.1, 8.SP.A.2, 8.SP.A.3, 8.SP.A.4.
 - **Grade 8 Unit 7 (Exponents & Scientific Notation)**: Full coverage of all 16 lessons — exponent product/quotient/power rules, zero/negative exponents, rational bases, combining bases, scientific notation conversion, and operations (multiply, divide, add, subtract). Standards: 8.EE.A.1, 8.EE.A.3, 8.EE.A.4.
+
 
 ---
 
@@ -70,11 +75,12 @@
 ## Upcoming Features
 
 ### Medium Priority
-- **[Bug] Scan Worksheet mode**: Needs a formal test pass to confirm it's working correctly after recent changes
-- **[UI/UX] Problem stem in Scan Worksheet**: Problem stem currently hidden during solving — should remain visible
-- **[Feature] Additional curriculum units**: Add remaining Grade 8 units and other courses as curriculum PDFs are provided
 - **[Feature] Step setup via voice**: "I want to set up my solution… 1st I want to do X" — deferred, needs new session state model
+- **[Feature] Additional curriculum units**: Add remaining Grade 8 units and other grade-level courses as curriculum PDFs are provided
+- **[Feature] Batch export**: Export multiple worksheets or cleaned documents in a single PDF
 
 ### Longer Term
-- **Teacher Dashboard**: View student progress and session reports
+- **Teacher Dashboard**: View student progress and session reports (note: `progressTracker.js` was removed in v3.10.3; will need a fresh implementation when this feature is built)
 - **Collaborative Mode**: Share workspace state between student and teacher in real time
+- **TypeScript migration**: Gradual migration starting with utility functions and services
+- **LaTeX rendering**: Render equations using MathJax or KaTeX for proper math typography

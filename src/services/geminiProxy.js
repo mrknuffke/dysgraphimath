@@ -1,4 +1,5 @@
 /**
+import { logger } from '../utils/logger';
  * Client-side proxy to call the Vercel serverless function.
  * This replaces direct calls to GoogleGenerativeAI on the client.
  */
@@ -32,7 +33,7 @@ export const geminiProxy = {
                         }
                     };
                 } catch (error) {
-                    console.error("Gemini Proxy Error:", error);
+                    logger.error("Gemini Proxy Error:", error);
                     throw error;
                 }
             }

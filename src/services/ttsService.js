@@ -1,4 +1,5 @@
 /**
+import { logger } from '../utils/logger';
  * Simple wrapper for the Web Speech API's SpeechSynthesis functionality.
  */
 
@@ -7,7 +8,7 @@ let speechSynth = window.speechSynthesis;
 
 export const speakText = (text, onEnd) => {
     if (!speechSynth) {
-        console.warn("Speech Synthesis not supported");
+        logger.warn("Speech Synthesis not supported");
         return;
     }
 
@@ -35,7 +36,7 @@ export const speakText = (text, onEnd) => {
     };
 
     utterance.onerror = (e) => {
-        console.error("Speech error", e);
+        logger.error("Speech error", e);
         // currentUtterance = null;
     };
 

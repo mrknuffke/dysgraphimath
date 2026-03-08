@@ -4,6 +4,7 @@ import { getNextHint, resetHints } from '../../services/hintSystem';
 import { Mic, Send, Lightbulb } from 'lucide-react';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import './TutorModal.css';
+import { logger } from '../../utils/logger';
 
 const TutorModal = ({ problem, steps, currentEquation, onClose, initialQuery }) => {
     const [messages, setMessages] = useState([
@@ -103,7 +104,7 @@ const TutorModal = ({ problem, steps, currentEquation, onClose, initialQuery }) 
                         // Optional: auto-send
                     }
                 } catch (err) {
-                    console.error(err);
+                    logger.error(err);
                 } finally {
                     setIsTranscribing(false);
                 }

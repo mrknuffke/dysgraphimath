@@ -5,6 +5,7 @@ import DrawingCanvas from '../DrawingCanvas/DrawingCanvas';
 import WebcamCapture from '../WebcamCapture/WebcamCapture';
 import { useToast } from '../../context/ToastContext';
 import './CustomProblemModal.css';
+import { logger } from '../../utils/logger';
 
 const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode = "type" }) => {
     const [mode, setMode] = useState(initialMode); // 'type' | 'draw'
@@ -70,7 +71,7 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
             };
             reader.readAsDataURL(file);
         } catch (error) {
-            console.error(error);
+            logger.error(error);
             toast.error("Failed to scan image. Please try again.");
             setIsProcessing(false);
         }
@@ -100,7 +101,7 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
             setMode('type');
             toast.success("Handwriting recognized!");
         } catch (error) {
-            console.error("Recognition Error:", error);
+            logger.error("Recognition Error:", error);
             toast.error("Could not recognize handwriting. Please try again.");
         } finally {
             setIsProcessing(false);
@@ -124,7 +125,7 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
         if (typeof onSubmit === 'function') {
             onSubmit(customProblem);
         } else {
-            console.error("onSubmit prop missing in CustomProblemModal");
+            logger.error("onSubmit prop missing in CustomProblemModal");
         }
     };
 

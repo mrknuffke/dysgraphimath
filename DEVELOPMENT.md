@@ -182,14 +182,31 @@ Problems can include `visualContent` array with tables, diagrams, and images tha
 - **`useAudioRecorder()`** — Returns `{ isRecording, startRecording, stopRecording }` for voice input.
 - **`useDarkMode()`** — Returns `{ isDarkMode, toggleDarkMode }`.
 
-## Utilities (v3.5.0)
-- **`logger.js`** — Development-only logging wrapper (`logger.log()`, `logger.error()`, `logger.warn()`) that suppresses output in production builds.
+## Utilities
+- **`logger.js`** — Logging wrapper used throughout every component, utility, and service file. `logger.error()` always fires in all environments (production errors are always logged). `logger.log()`, `logger.warn()`, and `logger.debug()` are suppressed in production builds (`isDev` gate). **Do not use raw `console.*` calls anywhere in the codebase — use `logger` instead.**
+- **`commandParser.js`** — Shared command-to-operation regex parser. Single source of truth for text commands. Returns `{ opId, opValue }` or `null`. Used by both CommandBar (via `useSolverState`) and StepsDisplay inline input.
+- **`sessionStorage.js`** — Persist and resume solver sessions in localStorage. Sessions expire after 7 days.
+- **`useSessionPersistence.js`** — Auto-saves session state every 2 seconds when a problem is active.
+- **`heicConverter.js`** — HEIC to JPEG conversion (native browser canvas first, heic2any fallback).
 
 ## Future Maintenance
 - **Model Upgrades:** When upgrading Gemini models, check `geminiService.js`, `intentParser.js`, and `geminiTutor.js`.
 - **PDF Formatting:** Pagination logic is manually handled in `pdfGenerator.js` and `SessionManager.js`. If layout breaks, check `yPos` checks.
-- **Reference Data:** To add formula sheets for new topics, extend `src/data/referenceData.js`.
+- **Reference Data:** To add formula sheets for new topics, extend `src/data/referenceData.js`. The `getReferencesForProblem()` fuzzy router maps subtopic keywords to reference sheet keys.
 - **New Content Types:** Follow checklists in `PLAYBOOK.md`. Place curriculum materials in `curriculum/` directory.
+- **Logging:** All `console.*` calls must go through `logger` from `src/utils/logger.js`. Never use raw `console` in app code.
+
+## Integrated Curriculum (Content System)
+**CRITICAL ARCHITECTURAL RULE:** NEVER build a manual "Curriculum Browser" or "Topic Menu" UI. DysgraphiMath relies exclusively on "Magic Start" (Gemini text/voice intent parsing via `intentParser.js` and `geminiService.js`) to route users to curriculum content. The user types "Grade 8 Exponents" and the AI generates it. The UI should remain completely free of manual grade/unit selection menus.
+
+- **Grade 6–7:** Arithmetic, proportional reasoning, integer operations, rates/ratios.
+- **Grade 8 Unit 3 (Linear Relationships):** Slope, slope-intercept form, equation from two points, horizontal/vertical lines. (8.EE.B.5, 8.EE.B.6)
+- **Grade 8 Unit 4 (Linear Equations & Systems):** Solving linear equations, variables on both sides, one/none/infinite solutions, systems by graphing/substitution/elimination. (8.EE.C.7, 8.EE.C.8)
+- **Grade 8 Unit 5 (Functions & Volume):** Function definition, function evaluation, linear vs. non-linear, volume of cylinders and cones. (8.F.A.1, 8.F.A.2, 8.G.C.9)
+- **Grade 8 Unit 6 (Associations in Data):** Scatter plot interpretation, line of best fit, slope of fitted line, two-way tables, bivariate data analysis. (8.SP.A.1–A.4)
+- **Grade 8 Unit 7 (Exponents & Scientific Notation):** All 9 subtopics covering exponent rules and scientific notation operations. (8.EE.A.1, 8.EE.A.3, 8.EE.A.4)
+- **Algebra 1, Geometry, Algebra 2:** Core standard topics.
+- Add new content by following `PLAYBOOK.md` and placing IM360 booklets in `curriculum/`. Update Gemini prompts and reference data, but DO NOT build UI for it.
 
 ## Construction Routine
 **Before starting work:**

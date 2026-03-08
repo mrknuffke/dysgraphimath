@@ -1,4 +1,5 @@
 import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
+import { logger } from '../utils/logger';
 
 const genAI = new GoogleGenerativeAI("proxy");
 
@@ -43,7 +44,7 @@ Output ONLY the cleaned, organized text. No preamble or commentary.`;
         const result = await model.generateContent(prompt);
         return result.response.text().trim();
     } catch (error) {
-        console.error("Think Out Loud organize error:", error);
+        logger.error("Think Out Loud organize error:", error);
         // Fall back to the raw transcript if AI fails
         return rawTranscript;
     }

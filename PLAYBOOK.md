@@ -172,11 +172,11 @@ To integrate new curricular materials:
    - `src/services/problemGenerator.js`: New topic/subtopic generators matching the curriculum
    - `src/services/geminiService.js`: Prompt adjustments for new problem formats
    - `src/data/referenceData.js`: Formula sheets for new topics
-   - `src/components/ProblemDisplay/ProblemDisplay.jsx`: New rendering if needed
    - Documentation files (DEVELOPMENT.md, ROADMAP.md, this PLAYBOOK.md)
+   - **CRITICAL RESTRICTION:** Claude must NEVER build a manual "Curriculum Browser" or navigation menu into the UI (`ModeSelector` or `SessionSetupModal`). All curriculum access flows exclusively through natural language intent parsing via "Magic Start".
 
 4. **Review and test**
-   - Verify generated problems match the curriculum's style and difficulty
+   - Verify generated problems match the curriculum's style and difficulty when requested via Magic Start
    - Test all input methods with the new problem types
    - Run `npm run build` to verify no errors
 
@@ -184,7 +184,11 @@ To integrate new curricular materials:
 
 | Folder | Unit | Standards | Subtopics | Date |
 |---|---|---|---|---|
-| `grade-8-exponents-scientific-notation` | Grade 8 Unit 7: Exponents & Scientific Notation | 8.EE.A.1, 8.EE.A.3, 8.EE.A.4 | Product Rule, Quotient Rule, Power of a Power, Zero/Negative Exponents, Rational Bases, Combining Bases, Sci. Notation Conversion, Multiply/Divide, Add/Subtract | 2026-02-24 |
+| `grade-8-exponents-scientific-notation` | Grade 8 Unit 7: Exponents &amp; Scientific Notation | 8.EE.A.1, 8.EE.A.3, 8.EE.A.4 | Product Rule, Quotient Rule, Power of a Power, Zero/Negative Exponents, Rational Bases, Combining Bases, Sci. Notation Conversion, Multiply/Divide, Add/Subtract | 2026-02-24 |
+| `grade-8-curriculum` | Grade 8 Unit 3: Linear Relationships | 8.EE.B.5, 8.EE.B.6 | Slope, Slope-Intercept Form, Equation from Two Points, Horizontal &amp; Vertical Lines | 2026-03-08 |
+| `grade-8-curriculum` | Grade 8 Unit 4: Linear Equations and Linear Systems | 8.EE.C.7, 8.EE.C.8 | Solving Linear Equations, Variables on Both Sides, One/None/Infinite Solutions, Systems of Equations (Graphing), Systems (Substitution), Systems (Elimination) | 2026-03-08 |
+| `grade-8-curriculum` | Grade 8 Unit 5: Functions and Volume | 8.F.A.1, 8.F.A.2, 8.F.B.4, 8.G.C.9 | Is It a Function?, Function Evaluation, Linear vs. Non-Linear Functions, Volume of Cylinders, Volume of Cones | 2026-03-08 |
+| `grade-8-curriculum` | Grade 8 Unit 6: Associations in Data | 8.SP.A.1, 8.SP.A.2, 8.SP.A.3, 8.SP.A.4 | Scatter Plot Interpretation, Line of Best Fit, Slope of Fitted Line, Two-Way Tables, Bivariate Data Analysis | 2026-03-08 |
 
 ---
 

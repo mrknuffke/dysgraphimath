@@ -1,4 +1,5 @@
 import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
+import { logger } from '../utils/logger';
 
 // API key is handled server-side via /api/gemini proxy
 const genAI = new GoogleGenerativeAI("proxy");
@@ -8,7 +9,7 @@ const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
     // If no API key or init failed, return fallback immediately
     if (!model) {
-        console.warn("Gemini model not initialized. Using fallback.");
+        logger.warn("Gemini model not initialized. Using fallback.");
         return getFallbackProblem(topic);
     }
 
@@ -30,6 +31,12 @@ export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
     - Include the operation framing in problemText (e.g. "Simplify the expression:", "Determine the value of:", "A store sells...")
     - For exponent topics (Grade 8, 8.EE.A.1): generate problems using: product rule (a^m × a^n), quotient rule (a^m / a^n), power of a power ((a^m)^n), zero exponent (a^0 = 1), negative exponents (a^-n = 1/a^n), rational bases ((1/2)^3), combining bases ((2·3)^n). Set operationType "simplify" or "evaluate". Express answers as a single power or fraction.
     - For scientific notation topics (Grade 8, 8.EE.A.3/A.4): generate problems for: converting standard ↔ scientific notation (a × 10^n where 1 ≤ a < 10), multiplying/dividing numbers in scientific notation, or adding/subtracting numbers in scientific notation. Include real-world context (distances, populations, storage sizes) when appropriate. Express answers in proper scientific notation.
+    - For linear relationship / slope topics (Grade 8, Unit 3): generate EQUATION-TYPE problems (NOT word problems). Set \"type\" to \"equation\", \"operationType\" to \"solve\" or \"evaluate\", and set \"initialEquation\" to an actual equation or expression (never \"?\"). Examples: given m and b, find y when x=3 from y=mx+b; given two points compute the slope using m=(y2-y1)/(x2-x1); write the equation of the line through two points. Keep integer slopes and y-intercepts. Provide the numeric answer in \"solution\".
+
+    - For linear equation / systems topics (Grade 8, Unit 4): generate problems for: solving multi-step linear equations with variables on both sides, determining whether an equation has one/no/infinite solutions, or solving systems of 2 linear equations by substitution or graphing.
+    - For function topics (Grade 8, Unit 5): generate problems for: evaluating f(x) = mx + b at a given input, determining whether a description or set of pairs represents a function (one output per input), or identifying linear vs. non-linear functions from a table or equation.
+    - For volume topics (Grade 8, Unit 5, 8.G.C.9): generate problems for: volume of cylinders (V = πr²h) and cones (V = 1/3 πr²h) with realistic dimensions. Include real-world contexts (water tanks, ice cream cones, grain silos). Round to 2 decimal places unless the answer is exact.
+    - For data/associations topics (Grade 8, Unit 6): generate problems for describing the association in a scatter plot (positive/negative/none, strength), interpreting the slope of a line of best fit in context, or reading a two-way frequency table. Set "type" to "word" and operationType to "determine". IMPORTANT: If generating a scatter plot problem, you MUST include BOTH a \"scatterplot\" object and a \"table\" object in the visualContent array containing 6-8 logical (x,y) pairs that demonstrate the association.
 
     Return a STRICT JSON object with no markdown formatting. The object must have these keys:
     {
@@ -45,10 +52,11 @@ export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
       "hints": ["Hint 1", "Hint 2"]
     }
 
-    For "visualContent": include tables, diagrams, or descriptions when they aid understanding.
+    For "visualContent": include tables, diagrams, scatter plots, or descriptions when they aid understanding.
+    - Scatter Plot format: { "type": "scatterplot", "data": [{"x": 1, "y": 5}, {"x": 2, "y": 8}], "xLabel": "Hours", "yLabel": "Score", "caption": "..." }
     - Table format: { "type": "table", "headers": ["x", "y"], "rows": [["1", "3"], ["2", "5"]], "caption": "..." }
     - Diagram format: { "type": "diagram", "description": "Detailed description of the figure, shape, graph, or diagram" }
-    - Include visualContent for: geometry problems (diagram of shape), data/statistics problems (table of values), function problems (table of x/y pairs), word problems with spatial context (diagram of scenario).
+    - Include visualContent for: geometry problems (diagram of shape), data/statistics problems (table of values and/or scatterplot), function problems (table of x/y pairs), word problems with spatial context (diagram of scenario).
     - Omit or use [] for pure algebra where no visual aids are needed.
     `;
 
@@ -73,7 +81,7 @@ export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
         };
 
     } catch (error) {
-        console.error("Gemini Gen Error:", error);
+        logger.error("Gemini Gen Error:", error);
         return getFallbackProblem(topic);
     }
 };
@@ -150,7 +158,7 @@ INSTRUCTIONS:
         const response = await result.response;
         return response.text().trim();
     } catch (error) {
-        console.error("Coaching Error:", error);
+        logger.error("Coaching Error:", error);
         return getFallbackCoaching(problem);
     }
 };
@@ -176,7 +184,7 @@ const getFallbackCoaching = (problem) => {
  */
 export const classifyProblem = async (input, imageContext = null) => {
     if (!model) {
-        console.warn("Gemini Not Initialized - Returning Fallback Classification");
+        logger.warn("Gemini Not Initialized - Returning Fallback Classification");
         return {
             problemType: "linear_equation",
             initialState: { equation: input },
@@ -228,7 +236,7 @@ export const classifyProblem = async (input, imageContext = null) => {
         const json = text.replace(/```json/g, "").replace(/```/g, "").trim();
         return JSON.parse(json);
     } catch (e) {
-        console.error("Classification Error:", e);
+        logger.error("Classification Error:", e);
         // Fallback for linear equation
         return {
             problemType: "linear_equation",
@@ -248,7 +256,7 @@ export const classifyProblem = async (input, imageContext = null) => {
  */
 export const executeMathStep = async (currentState, command, problemType) => {
     if (!model) {
-        console.warn("Gemini Not Initialized - Cannot execute step via AI");
+        logger.warn("Gemini Not Initialized - Cannot execute step via AI");
         // We could implement a rule-based fallback inside here too, or relying on pure React logic
         return {
             newState: currentState,
@@ -292,14 +300,14 @@ export const executeMathStep = async (currentState, command, problemType) => {
         const text = response.text();
 
         // Log raw response for debugging - disabled for prod
-        // console.log("Gemini Raw Response:", text);
+        // logger.log("Gemini Raw Response:", text);
 
         const json = text.replace(/```json/g, "").replace(/```/g, "").trim();
 
         try {
             return JSON.parse(json);
         } catch (jsonError) {
-            console.error("JSON Parse Error:", jsonError, "Raw:", text);
+            logger.error("JSON Parse Error:", jsonError, "Raw:", text);
             return {
                 newState: currentState,
                 explanation: "AI response was not valid JSON. Please try again.",
@@ -307,7 +315,7 @@ export const executeMathStep = async (currentState, command, problemType) => {
             };
         }
     } catch (e) {
-        console.error("Execution Error (API/Network):", e);
+        logger.error("Execution Error (API/Network):", e);
         return {
             newState: currentState,
             explanation: "Connection or API error. Please try again.",
@@ -362,7 +370,7 @@ Output ONLY the cleaned text. No preamble, no explanation, no commentary.`;
         const response = result.response;
         return response.text().trim();
     } catch (error) {
-        console.error('Cleanup Error:', error);
+        logger.error('Cleanup Error:', error);
         throw new Error('Failed to clean up handwriting. Please try again.');
     }
 };
@@ -400,7 +408,7 @@ Apply the correction to the selected text ONLY. Return ONLY the corrected replac
         const correctedSelection = result.response.text().trim();
         return { correctedSelection };
     } catch (error) {
-        console.error('Cleanup correction error:', error);
+        logger.error('Cleanup correction error:', error);
         throw new Error('Could not apply correction. Please try again.');
     }
 };

@@ -4,6 +4,7 @@ import './SessionSetupModal.css';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
 import WebcamCapture from '../WebcamCapture/WebcamCapture';
+import { logger } from '../../utils/logger';
 
 const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) => {
     // State
@@ -55,7 +56,7 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) =
                         setStatusMessage("Could not understand audio. Try speaking clearly.");
                     }
                 } catch (error) {
-                    console.error(error);
+                    logger.error(error);
                     setStatusMessage("Error: " + error.message);
                 } finally {
                     setIsTranscribing(false);
@@ -87,7 +88,7 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) =
                 mimeType = 'image/jpeg';
                 setStatusMessage('');
             } catch (err) {
-                console.error('HEIC conversion failed:', err);
+                logger.error('HEIC conversion failed:', err);
                 setStatusMessage(err.message);
                 return;
             }
@@ -239,7 +240,6 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) =
                         <Pencil size={24} />
                         <span>Draw It</span>
                     </button>
-                    {/* Browse Topics removed */}
                 </div>
             </div>
 

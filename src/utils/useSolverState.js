@@ -19,12 +19,13 @@ import { executeOperation, checkSolved } from '../services/equationSolver';
 import { transcribeAudio } from '../services/operationParser';
 import { generateProblem } from '../services/problemGenerator';
 import { generateSessionPDF } from '../services/SessionManager';
-import { updateProgress } from './progressTracker';
+
 import { useSessionPersistence } from './useSessionPersistence';
 import { loadSession, clearSession, hasActiveSession } from './sessionStorage';
 import { parseCommandToOperation } from './commandParser';
 import { extractEquation } from '../services/ocrService';
 import * as math from 'mathjs';
+import { logger } from './logger';
 
 export function useSolverState({ toast, isOnline, isRecording, startRecording, stopRecording }) {
 
@@ -311,7 +312,6 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
 
             if (checkSolved(result.newEquation, currentProblem?.solution)) {
                 setIsSolved(true);
-                updateProgress(currentProblem?.id, true, newSteps.length);
                 const solvedProblem = { problem: currentProblem, steps: newSteps, finalEquation: result.newEquation, timestamp: Date.now() };
                 setSessionProblems(prev => {
                     const exists = prev.find(p => p.problem.id === currentProblem.id);
@@ -321,7 +321,7 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
             }
             return true;
         } catch (error) {
-            console.error('Manual Op Error (will retry via Gemini if from voice/text):', error);
+            logger.error('Manual Op Error (will retry via Gemini if from voice/text):', error);
             if (showErrorToast) toast.error('Could not perform operation. Check your input.');
             return false;
         }
@@ -341,7 +341,6 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
             setCurrentEquation(finalEquation);
             setShowSolveModal(false);
             setIsSolved(true);
-            updateProgress(currentProblem.id, true, newSteps.length);
             const solvedProblem = { problem: currentProblem, steps: newSteps, finalEquation, timestamp: Date.now() };
             setSessionProblems(prev => {
                 const exists = prev.find(p => p.problem.id === currentProblem.id);
@@ -402,7 +401,6 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
             setCurrentEquation(finalEquation);
             setShowSolveModal(false);
             setIsSolved(true);
-            updateProgress(currentProblem.id, true, newSteps.length);
             const solvedProblem = { problem: currentProblem, steps: newSteps, finalEquation, timestamp: Date.now() };
             setSessionProblems(prev => {
                 const exists = prev.find(p => p.problem.id === currentProblem.id);
@@ -470,7 +468,6 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
 
                 if (result.isSolved || checkSolved(newStep.equation, currentProblem?.solution)) {
                     setIsSolved(true);
-                    updateProgress(currentProblem?.id, true, newSteps.length);
                     if (currentProblem) {
                         const solvedProblem = { problem: currentProblem, steps: newSteps, finalEquation: newStep.equation, timestamp: Date.now() };
                         setSessionProblems(prev => {
@@ -484,7 +481,7 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
                 toast.error("I couldn't understand that command. Try rephrasing.");
             }
         } catch (error) {
-            console.error('Command Error:', error);
+            logger.error('Command Error:', error);
             toast.error('Something went wrong executing that command.');
         } finally {
             setIsProcessing(false);
@@ -506,7 +503,7 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
                     toast.info(`I heard: "${transcription.text}"`, 2000);
                     await handleCommand(transcription.text);
                 } catch (error) {
-                    console.error(error);
+                    logger.error('Voice command error:', error);
                     toast.error('Error processing voice command.');
                 }
             }
@@ -582,7 +579,7 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
                     }
                 } catch (error) {
                     toast.error('Could not analyze file. Please try again or type manually.');
-                    console.error(error);
+                    logger.error('File analysis error:', error);
                     setInitialCustomValue('');
                     setShowCustomProblem(true);
                 } finally {
@@ -613,7 +610,7 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
                     }
                     loadProblem(problem);
                 } catch (err) {
-                    console.error('AI Gen Error:', err);
+                    logger.error('AI Gen Error:', err);
                     toast.error('Could not generate problem. Please try again.');
                 } finally {
                     setIsProcessing(false);

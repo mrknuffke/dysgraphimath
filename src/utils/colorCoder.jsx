@@ -46,32 +46,44 @@ export const colorizeEquation = (rawEquation) => {
             let skip = 0;
 
             if (remaining[1] === '{') {
-                // Find closing brace
+                // Find closing brace: ^{...}
                 const closingIndex = remaining.indexOf('}');
                 if (closingIndex > -1) {
                     content = remaining.slice(2, closingIndex);
-                    skip = closingIndex + 1; // ^ { ... }
+                    skip = closingIndex + 1;
                 } else {
-                    // Malformed, treat as operator
+                    // Malformed brace — treat ^ as plain operator
+                    tokens.push(<span key={key++} className="math-op">^</span>);
+                    remaining = remaining.slice(1);
+                    prevWasLetter = false;
+                    continue;
+                }
+            } else if (remaining[1] === '(') {
+                // Handle ^(-3) form — strip parens, grab sign + digits
+                const parenMatch = remaining.slice(1).match(/^\(([+-]?\d+)\)/);
+                if (parenMatch) {
+                    content = parenMatch[1];
+                    skip = 1 + parenMatch[0].length; // ^ + (...)
+                } else {
+                    // Not a recognised form — treat ^ as operator
                     tokens.push(<span key={key++} className="math-op">^</span>);
                     remaining = remaining.slice(1);
                     prevWasLetter = false;
                     continue;
                 }
             } else if (remaining[1]) {
-                // Try to grab all subsequent digits if it starts with a number
-                // e.g. ^28 -> superscript 28
-                const multiDigitMatch = remaining.slice(1).match(/^(\d+)/);
-                if (multiDigitMatch) {
-                    content = multiDigitMatch[1];
-                    skip = 1 + content.length; // ^ + digits
+                // Match optional sign followed by one or more digits: ^-4, ^+2, ^28
+                const signedDigitMatch = remaining.slice(1).match(/^([+-]?\d+)/);
+                if (signedDigitMatch) {
+                    content = signedDigitMatch[1];
+                    skip = 1 + content.length; // ^ + sign? + digits
                 } else {
-                    // Single non-digit char
+                    // Single non-digit char (e.g. ^x, ^n)
                     content = remaining[1];
-                    skip = 2; // ^ x
+                    skip = 2;
                 }
             } else {
-                // Trailing ^
+                // Trailing ^ with nothing after it
                 tokens.push(<span key={key++} className="math-op">^</span>);
                 remaining = remaining.slice(1);
                 prevWasLetter = false;
@@ -87,6 +99,7 @@ export const colorizeEquation = (rawEquation) => {
             prevWasLetter = false;
             continue;
         }
+
 
         // Try math function (longest match)
         const funcMatch = remaining.match(/^(sin|cos|tan|log|sqrt|abs|min|max|π)/i);

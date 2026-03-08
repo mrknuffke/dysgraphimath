@@ -5,6 +5,7 @@ import { extractEquationFromImage } from '../../services/ocrService';
 import { colorizeEquation } from '../../utils/colorCoder';
 import { useToast } from '../../context/ToastContext';
 import './DrawSolveModal.css';
+import { logger } from '../../utils/logger';
 
 const DrawSolveModal = ({ isOpen, onClose, onSolve, currentEquation }) => {
     const canvasRef = useRef(null);
@@ -32,7 +33,7 @@ const DrawSolveModal = ({ isOpen, onClose, onSolve, currentEquation }) => {
             canvasRef.current.clear();
             toast.success("Handwriting recognized!");
         } catch (error) {
-            console.error("Draw Solve Error:", error);
+            logger.error("Draw Solve Error:", error);
             toast.error("Error recognizing handwriting.");
         } finally {
             setIsProcessing(false);

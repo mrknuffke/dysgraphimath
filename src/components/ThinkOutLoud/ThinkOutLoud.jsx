@@ -5,6 +5,7 @@ import { organizeThinkOutLoud } from '../../services/geminiThinkOutLoud';
 import { useToast } from '../../context/ToastContext';
 import jsPDF from 'jspdf';
 import './ThinkOutLoud.css';
+import { logger } from '../../utils/logger';
 
 const PHASES = {
     IDLE: 'idle',
@@ -104,7 +105,7 @@ const ThinkOutLoud = ({ studentName, isOnline }) => {
                 phase: PHASES.DONE
             });
         } catch (err) {
-            console.error('Think Out Loud error:', err);
+            logger.error('Think Out Loud error:', err);
             toast.error('Something went wrong. Please try again.');
             updateActive({ phase: organizedText ? PHASES.DONE : PHASES.IDLE });
         }

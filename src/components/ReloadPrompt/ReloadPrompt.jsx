@@ -1,6 +1,7 @@
 import React from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { X } from 'lucide-react';
+import { logger } from '../../utils/logger';
 import './ReloadPrompt.css';
 
 const ReloadPrompt = () => {
@@ -11,10 +12,10 @@ const ReloadPrompt = () => {
         updateServiceWorker,
     } = useRegisterSW({
         onRegistered(r) {
-            console.log('SW Registered: ' + r);
+            logger.log('SW Registered: ' + r);
         },
         onRegisterError(error) {
-            console.log('SW registration error', error);
+            logger.error('SW registration error', error);
         },
     });
 

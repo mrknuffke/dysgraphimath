@@ -5,6 +5,7 @@
 
 import { VALID_OPERATIONS } from './equationSolver';
 import * as math from 'mathjs';
+import { logger } from '../utils/logger';
 
 /**
  * Analyze the current equation and suggest the next logical operation
@@ -30,7 +31,7 @@ export function getProgressiveHint(currentEquation, problem, steps = [], hintLev
 
     return hints[hintLevel] || hints[hints.length - 1];
   } catch (error) {
-    console.error('Hint generation error:', error);
+    logger.error('Hint generation error:', error);
     return getFallbackHint(hintLevel);
   }
 }
