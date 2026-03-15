@@ -1,5 +1,67 @@
 # Changelog
 
+## [3.11.1] - 2026-03-15
+
+### IM-2 Integration Bug Fixes & UX Improvements
+
+#### Fixed
+- **IM-2 Prefix Parsing** — Fixed Magic Start parsing where "IM-2 [topic]" was incorrectly treated as a custom math expression due to regex matching the hyphen and digit. Added course prefix detection to skip math expression checking for curriculum requests.
+- **Reference Panel Sheet Selection** — Fixed reference panel always showing "General Math Support" for IM-2 problems. Added topic/subtopic parsing from AI-generated problem queries (e.g., "IM-2 triangle inequality" → topic: "Integrated Math II", subtopic: "triangle inequality") and improved case-insensitive fuzzy matching.
+- **SOH-CAH-TOA Keyword** — Added explicit mapping in intent parser to recognize "SOH-CAH-TOA", "SOHCAHTOA", and variations as trigonometry requests instead of treating them as literal text.
+- **Rational Exponent Display** — Updated colorCoder.jsx to properly format rational exponents like `4^(1/2)` with the entire fraction in superscript instead of just matching single digits in parentheses.
+- **AI Problem Generation Guidance** — Improved Gemini prompts to avoid setting `initialEquation: "?"` for geometry and direct calculation problems (triangle inequality, dilations, scale factors), which was causing inappropriate "Set up your initial equation below" prompts.
+
+#### Improved
+- **Reference Panel Opacity** — Added backdrop-filter blur and pseudo-element background layer to reference panel for better readability. Panel now has 98% opacity with 8px blur for visual separation from content behind it.
+- **Session Badge Language** — Changed "10 Solved (End)" to "10 Problems (End)" to use neutral language that doesn't imply correctness. Includes singular/plural handling.
+
+#### Technical
+- Enhanced intent parser with course prefix regex: `/^(IM-?\d|IM\s?\d|Integrated\s+Math\s+(II?|2)|Grade\s+\d+|Algebra\s+\d+|Geometry)/i`
+- Topic extraction in geminiService.js now parses "IM-2 [topic]" format to set metadata correctly
+- Case-insensitive reference matching for better robustness
+- Rational exponent regex updated to `/^\(([^)]+)\)/` to capture any content in parentheses after `^`
+
+---
+
+## [3.11.0] - 2026-03-14
+
+### Integrated Math II Curriculum Integration
+
+#### Added
+- **New Course: Integrated Math II** — Complete 6-unit high school integrated mathematics course combining geometry and algebra content from Illustrative Mathematics IM-2 curriculum materials
+- **9 new problem generators** covering IM-2 content:
+  - `generateTriangleInequality` — Triangle inequality theorem problems (Unit 1)
+  - `generateSpecialRightTriangle` — 45-45-90 and 30-60-90 triangle calculations (Unit 3)
+  - `generateDilation` — Scale factor and dilation problems (Unit 2)
+  - `generateQuadraticExpand` — Expand factored form to standard form (Unit 4)
+  - `generateQuadraticFactorSimple` — Factor simple quadratics x² + bx + c (Unit 5)
+  - `generateSolveByFactoring` — Solve quadratics using factoring and zero product property (Unit 5)
+  - `generateRationalExponent` — Evaluate expressions with rational exponents a^(m/n) (Unit 6)
+  - `generateComplexAddSubtract` — Add and subtract complex numbers in a + bi form (Unit 6)
+  - `generateInverseTrig` — Find angles using inverse trigonometric functions (Unit 3)
+- **6 new reference sheets** in `referenceData.js`:
+  - **"Triangle Properties"** — Triangle inequality, angle sum, congruence theorems, similarity theorems
+  - **"Similarity & Dilations"** — Scale factors, similar figures, AA/SAS/SSS similarity
+  - **"Right Triangle Trigonometry"** — SOH-CAH-TOA, special right triangles, inverse trig, Pythagorean theorem
+  - **"Quadratic Functions"** — Standard/factored/vertex forms, axis of symmetry, parabola properties
+  - **"Quadratic Equations & Solving"** — Quadratic formula, discriminant, factoring, completing the square
+  - **"Complex Numbers"** — Imaginary unit i, complex arithmetic, conjugates, rational exponents
+- **Enhanced fuzzy matching** in `getReferencesForProblem()` — IM-2 specific routing logic for all 6 units
+- **curriculumStructure.json** — Added "Integrated Math II" with 6 units matching IM-2 booklet structure
+- **manualUnitMappings** — Complete subtopic mappings for all 6 IM-2 units (27 subtopics total)
+
+#### Updated
+- **ROADMAP.md** — Added Integrated Math II curriculum section with all 6 units documented
+- **DEVELOPMENT.md** — Added IM-2 to Integrated Curriculum section with unit-by-unit breakdown
+- **curriculum/IM-2 Curriculum/** — Source materials organized in 6 unit folders with section booklets and review materials
+
+#### Technical
+- Build verified: `npm run build` passes with zero errors
+- All new generators follow existing patterns (randomInt, randomChoice, consistent return shape)
+- Reference data integration maintains backward compatibility with existing courses
+
+---
+
 ## [3.10.4] - 2026-03-08
 
 ### Bug Fixes & Scatter Plot Visualization

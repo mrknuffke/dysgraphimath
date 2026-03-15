@@ -59,13 +59,16 @@ export const colorizeEquation = (rawEquation) => {
                     continue;
                 }
             } else if (remaining[1] === '(') {
-                // Handle ^(-3) form — strip parens, grab sign + digits
-                const parenMatch = remaining.slice(1).match(/^\(([+-]?\d+)\)/);
+                // Handle ^(...) forms:
+                // - ^(-3) - negative integer
+                // - ^(1/2) - rational exponent (fraction)
+                // - ^(m/n) - variable rational exponent
+                const parenMatch = remaining.slice(1).match(/^\(([^)]+)\)/);
                 if (parenMatch) {
                     content = parenMatch[1];
                     skip = 1 + parenMatch[0].length; // ^ + (...)
                 } else {
-                    // Not a recognised form — treat ^ as operator
+                    // Malformed parens — treat ^ as operator
                     tokens.push(<span key={key++} className="math-op">^</span>);
                     remaining = remaining.slice(1);
                     prevWasLetter = false;

@@ -595,9 +595,13 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
             import('../services/geminiService').then(async ({ generateMathProblem }) => {
                 try {
                     const trimmed = intent.query.trim();
+
+                    // Don't treat course prefixes as math expressions
+                    const isCoursePrefix = /^(IM-?\d|IM\s?\d|Integrated\s+Math\s+(II?|2)|Grade\s+\d+|Algebra\s+\d+|Geometry)/i.test(trimmed);
+
                     const hasMathChars = /[\d=<>+\-*/^()]/.test(trimmed);
-                    const isEquation = trimmed.includes('=') && hasMathChars;
-                    const isMathExpression = hasMathChars && /^[\d\w\s+\-*/^().]+$/.test(trimmed) && trimmed.length < 30;
+                    const isEquation = trimmed.includes('=') && hasMathChars && !isCoursePrefix;
+                    const isMathExpression = hasMathChars && /^[\d\w\s+\-*/^().]+$/.test(trimmed) && trimmed.length < 30 && !isCoursePrefix;
 
                     if (isEquation || isMathExpression) {
                         handleSetupComplete({ action: 'custom', initialValue: trimmed, skipModal: true, operationType: trimmed.includes('=') ? 'solve' : 'simplify' });

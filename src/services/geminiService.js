@@ -25,8 +25,8 @@ export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
     - For algebra topics: mix equations to solve, expressions to simplify, and word problems
     - For word problems: create a realistic narrative scenario (shopping, cooking, travel, sports, building) that naturally leads to the math. Put the FULL narrative in "problemText". Keep the word problem concise and focused -- 1-2 sentences, not an elaborate story.
     - IMPORTANT for word problems: Do NOT pre-solve or set up the equation for the student. Set "initialEquation" to "?" so the student must formulate the equation themselves as their first step. The student needs to read the problem and decide what equation to write.
-    - For non-word problems (pure equations, expressions): Set "initialEquation" to the actual equation or expression.
-    - For geometry: include measurement, area, perimeter, angle problems with context
+    - For non-word problems (pure equations, expressions, direct calculations): Set "initialEquation" to the actual equation, expression, or answer value. NEVER use "?" for geometry problems, triangle inequality, dilations, scale factors, or direct calculation problems.
+    - For geometry: include measurement, area, perimeter, angle problems with context. Always provide the "initialEquation" (e.g., "5 < x < 15" for triangle inequality, "x = 12" for a scale factor result).
     - Vary the operation asked: "solve", "simplify", "evaluate", "determine", or "factor" -- not always "solve for x"
     - Include the operation framing in problemText (e.g. "Simplify the expression:", "Determine the value of:", "A store sells...")
     - For exponent topics (Grade 8, 8.EE.A.1): generate problems using: product rule (a^m × a^n), quotient rule (a^m / a^n), power of a power ((a^m)^n), zero exponent (a^0 = 1), negative exponents (a^-n = 1/a^n), rational bases ((1/2)^3), combining bases ((2·3)^n). Set operationType "simplify" or "evaluate". Express answers as a single power or fraction.
@@ -70,12 +70,29 @@ export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
 
         const problem = JSON.parse(cleanedText);
 
+        // Parse topic string to extract course and subtopic for better reference matching
+        let parsedTopic = topic;
+        let parsedSubtopic = "AI Generated";
+
+        // Check for IM-2 / Integrated Math II patterns
+        const im2Match = topic.match(/^(IM-?\d|IM\s?\d|Integrated\s+Math\s+(II?|2))\s+(.+)$/i);
+        if (im2Match) {
+            parsedTopic = "Integrated Math II";
+            parsedSubtopic = im2Match[3]; // Extract the actual topic (e.g., "triangle inequality")
+        }
+        // Check for other course patterns (Grade X, Algebra, etc.)
+        else if (topic.match(/^(Grade\s+\d+|Algebra\s+\d+|Geometry)\s+(.+)$/i)) {
+            const match = topic.match(/^(Grade\s+\d+|Algebra\s+\d+|Geometry)\s+(.+)$/i);
+            parsedTopic = match[1];
+            parsedSubtopic = match[2];
+        }
+
         // Add an ID and metadata
         return {
             ...problem,
             id: `gen-${Date.now()}`,
-            topic: topic,
-            subtopic: "AI Generated",
+            topic: parsedTopic,
+            subtopic: parsedSubtopic,
             difficulty: "adaptive",
             operationType: problem.operationType || "solve"
         };

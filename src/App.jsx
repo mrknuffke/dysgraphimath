@@ -184,7 +184,7 @@ function App() {
             <div className="header-controls">
               {solver.sessionProblems.length > 0 && (
                 <button className="nav-btn session-badge" onClick={() => solver.setShowSessionSummary(true)} title="End Session & Report">
-                  <span style={{ fontWeight: 'bold' }}>{solver.sessionProblems.length} Solved (End)</span>
+                  <span style={{ fontWeight: 'bold' }}>{solver.sessionProblems.length} {solver.sessionProblems.length === 1 ? 'Problem' : 'Problems'} (End)</span>
                 </button>
               )}
               <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">

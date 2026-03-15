@@ -123,3 +123,7 @@ dev-dist/
 
 # Mac
 .DS_Store
+
+# Curriculum materials (reference only, not bundled)
+curriculum/*/
+!curriculum/README.md

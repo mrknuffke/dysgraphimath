@@ -1675,6 +1675,245 @@ const generateNormalDistribution = () => {
 };
 
 // ==========================================
+// COURSE: INTEGRATED MATH II
+// ==========================================
+
+const generateTriangleInequality = () => {
+    // Triangle Inequality: sum of any two sides > third side
+    const a = randomInt(3, 15);
+    const b = randomInt(3, 15);
+    const minC = Math.abs(a - b) + 1;
+    const maxC = a + b - 1;
+
+    return {
+        id: `im2-tri-ineq-${Date.now()}`,
+        topic: "Integrated Math II",
+        subtopic: "Triangle Inequality",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `Two sides of a triangle have lengths ${a} and ${b}. Find the range of possible values for the third side x.`,
+        initialEquation: `${minC} < x < ${maxC}`,
+        solution: `${minC} < x < ${maxC}`
+    };
+};
+
+const generateSpecialRightTriangle = () => {
+    // 45-45-90 or 30-60-90 triangles
+    const type = randomChoice(['45-45-90', '30-60-90']);
+
+    if (type === '45-45-90') {
+        const leg = randomInt(2, 10);
+        const hyp = `${leg}√2`;
+
+        return {
+            id: `im2-special-45-${Date.now()}`,
+            topic: "Integrated Math II",
+            subtopic: "Special Right Triangles",
+            type: "equation",
+            difficulty: "practice",
+            problemText: `In a 45-45-90 triangle, one leg has length ${leg}. Find the hypotenuse.`,
+            initialEquation: `h = ${hyp}`,
+            solution: hyp
+        };
+    } else {
+        const short = randomInt(2, 8);
+        const hyp = short * 2;
+        const long = `${short}√3`;
+
+        return {
+            id: `im2-special-30-${Date.now()}`,
+            topic: "Integrated Math II",
+            subtopic: "Special Right Triangles",
+            type: "equation",
+            difficulty: "practice",
+            problemText: `In a 30-60-90 triangle, the shortest side has length ${short}. Find the hypotenuse and longer leg.`,
+            initialEquation: `hyp = ${hyp}, long = ${long}`,
+            solution: `${hyp}, ${long}`
+        };
+    }
+};
+
+const generateDilation = () => {
+    // Scale factor problems
+    const original = randomInt(3, 12);
+    const k = randomChoice([2, 3, 4, 0.5, 1.5, 2.5]);
+    const image = original * k;
+
+    return {
+        id: `im2-dilation-${Date.now()}`,
+        topic: "Integrated Math II",
+        subtopic: "Dilations",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `A segment has length ${original}. After a dilation with scale factor ${k}, what is the new length?`,
+        initialEquation: `x = ${image}`,
+        solution: image
+    };
+};
+
+const generateQuadraticExpand = () => {
+    // Expand factored form to standard form
+    const p = randomInt(-5, 5);
+    const q = randomInt(-5, 5);
+    const a = randomChoice([1, -1, 2, -2]);
+
+    // a(x - p)(x - q) = ax² - a(p+q)x + apq
+    const bCoeff = -a * (p + q);
+    const c = a * p * q;
+
+    const aStr = a === 1 ? '' : a === -1 ? '-' : a.toString();
+    const bStr = bCoeff === 0 ? '' : bCoeff > 0 ? ` + ${bCoeff}x` : ` - ${Math.abs(bCoeff)}x`;
+    const cStr = c === 0 ? '' : c > 0 ? ` + ${c}` : ` - ${Math.abs(c)}`;
+
+    const pStr = p < 0 ? `+ ${Math.abs(p)}` : `- ${p}`;
+    const qStr = q < 0 ? `+ ${Math.abs(q)}` : `- ${q}`;
+
+    return {
+        id: `im2-quad-expand-${Date.now()}`,
+        topic: "Integrated Math II",
+        subtopic: "Quadratic Form Conversions",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `Expand to standard form: ${aStr}(x ${pStr})(x ${qStr})`,
+        initialEquation: `${aStr}x²${bStr}${cStr}`,
+        solution: `${aStr}x²${bStr}${cStr}`
+    };
+};
+
+const generateQuadraticFactorSimple = () => {
+    // Factor simple quadratics: x² + bx + c
+    const p = randomInt(-8, 8);
+    const q = randomInt(-8, 8);
+    const b = p + q;
+    const c = p * q;
+
+    const bStr = b === 0 ? '' : b > 0 ? ` + ${b}x` : ` - ${Math.abs(b)}x`;
+    const cStr = c === 0 ? '' : c > 0 ? ` + ${c}` : ` - ${Math.abs(c)}`;
+
+    const pStr = p < 0 ? `+ ${Math.abs(p)}` : `- ${p}`;
+    const qStr = q < 0 ? `+ ${Math.abs(q)}` : `- ${q}`;
+
+    return {
+        id: `im2-quad-factor-${Date.now()}`,
+        topic: "Integrated Math II",
+        subtopic: "Factoring Quadratics",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `Factor: x²${bStr}${cStr}`,
+        initialEquation: `(x ${pStr})(x ${qStr})`,
+        solution: `(x ${pStr})(x ${qStr})`
+    };
+};
+
+const generateSolveByFactoring = () => {
+    // Solve quadratic by factoring
+    const p = randomInt(-6, 6);
+    const q = randomInt(-6, 6);
+    const b = -(p + q);
+    const c = p * q;
+
+    const bStr = b === 0 ? '' : b > 0 ? ` + ${b}x` : ` - ${Math.abs(b)}x`;
+    const cStr = c === 0 ? '' : c > 0 ? ` + ${c}` : ` - ${Math.abs(c)}`;
+
+    return {
+        id: `im2-solve-factor-${Date.now()}`,
+        topic: "Integrated Math II",
+        subtopic: "Solving by Factoring",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `Solve by factoring: x²${bStr}${cStr} = 0`,
+        initialEquation: `x = ${p} or x = ${q}`,
+        solution: `${p}, ${q}`
+    };
+};
+
+const generateRationalExponent = () => {
+    // Evaluate a^(m/n)
+    const bases = [4, 8, 9, 16, 25, 27, 64, 81];
+    const base = randomChoice(bases);
+    const validExps = [];
+
+    // Find valid fractional exponents for this base
+    if ([4, 16, 64].includes(base)) validExps.push('1/2', '3/2');
+    if ([8, 27, 64].includes(base)) validExps.push('1/3', '2/3', '4/3');
+    if ([9, 81].includes(base)) validExps.push('1/2', '3/2');
+    if (base === 16) validExps.push('3/4');
+
+    const exp = randomChoice(validExps);
+    const [num, den] = exp.split('/').map(Number);
+
+    // Calculate answer
+    const root = Math.pow(base, 1/den);
+    const ans = Math.pow(root, num);
+
+    return {
+        id: `im2-rat-exp-${Date.now()}`,
+        topic: "Integrated Math II",
+        subtopic: "Rational Exponents",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `Evaluate: ${base}^(${exp})`,
+        initialEquation: `${ans}`,
+        solution: ans
+    };
+};
+
+const generateComplexAddSubtract = () => {
+    // (a + bi) + (c + di) or similar
+    const a = randomInt(-8, 8);
+    const b = randomInt(-8, 8);
+    const c = randomInt(-8, 8);
+    const d = randomInt(-8, 8);
+    const op = randomChoice(['+', '-']);
+
+    const realPart = op === '+' ? a + c : a - c;
+    const imagPart = op === '+' ? b + d : b - d;
+
+    const bStr = b < 0 ? `- ${Math.abs(b)}i` : `+ ${b}i`;
+    const dStr = d < 0 ? `- ${Math.abs(d)}i` : `+ ${d}i`;
+    const imagStr = imagPart < 0 ? `- ${Math.abs(imagPart)}i` : `+ ${imagPart}i`;
+
+    return {
+        id: `im2-complex-add-${Date.now()}`,
+        topic: "Integrated Math II",
+        subtopic: "Complex Number Arithmetic",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `Simplify: (${a} ${bStr}) ${op} (${c} ${dStr})`,
+        initialEquation: `${realPart} ${imagStr}`,
+        solution: `${realPart} ${imagStr}`
+    };
+};
+
+const generateInverseTrig = () => {
+    // Find angle given trig ratio
+    const angles = [
+        { deg: 30, sin: 0.5, cos: Math.sqrt(3)/2, tan: 1/Math.sqrt(3) },
+        { deg: 45, sin: Math.sqrt(2)/2, cos: Math.sqrt(2)/2, tan: 1 },
+        { deg: 60, sin: Math.sqrt(3)/2, cos: 0.5, tan: Math.sqrt(3) }
+    ];
+
+    const angle = randomChoice(angles);
+    const ratio = randomChoice(['sin', 'cos', 'tan']);
+    let value;
+
+    if (ratio === 'sin') value = angle.sin;
+    else if (ratio === 'cos') value = angle.cos;
+    else value = angle.tan;
+
+    return {
+        id: `im2-inv-trig-${Date.now()}`,
+        topic: "Integrated Math II",
+        subtopic: "Inverse Trigonometry",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `Find the angle θ (in degrees) if ${ratio}(θ) = ${value.toFixed(3)}`,
+        initialEquation: `θ = ${angle.deg}°`,
+        solution: angle.deg
+    };
+};
+
+// ==========================================
 // MAIN GENERATOR
 // ==========================================
 
@@ -1801,6 +2040,39 @@ export const generateProblem = (course, unit, subtopic) => {
         return generateQuadraticFactor();
     }
 
+    // INTEGRATED MATH II
+    if (course === "Integrated Math II") {
+        // Unit 1: Convincing Arguments
+        if (subtopic?.includes("Triangle Inequality")) return generateTriangleInequality();
+        if (subtopic?.includes("Triangle") || subtopic?.includes("Congruence") || subtopic?.includes("Proof")) return generateTriangleCongruence();
+
+        // Unit 2: Similarity
+        if (subtopic?.includes("Dilation") || subtopic?.includes("Scale")) return generateDilation();
+        if (subtopic?.includes("Similar")) return generateSimilarTriangles();
+
+        // Unit 3: Right Triangle Trigonometry
+        if (subtopic?.includes("Special Right")) return generateSpecialRightTriangle();
+        if (subtopic?.includes("Inverse Trig") || subtopic?.includes("Finding Angles")) return generateInverseTrig();
+        if (subtopic?.includes("SOH") || subtopic?.includes("Trig") || subtopic?.includes("sin") || subtopic?.includes("cos") || subtopic?.includes("tan")) return generateTrigBasic();
+
+        // Unit 4: Introduction to Quadratic Functions
+        if (subtopic?.includes("Expand") || subtopic?.includes("Form Conversion")) return generateQuadraticExpand();
+        if (subtopic?.includes("Vertex Form")) return generateQuadraticVertex();
+        if (subtopic?.includes("Graphing")) return generateQuadraticIntro();
+
+        // Unit 5: Quadratic Equations
+        if (subtopic?.includes("Solving by Factoring") || subtopic?.includes("Solve") && subtopic?.includes("Factor")) return generateSolveByFactoring();
+        if (subtopic?.includes("Factor")) return generateQuadraticFactorSimple();
+        if (subtopic?.includes("Quadratic Formula")) return generateQuadraticFactor();
+
+        // Unit 6: Complex Numbers and Rational Exponents
+        if (subtopic?.includes("Rational Exponent")) return generateRationalExponent();
+        if (subtopic?.includes("Complex") && (subtopic?.includes("Add") || subtopic?.includes("Subtract"))) return generateComplexAddSubtract();
+        if (subtopic?.includes("Complex")) return generateComplexArithmetic();
+
+        return generateQuadraticFactorSimple(); // Fallback
+    }
+
     return generateTwoStep();
 };
 
@@ -1903,6 +2175,45 @@ const manualUnitMappings = {
         "Unit 6: Trigonometric Functions": ["Unit Circle Values"],
         "Unit 7: Statistical Inferences": ["Normal Distribution", "Empirical Rule"],
         "Unit 8: Putting it All Together": ["Factoring Quadratics", "Logarithms Intro", "Unit Circle Values"]
+    },
+    "Integrated Math II": {
+        "Unit 1: Convincing Arguments": [
+            "Triangle Inequality",
+            "Triangle Angles",
+            "Triangle Congruence",
+            "Angle Relationships",
+            "Geometric Proofs"
+        ],
+        "Unit 2: Similarity": [
+            "Dilations",
+            "Scale Factors",
+            "Similar Triangles",
+            "Proportional Reasoning"
+        ],
+        "Unit 3: Right Triangle Trigonometry": [
+            "Special Right Triangles",
+            "SOH-CAH-TOA",
+            "Inverse Trigonometry",
+            "Pythagorean Theorem"
+        ],
+        "Unit 4: Introduction to Quadratic Functions": [
+            "Form Conversions",
+            "Expanding Factored Form",
+            "Vertex Form",
+            "Graphing Quadratics"
+        ],
+        "Unit 5: Quadratic Equations": [
+            "Factoring Quadratics",
+            "Solving by Factoring",
+            "Quadratic Formula",
+            "Zero Product Property"
+        ],
+        "Unit 6: Complex Numbers and Rational Exponents": [
+            "Rational Exponents",
+            "Complex Number Arithmetic",
+            "Complex Addition and Subtraction",
+            "Imaginary Unit"
+        ]
     }
 };
 

@@ -24,21 +24,35 @@ export async function parseSessionIntent(userText) {
         const prompt = `
         You are an intelligent math assistant. A user will describe what they want to practice.
         Your goal is to map their request to the MOST relevant Course, Unit, and Subtopic from the available curriculum.
-        
+
         Curriculum Structure:
         ${curriculumJSON}
 
         User Request: "${userText}"
 
         Instructions:
-        1. Identify the likely Grade/Course (e.g., "7th grade" -> "Grade 7", "algebra" -> "Algebra 1").
-        2. Identify the specific topic or skill.
-        25. Match it to a "Subtopic" in the curriculum.
-        26. Return a JSON object with: { "course": "...", "unit": "...", "subtopic": "..." }
-        27. If the request is ambiguous, pick the best fit (e.g. "equations" -> Algebra 1 Linear Equations).
-        28. If the request is about "Creating my own" or "Inputting a problem", OR if it contains an explicit equation (e.g., "Solve 2x+5=10"), return { "action": "custom", "equation": "..." }.
-        29. If an equation is present, put it in the "equation" field.
-        
+        1. Identify the likely Grade/Course. Course name mappings:
+           - "IM-2", "IM2", "IM 2", "Integrated Math 2", "Integrated Math II" -> "Integrated Math II"
+           - "7th grade", "grade 7" -> "Grade 7"
+           - "algebra" -> "Algebra 1"
+           - "geometry" -> "Geometry"
+        2. Identify the specific topic or skill. Common topic keyword mappings:
+           - "SOH-CAH-TOA", "SOHCAHTOA", "soh cah toa" -> "SOH-CAH-TOA" (trigonometry)
+           - "triangle inequality" -> "Triangle Inequality"
+           - "dilations", "scale factor" -> "Dilations"
+           - "special right triangles", "45-45-90", "30-60-90" -> "Special Right Triangles"
+           - "quadratic", "parabola" -> "Quadratic Functions" or "Quadratic Equations"
+           - "complex numbers", "imaginary" -> "Complex Number Arithmetic"
+        3. Match it to a "Subtopic" in the curriculum.
+        4. Return a JSON object with: { "course": "...", "unit": "...", "subtopic": "..." }
+        5. If the request is ambiguous, pick the best fit (e.g. "equations" -> Algebra 1 Linear Equations).
+        6. IMPORTANT: Only return { "action": "custom", "equation": "..." } if the user explicitly wants to input their own problem OR provides a complete equation to solve (e.g., "Solve 2x+5=10"). DO NOT treat course prefixes like "IM-2" or topic keywords like "SOH-CAH-TOA" as custom problems.
+        7. Common keywords that indicate curriculum requests (NOT custom problems):
+           - "IM-2 [topic]", "Integrated Math II [topic]"
+           - "Grade 8 [topic]", "Algebra 1 [topic]"
+           - Topic keywords: "triangle inequality", "dilations", "SOH-CAH-TOA", "quadratic", "complex numbers", etc.
+        8. If an equation is present in a custom problem request, put it in the "equation" field.
+
         Return ONLY valid JSON. Do not include markdown formatting.
         `;
 

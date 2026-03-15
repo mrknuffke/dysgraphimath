@@ -205,8 +205,15 @@ Problems can include `visualContent` array with tables, diagrams, and images tha
 - **Grade 8 Unit 5 (Functions & Volume):** Function definition, function evaluation, linear vs. non-linear, volume of cylinders and cones. (8.F.A.1, 8.F.A.2, 8.G.C.9)
 - **Grade 8 Unit 6 (Associations in Data):** Scatter plot interpretation, line of best fit, slope of fitted line, two-way tables, bivariate data analysis. (8.SP.A.1–A.4)
 - **Grade 8 Unit 7 (Exponents & Scientific Notation):** All 9 subtopics covering exponent rules and scientific notation operations. (8.EE.A.1, 8.EE.A.3, 8.EE.A.4)
+- **Integrated Math II:** 6-unit integrated course combining geometry and algebra topics:
+  - Unit 1: Triangle inequality, congruence theorems, geometric proofs
+  - Unit 2: Dilations, scale factors, similar triangles
+  - Unit 3: Special right triangles, trigonometric ratios, inverse trig
+  - Unit 4: Quadratic function forms and graphing
+  - Unit 5: Factoring and solving quadratic equations
+  - Unit 6: Rational exponents and complex number arithmetic
 - **Algebra 1, Geometry, Algebra 2:** Core standard topics.
-- Add new content by following `PLAYBOOK.md` and placing IM360 booklets in `curriculum/`. Update Gemini prompts and reference data, but DO NOT build UI for it.
+- Add new content by following `PLAYBOOK.md` and placing curriculum materials in `curriculum/`. Update Gemini prompts and reference data, but DO NOT build UI for it.
 
 ## Construction Routine
 **Before starting work:**

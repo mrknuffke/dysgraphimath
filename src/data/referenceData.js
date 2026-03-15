@@ -67,6 +67,70 @@ export const referenceData = {
             { label: "Volume of Cone", value: "V = (1/3)πr²h" },
             { label: "Relationship", value: "A cone with the same base and height as a cylinder has 1/3 the volume." }
         ]
+    },
+    "Triangle Properties": {
+        title: "Triangle Properties & Theorems",
+        content: [
+            { label: "Triangle Inequality", value: "The sum of any two sides must be greater than the third side" },
+            { label: "Triangle Angle Sum", value: "The sum of angles in a triangle equals 180°" },
+            { label: "Congruence Theorems", value: "SSS, SAS, ASA, AAS prove triangles congruent" },
+            { label: "Similar Triangles", value: "AA, SAS~, SSS~ prove triangles similar" },
+            { label: "Larger angle ↔ Longer side", value: "In any triangle, the longest side is opposite the largest angle" }
+        ]
+    },
+    "Similarity & Dilations": {
+        title: "Similarity & Dilations",
+        content: [
+            { label: "Dilation", value: "Multiply all lengths by scale factor k from center point" },
+            { label: "Scale Factor", value: "k = (image length) / (original length)" },
+            { label: "Similar Figures", value: "Same shape, proportional sides, equal corresponding angles" },
+            { label: "AA Similarity", value: "If two angles match, triangles are similar" },
+            { label: "Proportional Sides", value: "If △ABC ~ △DEF, then AB/DE = BC/EF = AC/DF" }
+        ]
+    },
+    "Right Triangle Trigonometry": {
+        title: "Right Triangle Trigonometry",
+        content: [
+            { label: "SOH-CAH-TOA", value: "sin = opp/hyp, cos = adj/hyp, tan = opp/adj" },
+            { label: "45-45-90 Triangle", value: "Sides in ratio 1 : 1 : √2" },
+            { label: "30-60-90 Triangle", value: "Sides in ratio 1 : √3 : 2" },
+            { label: "Pythagorean Theorem", value: "a² + b² = c²" },
+            { label: "Inverse Trig", value: "sin⁻¹(x), cos⁻¹(x), tan⁻¹(x) find angle from ratio" },
+            { label: "Complementary Angles", value: "sin(θ) = cos(90° - θ)" }
+        ]
+    },
+    "Quadratic Functions": {
+        title: "Quadratic Functions",
+        content: [
+            { label: "Standard Form", value: "f(x) = ax² + bx + c" },
+            { label: "Factored Form", value: "f(x) = a(x - p)(x - q)  where p, q are x-intercepts" },
+            { label: "Vertex Form", value: "f(x) = a(x - h)² + k  where (h, k) is the vertex" },
+            { label: "Axis of Symmetry", value: "x = h  (in vertex form) or  x = -b/(2a)  (in standard form)" },
+            { label: "Parabola Direction", value: "If a > 0, opens up; if a < 0, opens down" },
+            { label: "Zero Product Property", value: "If ab = 0, then a = 0 or b = 0" }
+        ]
+    },
+    "Quadratic Equations & Solving": {
+        title: "Solving Quadratic Equations",
+        content: [
+            { label: "Quadratic Formula", value: "x = (-b ± √(b² - 4ac)) / (2a)" },
+            { label: "Discriminant", value: "b² - 4ac determines number of solutions" },
+            { label: "Factoring", value: "Factor then use Zero Product Property" },
+            { label: "Completing the Square", value: "Rewrite as (x - h)² = k, then solve for x" },
+            { label: "Square Root Method", value: "If x² = k, then x = ±√k" }
+        ]
+    },
+    "Complex Numbers": {
+        title: "Complex Numbers & Rational Exponents",
+        content: [
+            { label: "Imaginary Unit", value: "i = √(-1), so i² = -1" },
+            { label: "Complex Number Form", value: "a + bi  where a is real part, b is imaginary part" },
+            { label: "Addition/Subtraction", value: "(a + bi) ± (c + di) = (a ± c) + (b ± d)i" },
+            { label: "Multiplication", value: "Distribute and use i² = -1 to simplify" },
+            { label: "Conjugate", value: "The conjugate of a + bi is a - bi" },
+            { label: "Rational Exponents", value: "a^(m/n) = (ⁿ√a)^m = ⁿ√(a^m)" },
+            { label: "Example", value: "8^(2/3) = (³√8)² = 2² = 4" }
+        ]
     }
 };
 
@@ -80,9 +144,41 @@ export const getReferencesForProblem = (problem) => {
     if (referenceData[topic]) return referenceData[topic];
     if (referenceData[subtopic]) return referenceData[subtopic];
 
-    // Fuzzy match logic
-    if (topic.includes("Quadratic")) return referenceData["Quadratic Equations"];
+    // Fuzzy match logic (case-insensitive)
+    const topicLower = topic.toLowerCase();
+    const subtopicLower = subtopic.toLowerCase();
+
+    if (topicLower.includes("integrated math ii") || topicLower.includes("im-2") || topicLower.includes("im2") || topicLower.includes("im 2")) {
+        // IM-2 specific topics
+        if (subtopicLower.includes("triangle inequality") || subtopicLower.includes("triangle congruence") || subtopicLower.includes("triangle angle") || subtopicLower.includes("triangle") && subtopicLower.includes("proof")) {
+            return referenceData["Triangle Properties"];
+        }
+        if (subtopicLower.includes("dilation") || subtopicLower.includes("similar") || subtopicLower.includes("scale")) {
+            return referenceData["Similarity & Dilations"];
+        }
+        if (subtopicLower.includes("trig") || subtopicLower.includes("soh") || subtopicLower.includes("cah") || subtopicLower.includes("toa") || subtopicLower.includes("special right") || subtopicLower.includes("inverse trig") || subtopicLower.includes("30-60-90") || subtopicLower.includes("45-45-90")) {
+            return referenceData["Right Triangle Trigonometry"];
+        }
+        if (subtopicLower.includes("form conversion") || subtopicLower.includes("vertex form") || subtopicLower.includes("expand") || subtopicLower.includes("graphing quadratic") || (subtopicLower.includes("quadratic") && subtopicLower.includes("function"))) {
+            return referenceData["Quadratic Functions"];
+        }
+        if ((subtopicLower.includes("solving") && subtopicLower.includes("quadratic")) || (subtopicLower.includes("factor") && subtopicLower.includes("quadratic")) || subtopicLower.includes("quadratic formula") || subtopicLower.includes("zero product")) {
+            return referenceData["Quadratic Equations & Solving"];
+        }
+        if (subtopicLower.includes("complex") || subtopicLower.includes("rational exponent") || subtopicLower.includes("imaginary")) {
+            return referenceData["Complex Numbers"];
+        }
+    }
+
+    if (topic.includes("Quadratic") || subtopic.includes("Quadratic")) {
+        if (subtopic.includes("Solving") || subtopic.includes("Factor") || subtopic.includes("Formula")) {
+            return referenceData["Quadratic Equations & Solving"];
+        }
+        return referenceData["Quadratic Functions"];
+    }
+
     if (topic.includes("Geometry")) return referenceData["Geometry"];
+
     if (
         subtopic.includes("Exponent") ||
         subtopic.includes("Scientific") ||
