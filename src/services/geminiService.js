@@ -38,6 +38,23 @@ export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
     - For volume topics (Grade 8, Unit 5, 8.G.C.9): generate problems for: volume of cylinders (V = πr²h) and cones (V = 1/3 πr²h) with realistic dimensions. Include real-world contexts (water tanks, ice cream cones, grain silos). Round to 2 decimal places unless the answer is exact.
     - For data/associations topics (Grade 8, Unit 6): generate problems for describing the association in a scatter plot (positive/negative/none, strength), interpreting the slope of a line of best fit in context, or reading a two-way frequency table. Set "type" to "word" and operationType to "determine". IMPORTANT: If generating a scatter plot problem, you MUST include BOTH a \"scatterplot\" object and a \"table\" object in the visualContent array containing 6-8 logical (x,y) pairs that demonstrate the association.
 
+    - For Integrated Math I (IM-1, Grade 9) topics:
+      * Unit 1 (Sequences): Generate arithmetic sequence problems (find nth term given a₁ and d) or geometric sequence problems (find nth term given a₁ and r). Use clear sequence notation: aₙ = a₁ + (n-1)d for arithmetic, aₙ = a₁·r^(n-1) for geometric. Set "type" to "equation".
+      * Unit 2 (Rigid Transformations): Generate coordinate transformation problems: translations (x, y) → (x+a, y+b), reflections over x-axis/y-axis, or 90° rotations around origin. Provide specific point coordinates. Set "initialEquation" to the answer coordinates.
+      * Unit 3 (Linear Functions): Generate problems for slope calculation from two points, writing equations in slope-intercept form, or identifying horizontal/vertical lines. Use integer slopes and intercepts.
+      * Unit 4 (Linear Equations & Systems): Generate multi-step equations with variables on both sides, or systems of equations solvable by substitution/elimination. For systems, provide two linear equations.
+      * Unit 5 (Coordinate Geometry): Generate distance formula problems d = √[(x₂-x₁)² + (y₂-y₁)²] or midpoint formula problems M = ((x₁+x₂)/2, (y₁+y₂)/2). Use integer coordinates.
+      * Unit 6 (Two-Variable Statistics): Generate scatter plot interpretation problems (association type, strength) or correlation problems. Include visual content with 6-8 data points.
+      * Unit 7 (Quadratic Functions): Generate problems for graphing parabolas, identifying vertex from vertex form a(x-h)²+k, factoring simple quadratics x²+bx+c, or solving by factoring. Use integer coefficients.
+
+    - For Integrated Math II (IM-2, Grade 10) topics:
+      * Unit 1 (Convincing Arguments): Generate triangle angle sum problems (find missing angle given two angles), angle relationship problems (complementary, supplementary, vertical angles), or triangle inequality problems (find range of third side given two sides: |a-b| < c < a+b). Set "initialEquation" to the answer or range.
+      * Unit 2 (Similarity): Generate dilation problems (find new length after scale factor k), proportional reasoning problems (a/b = c/x, solve for x), or similar triangle problems (find corresponding side using proportions). Always provide numeric answers.
+      * Unit 3 (Right Triangle Trig): Generate special right triangle problems (45-45-90 with sides 1:1:√2, or 30-60-90 with sides 1:√3:2), SOH-CAH-TOA ratio problems (find sin/cos/tan given triangle sides), or inverse trig problems (find angle given ratio). Use exact values or round to 2 decimals.
+      * Unit 4 (Quadratic Functions): Generate problems for expanding factored form a(x-p)(x-q) to standard form ax²+bx+c, converting standard form to vertex form a(x-h)²+k, identifying vertex/axis of symmetry, or graphing parabolas. Use integer coefficients.
+      * Unit 5 (Quadratic Equations): Generate factoring problems (factor x²+bx+c into (x-p)(x-q)), solving by factoring (solve x²+bx+c=0 using zero product property), or quadratic formula problems. Provide numeric solutions (may be two values).
+      * Unit 6 (Complex Numbers): Generate complex addition/subtraction problems (a+bi) ± (c+di), rational exponent evaluation problems a^(m/n) using perfect powers (4, 8, 9, 16, 25, 27, 64, 81), or i² = -1 simplification problems. Express complex answers in a+bi form.
+
     Return a STRICT JSON object with no markdown formatting. The object must have these keys:
     {
       "problemText": "The clear, student-facing question (for word problems, include the full narrative -- keep it concise)",
@@ -74,17 +91,25 @@ export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
         let parsedTopic = topic;
         let parsedSubtopic = "AI Generated";
 
-        // Check for IM-2 / Integrated Math II patterns
-        const im2Match = topic.match(/^(IM-?\d|IM\s?\d|Integrated\s+Math\s+(II?|2))\s+(.+)$/i);
-        if (im2Match) {
-            parsedTopic = "Integrated Math II";
-            parsedSubtopic = im2Match[3]; // Extract the actual topic (e.g., "triangle inequality")
+        // Check for IM-1 / Integrated Math I patterns
+        const im1Match = topic.match(/^(IM-?1|IM\s?1|Integrated\s+Math\s+I(?!I))\s+(.+)$/i);
+        if (im1Match) {
+            parsedTopic = "Integrated Math I";
+            parsedSubtopic = im1Match[2]; // Extract the actual topic (e.g., "sequences")
         }
-        // Check for other course patterns (Grade X, Algebra, etc.)
-        else if (topic.match(/^(Grade\s+\d+|Algebra\s+\d+|Geometry)\s+(.+)$/i)) {
-            const match = topic.match(/^(Grade\s+\d+|Algebra\s+\d+|Geometry)\s+(.+)$/i);
-            parsedTopic = match[1];
-            parsedSubtopic = match[2];
+        // Check for IM-2 / Integrated Math II patterns
+        else {
+            const im2Match = topic.match(/^(IM-?2|IM\s?2|Integrated\s+Math\s+(II|2))\s+(.+)$/i);
+            if (im2Match) {
+                parsedTopic = "Integrated Math II";
+                parsedSubtopic = im2Match[3]; // Extract the actual topic (e.g., "triangle inequality")
+            }
+            // Check for other course patterns (Grade X, Algebra, etc.)
+            else if (topic.match(/^(Grade\s+\d+|Algebra\s+\d+|Geometry)\s+(.+)$/i)) {
+                const match = topic.match(/^(Grade\s+\d+|Algebra\s+\d+|Geometry)\s+(.+)$/i);
+                parsedTopic = match[1];
+                parsedSubtopic = match[2];
+            }
         }
 
         // Add an ID and metadata

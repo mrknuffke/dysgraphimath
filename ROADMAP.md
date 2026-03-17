@@ -56,11 +56,19 @@
 - **Grade 8 Unit 5 (Functions and Volume)**: Function definition (Is It a Function?), function evaluation, linear vs. non-linear, volume of cylinders and cones. Standards: 8.F.A.1, 8.F.A.2, 8.F.B.4, 8.G.C.9.
 - **Grade 8 Unit 6 (Associations in Data)**: Scatter plot interpretation, line of best fit, slope of fitted line, two-way tables, bivariate data analysis. Standards: 8.SP.A.1, 8.SP.A.2, 8.SP.A.3, 8.SP.A.4.
 - **Grade 8 Unit 7 (Exponents & Scientific Notation)**: Full coverage of all 16 lessons — exponent product/quotient/power rules, zero/negative exponents, rational bases, combining bases, scientific notation conversion, and operations (multiply, divide, add, subtract). Standards: 8.EE.A.1, 8.EE.A.3, 8.EE.A.4.
-- **Integrated Math II (IM-2)**: Complete 6-unit course spanning geometry and algebra.
-  - **Unit 1 (Convincing Arguments)**: Triangle inequality, angle relationships, congruence theorems, geometric proofs
+- **Integrated Math I (IM-1)**: Complete 7-unit Grade 9 course integrating algebra, geometry, and statistics. ✓ **v3.12.0**
+  - **Unit 1 (Sequences and Patterns)**: Arithmetic sequences, geometric sequences, linear patterns, sequence notation
+  - **Unit 2 (Rigid Transformations and Congruence)**: Translations, rotations, reflections, triangle congruence
+  - **Unit 3 (Linear Functions)**: Slope, slope-intercept form, equation from two points, horizontal/vertical lines
+  - **Unit 4 (Linear Equations and Systems)**: Multi-step equations, variables on both sides, substitution, elimination
+  - **Unit 5 (Coordinate Geometry)**: Distance formula, midpoint formula, transformations on the plane
+  - **Unit 6 (Two-Variable Statistics)**: Scatter plots, line of best fit, correlation, bivariate data, two-way tables
+  - **Unit 7 (Quadratic Functions)**: Graphing parabolas, vertex form, factoring, solving by factoring, quadratic formula
+- **Integrated Math II (IM-2)**: Complete 6-unit Grade 10 course spanning geometry and algebra. ✓ **v3.11.0 / v3.12.0**
+  - **Unit 1 (Convincing Arguments)**: Triangle angles, angle relationships, triangle inequality, congruence theorems *(geometric proofs deferred)*
   - **Unit 2 (Similarity)**: Dilations, scale factors, similar triangles, proportional reasoning
   - **Unit 3 (Right Triangle Trigonometry)**: Special right triangles (45-45-90, 30-60-90), SOH-CAH-TOA, inverse trig functions
-  - **Unit 4 (Quadratic Functions)**: Form conversions (standard/factored/vertex), expanding, graphing parabolas
+  - **Unit 4 (Quadratic Functions)**: Form conversions (standard↔vertex), expanding factored form, graphing parabolas
   - **Unit 5 (Quadratic Equations)**: Factoring, solving by factoring, quadratic formula, zero product property
   - **Unit 6 (Complex Numbers)**: Rational exponents, imaginary unit i, complex arithmetic (addition, subtraction, multiplication)
 

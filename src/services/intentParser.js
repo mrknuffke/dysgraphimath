@@ -32,6 +32,7 @@ export async function parseSessionIntent(userText) {
 
         Instructions:
         1. Identify the likely Grade/Course. Course name mappings:
+           - "IM-1", "IM1", "IM 1", "Integrated Math 1", "Integrated Math I" -> "Integrated Math I"
            - "IM-2", "IM2", "IM 2", "Integrated Math 2", "Integrated Math II" -> "Integrated Math II"
            - "7th grade", "grade 7" -> "Grade 7"
            - "algebra" -> "Algebra 1"
@@ -46,11 +47,12 @@ export async function parseSessionIntent(userText) {
         3. Match it to a "Subtopic" in the curriculum.
         4. Return a JSON object with: { "course": "...", "unit": "...", "subtopic": "..." }
         5. If the request is ambiguous, pick the best fit (e.g. "equations" -> Algebra 1 Linear Equations).
-        6. IMPORTANT: Only return { "action": "custom", "equation": "..." } if the user explicitly wants to input their own problem OR provides a complete equation to solve (e.g., "Solve 2x+5=10"). DO NOT treat course prefixes like "IM-2" or topic keywords like "SOH-CAH-TOA" as custom problems.
+        6. IMPORTANT: Only return { "action": "custom", "equation": "..." } if the user explicitly wants to input their own problem OR provides a complete equation to solve (e.g., "Solve 2x+5=10"). DO NOT treat course prefixes like "IM-1", "IM-2" or topic keywords like "SOH-CAH-TOA" as custom problems.
         7. Common keywords that indicate curriculum requests (NOT custom problems):
-           - "IM-2 [topic]", "Integrated Math II [topic]"
+           - "IM-1 [topic]", "Integrated Math I [topic]" (Grade 9: sequences, linear functions, systems, coordinate geometry, statistics, quadratics)
+           - "IM-2 [topic]", "Integrated Math II [topic]" (Grade 10: triangle properties, similarity, right triangle trig, quadratics, complex numbers)
            - "Grade 8 [topic]", "Algebra 1 [topic]"
-           - Topic keywords: "triangle inequality", "dilations", "SOH-CAH-TOA", "quadratic", "complex numbers", etc.
+           - Topic keywords: "sequences", "transformations", "triangle inequality", "dilations", "SOH-CAH-TOA", "quadratic", "complex numbers", etc.
         8. If an equation is present in a custom problem request, put it in the "equation" field.
 
         Return ONLY valid JSON. Do not include markdown formatting.

@@ -316,3 +316,180 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] Multi-problem upload/queueing works
 - [ ] All modals open/close correctly
 - [ ] No regressions in existing functionality
+
+---
+
+## Integrated Math I (IM-1 / Grade 9) Curriculum (v3.12.0)
+
+### Magic Start Recognition
+- [ ] "IM-1 sequences" generates arithmetic or geometric sequence problem
+- [ ] "IM1 transformations" generates coordinate transformation problem
+- [ ] "IM 1 linear functions" generates slope/intercept problem
+- [ ] "Integrated Math I systems" generates system of equations
+- [ ] "Integrated Math 1 quadratic" generates quadratic problem
+
+### Unit 1: Sequences and Patterns
+- [ ] Magic Start: "IM-1 arithmetic sequence" generates nth term problem with a₁ and d given
+- [ ] Problem displays proper sequence notation: aₙ = a₁ + (n-1)d
+- [ ] Magic Start: "IM-1 geometric sequence" generates nth term problem with a₁ and r given
+- [ ] Geometric sequence uses notation: aₙ = a₁·r^(n-1)
+- [ ] Reference panel shows "Sequences" sheet with formulas
+- [ ] Problems use integer values and reasonable term positions (n = 5-12 for arithmetic, n = 3-6 for geometric)
+
+### Unit 2: Rigid Transformations and Congruence
+- [ ] Magic Start: "IM-1 translation" generates coordinate shift problem
+- [ ] Translation format: (x, y) → (x+a, y+b)
+- [ ] Magic Start: "IM-1 reflection" generates reflection problem (over x-axis or y-axis)
+- [ ] Reflection over x-axis: (x, y) → (x, -y)
+- [ ] Reflection over y-axis: (x, y) → (-x, y)
+- [ ] Magic Start: "IM-1 rotation" generates 90° counterclockwise rotation
+- [ ] Rotation format: (x, y) → (-y, x)
+- [ ] Magic Start: "IM-1 congruence" generates triangle congruence problem
+- [ ] Reference panel shows "Coordinate Geometry" sheet for transformations
+- [ ] Reference panel shows "Triangle Properties" sheet for congruence
+
+### Unit 3: Linear Functions
+- [ ] Magic Start: "IM-1 slope" generates slope calculation from two points
+- [ ] Slope formula displayed: m = (y₂-y₁)/(x₂-x₁)
+- [ ] Magic Start: "IM-1 slope-intercept" generates y = mx + b problem
+- [ ] Magic Start: "IM-1 equation from points" generates point-to-equation problem
+- [ ] Magic Start: "IM-1 horizontal line" or "vertical line" generates appropriate problem
+- [ ] Horizontal line: y = k format
+- [ ] Vertical line: x = h format
+- [ ] Reference panel shows "Linear Functions & Equations" sheet
+- [ ] Problems use integer slopes and y-intercepts
+
+### Unit 4: Linear Equations and Systems
+- [ ] Magic Start: "IM-1 multi-step equation" generates equation with variables on both sides
+- [ ] Magic Start: "IM-1 system by substitution" generates 2-equation system
+- [ ] Magic Start: "IM-1 system by elimination" generates 2-equation system
+- [ ] System problems provide two linear equations
+- [ ] Solutions are integer coordinate pairs
+- [ ] Reference panel shows "Systems of Equations" sheet
+- [ ] Reference panel shows "Linear Functions & Equations" for multi-step
+
+### Unit 5: Coordinate Geometry
+- [ ] Magic Start: "IM-1 distance formula" generates distance calculation problem
+- [ ] Distance formula displayed: d = √[(x₂-x₁)² + (y₂-y₁)²]
+- [ ] Magic Start: "IM-1 midpoint" generates midpoint problem
+- [ ] Midpoint formula displayed: M = ((x₁+x₂)/2, (y₁+y₂)/2)
+- [ ] Magic Start: "IM-1 coordinate transformations" generates transformation problem
+- [ ] Problems use integer coordinates
+- [ ] Reference panel shows "Coordinate Geometry" sheet
+
+### Unit 6: Two-Variable Statistics
+- [ ] Magic Start: "IM-1 scatter plot" generates scatter plot interpretation problem
+- [ ] Scatter plot includes 6-8 data points in visualContent
+- [ ] Magic Start: "IM-1 correlation" generates correlation strength/direction problem
+- [ ] Magic Start: "IM-1 two-way table" generates frequency table problem
+- [ ] Problems identify positive/negative/no association
+- [ ] Reference panel shows "Two-Variable Statistics" sheet
+
+### Unit 7: Quadratic Functions
+- [ ] Magic Start: "IM-1 graphing quadratics" generates parabola graphing problem
+- [ ] Magic Start: "IM-1 vertex form" generates vertex identification problem
+- [ ] Vertex form: a(x-h)² + k
+- [ ] Magic Start: "IM-1 factoring quadratics" generates factoring problem
+- [ ] Factoring format: x² + bx + c → (x-p)(x-q)
+- [ ] Magic Start: "IM-1 solving by factoring" generates solving problem
+- [ ] Solution format: x = p or x = q
+- [ ] Magic Start: "IM-1 quadratic formula" generates quadratic formula problem
+- [ ] Reference panel shows "Quadratic Functions" or "Quadratic Equations & Solving"
+- [ ] Problems use integer coefficients
+
+---
+
+## Integrated Math II (IM-2 / Grade 10) Curriculum (v3.11.0 / v3.12.0)
+
+### Magic Start Recognition (existing + new)
+- [ ] "IM-2 triangle angles" generates angle sum problem
+- [ ] "IM-2 angle relationships" generates complementary/supplementary/vertical angle problem
+- [ ] "IM-2 proportional reasoning" generates proportion solving problem
+- [ ] "IM-2 form conversion" generates standard↔vertex conversion problem
+
+### Unit 1: Convincing Arguments (v3.12.0 additions)
+- [ ] Magic Start: "IM-2 triangle angles" generates missing angle problem
+- [ ] Problem gives two angles, asks for third angle x
+- [ ] Solution uses angle sum theorem: angle1 + angle2 + x = 180°
+- [ ] Answer is a single angle value
+- [ ] Magic Start: "IM-2 complementary angles" generates complementary pair
+- [ ] Solution: 90° - given angle
+- [ ] Magic Start: "IM-2 supplementary angles" generates supplementary pair
+- [ ] Solution: 180° - given angle
+- [ ] Magic Start: "IM-2 vertical angles" generates vertical angle problem
+- [ ] Solution: vertical angles are equal
+- [ ] Reference panel shows "Triangle Properties" sheet
+
+### Unit 2: Similarity (v3.12.0 additions)
+- [ ] Magic Start: "IM-2 proportional reasoning" generates proportion problem
+- [ ] Format: a/b = c/x, solve for x
+- [ ] Solution uses cross-multiplication
+- [ ] Answer is an integer or simple fraction
+- [ ] Reference panel shows "Similarity & Dilations" sheet
+- [ ] Existing dilation and similar triangle problems still work
+
+### Unit 3: Right Triangle Trigonometry (existing)
+- [ ] Magic Start: "IM-2 special right triangles" works
+- [ ] 45-45-90 triangles use 1:1:√2 ratio
+- [ ] 30-60-90 triangles use 1:√3:2 ratio
+- [ ] Magic Start: "IM-2 SOH-CAH-TOA" works
+- [ ] Problems use 3-4-5, 5-12-13, or 8-15-17 triangles
+- [ ] Magic Start: "IM-2 inverse trig" works
+- [ ] Answers are angles in degrees (30°, 45°, 60°)
+- [ ] Reference panel shows "Right Triangle Trigonometry" sheet
+
+### Unit 4: Introduction to Quadratic Functions (v3.12.0 additions)
+- [ ] Magic Start: "IM-2 expand factored form" generates expansion problem
+- [ ] Format: a(x-p)(x-q) → ax² + bx + c
+- [ ] Magic Start: "IM-2 standard to vertex" generates conversion problem
+- [ ] Format: ax² + bx + c → a(x-h)² + k
+- [ ] Vertex form uses completing the square method
+- [ ] h = -b/(2a), k = c - b²/(4a)
+- [ ] Magic Start: "IM-2 vertex form" identifies vertex (h, k)
+- [ ] Reference panel shows "Quadratic Functions" sheet
+
+### Unit 5: Quadratic Equations (existing)
+- [ ] Magic Start: "IM-2 factor quadratics" works
+- [ ] Format: x² + bx + c → (x-p)(x-q)
+- [ ] Magic Start: "IM-2 solve by factoring" works
+- [ ] Solution: x = p or x = q
+- [ ] Magic Start: "IM-2 quadratic formula" works
+- [ ] Reference panel shows "Quadratic Equations & Solving" sheet
+
+### Unit 6: Complex Numbers (existing)
+- [ ] Magic Start: "IM-2 rational exponents" works
+- [ ] Problems use perfect powers: 4, 8, 9, 16, 25, 27, 64, 81
+- [ ] Exponents are fractions: 1/2, 1/3, 2/3, 3/2, etc.
+- [ ] Magic Start: "IM-2 complex addition" works
+- [ ] Format: (a+bi) + (c+di) = (real) + (imag)i
+- [ ] Magic Start: "IM-2 complex subtraction" works
+- [ ] Reference panel shows "Complex Numbers" sheet
+
+### Cross-Unit Integration
+- [ ] All IM-1 problems route to correct reference sheets
+- [ ] All IM-2 problems route to correct reference sheets
+- [ ] IM-1 problems labeled with "Integrated Math I" topic
+- [ ] IM-2 problems labeled with "Integrated Math II" topic
+- [ ] AI problem generation follows curriculum-specific guidelines
+- [ ] Proper difficulty level for Grade 9 (IM-1) vs Grade 10 (IM-2)
+- [ ] No emoji in generated problems or UI
+- [ ] Integer coefficients used where appropriate
+
+### Reference Panel Auto-Selection
+- [ ] IM-1 sequences → "Sequences" sheet
+- [ ] IM-1 linear → "Linear Functions & Equations" sheet
+- [ ] IM-1 systems → "Systems of Equations" sheet
+- [ ] IM-1 coordinate geometry → "Coordinate Geometry" sheet
+- [ ] IM-1 statistics → "Two-Variable Statistics" sheet
+- [ ] IM-1 quadratics → "Quadratic Functions" or "Quadratic Equations & Solving"
+- [ ] IM-2 triangles → "Triangle Properties" sheet
+- [ ] IM-2 similarity → "Similarity & Dilations" sheet
+- [ ] IM-2 trig → "Right Triangle Trigonometry" sheet
+- [ ] IM-2 quadratics → "Quadratic Functions" or "Quadratic Equations & Solving"
+- [ ] IM-2 complex → "Complex Numbers" sheet
+
+### Voice Command Integration
+- [ ] Voice: "IM-1 linear functions" routes correctly
+- [ ] Voice: "IM-2 triangle inequality" routes correctly
+- [ ] Voice recognizes course names: "Integrated Math I", "Integrated Math II"
+- [ ] Voice recognizes abbreviations: "IM-1", "IM-2"

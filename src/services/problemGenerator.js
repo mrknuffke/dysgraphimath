@@ -1914,6 +1914,194 @@ const generateInverseTrig = () => {
 };
 
 // ==========================================
+// COURSE: INTEGRATED MATH I (uses existing generators from Algebra 2 / Grade 8)
+// ==========================================
+
+const generateRigidTransformation = () => {
+    // Rigid transformations in coordinate plane
+    const x = randomInt(-5, 5);
+    const y = randomInt(-5, 5);
+    const transformType = randomChoice(['translation', 'reflection', 'rotation']);
+
+    if (transformType === 'translation') {
+        const dx = randomInt(-6, 6);
+        const dy = randomInt(-6, 6);
+        const newX = x + dx;
+        const newY = y + dy;
+
+        return {
+            id: `im1-transform-trans-${Date.now()}`,
+            topic: "Integrated Math I",
+            subtopic: "Translations",
+            type: "equation",
+            difficulty: "practice",
+            problemText: `Point (${x}, ${y}) is translated by (${dx}, ${dy}). Find the new coordinates.`,
+            initialEquation: `(${newX}, ${newY})`,
+            solution: `(${newX}, ${newY})`
+        };
+    } else if (transformType === 'reflection') {
+        const axis = randomChoice(['x-axis', 'y-axis']);
+        const newX = axis === 'y-axis' ? -x : x;
+        const newY = axis === 'x-axis' ? -y : y;
+
+        return {
+            id: `im1-transform-refl-${Date.now()}`,
+            topic: "Integrated Math I",
+            subtopic: "Reflections",
+            type: "equation",
+            difficulty: "practice",
+            problemText: `Point (${x}, ${y}) is reflected over the ${axis}. Find the new coordinates.`,
+            initialEquation: `(${newX}, ${newY})`,
+            solution: `(${newX}, ${newY})`
+        };
+    } else {
+        // 90° rotation around origin
+        const newX = -y;
+        const newY = x;
+
+        return {
+            id: `im1-transform-rot-${Date.now()}`,
+            topic: "Integrated Math I",
+            subtopic: "Rotations",
+            type: "equation",
+            difficulty: "practice",
+            problemText: `Point (${x}, ${y}) is rotated 90° counterclockwise around the origin. Find the new coordinates.`,
+            initialEquation: `(${newX}, ${newY})`,
+            solution: `(${newX}, ${newY})`
+        };
+    }
+};
+
+// ==========================================
+// ADDITIONAL IM-2 GENERATORS
+// ==========================================
+
+const generateTriangleAngles = () => {
+    // Find missing angle in triangle (angle sum = 180°)
+    const angle1 = randomInt(30, 80);
+    const angle2 = randomInt(30, 100);
+    const angle3 = 180 - angle1 - angle2;
+
+    // Ensure valid triangle
+    if (angle3 <= 0 || angle3 >= 180) {
+        return generateTriangleAngles(); // Retry
+    }
+
+    return {
+        id: `im2-tri-angles-${Date.now()}`,
+        topic: "Integrated Math II",
+        subtopic: "Triangle Angles",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `A triangle has angles measuring ${angle1}° and ${angle2}°. Find the measure of the third angle x.`,
+        initialEquation: `x = ${angle3}°`,
+        solution: angle3
+    };
+};
+
+const generateAngleRelationships = () => {
+    // Supplementary, complementary, or vertical angles
+    const type = randomChoice(['complementary', 'supplementary', 'vertical']);
+
+    if (type === 'complementary') {
+        const angle1 = randomInt(20, 70);
+        const angle2 = 90 - angle1;
+
+        return {
+            id: `im2-angle-comp-${Date.now()}`,
+            topic: "Integrated Math II",
+            subtopic: "Angle Relationships",
+            type: "equation",
+            difficulty: "practice",
+            problemText: `Two angles are complementary. If one angle measures ${angle1}°, find the measure of the other angle x.`,
+            initialEquation: `x = ${angle2}°`,
+            solution: angle2
+        };
+    } else if (type === 'supplementary') {
+        const angle1 = randomInt(60, 140);
+        const angle2 = 180 - angle1;
+
+        return {
+            id: `im2-angle-supp-${Date.now()}`,
+            topic: "Integrated Math II",
+            subtopic: "Angle Relationships",
+            type: "equation",
+            difficulty: "practice",
+            problemText: `Two angles are supplementary. If one angle measures ${angle1}°, find the measure of the other angle x.`,
+            initialEquation: `x = ${angle2}°`,
+            solution: angle2
+        };
+    } else {
+        // Vertical angles are equal
+        const angle = randomInt(40, 140);
+
+        return {
+            id: `im2-angle-vert-${Date.now()}`,
+            topic: "Integrated Math II",
+            subtopic: "Angle Relationships",
+            type: "equation",
+            difficulty: "practice",
+            problemText: `Two angles are vertical angles. If one angle measures ${angle}°, find the measure of the vertical angle x.`,
+            initialEquation: `x = ${angle}°`,
+            solution: angle
+        };
+    }
+};
+
+const generateProportionalReasoning = () => {
+    // Proportional relationships and cross-multiplication
+    const a = randomInt(2, 12);
+    const b = randomInt(2, 15);
+    const k = randomInt(2, 6);
+    const c = a * k;
+    const x = b * k;
+
+    return {
+        id: `im2-proportion-${Date.now()}`,
+        topic: "Integrated Math II",
+        subtopic: "Proportional Reasoning",
+        type: "equation",
+        difficulty: "practice",
+        problemText: `If ${a}/${b} = ${c}/x, find x.`,
+        initialEquation: `x = ${x}`,
+        solution: x
+    };
+};
+
+const generateQuadraticStandardToVertex = () => {
+    // Convert ax² + bx + c to a(x - h)² + k
+    // Using h = -b/(2a), k = c - b²/(4a)
+    const a = randomChoice([1, -1, 2, -2]);
+    const h = randomInt(-4, 4);
+    const k = randomInt(-6, 6);
+
+    // Start from vertex form: a(x - h)² + k
+    // Expand to: ax² - 2ahx + ah² + k
+    const b = -2 * a * h;
+    const c = a * h * h + k;
+
+    const aStr = a === 1 ? '' : a === -1 ? '-' : a.toString();
+    const bStr = b === 0 ? '' : b > 0 ? ` + ${b}x` : ` - ${Math.abs(b)}x`;
+    const cStr = c === 0 ? '' : c > 0 ? ` + ${c}` : ` - ${Math.abs(c)}`;
+
+    const hSign = h < 0 ? '+' : '-';
+    const hAbs = Math.abs(h);
+    const kSign = k < 0 ? '-' : '+';
+    const kAbs = Math.abs(k);
+
+    return {
+        id: `im2-std-to-vtx-${Date.now()}`,
+        topic: "Integrated Math II",
+        subtopic: "Form Conversions",
+        type: "equation",
+        difficulty: "challenge",
+        problemText: `Convert to vertex form: ${aStr}x²${bStr}${cStr}`,
+        initialEquation: `${aStr}(x ${hSign} ${hAbs})² ${kSign} ${kAbs}`,
+        solution: `${aStr}(x ${hSign} ${hAbs})² ${kSign} ${kAbs}`
+    };
+};
+
+// ==========================================
 // MAIN GENERATOR
 // ==========================================
 
@@ -2040,13 +2228,70 @@ export const generateProblem = (course, unit, subtopic) => {
         return generateQuadraticFactor();
     }
 
+    // INTEGRATED MATH I
+    if (course === "Integrated Math I") {
+        // Unit 1: Sequences and Patterns
+        if (subtopic?.includes("Arithmetic Sequence")) return generateArithmeticSequence();
+        if (subtopic?.includes("Geometric Sequence")) return generateGeometricSequence();
+        if (subtopic?.includes("Sequence")) return generateArithmeticSequence(); // Default to arithmetic
+
+        // Unit 2: Rigid Transformations and Congruence
+        if (subtopic?.includes("Rotation")) return generateRigidTransformation();
+        if (subtopic?.includes("Reflection")) return generateRigidTransformation();
+        if (subtopic?.includes("Translation")) return generateRigidTransformation();
+        if (subtopic?.includes("Transform")) return generateRigidTransformation();
+        if (subtopic?.includes("Congruence")) return generateTriangleCongruence();
+
+        // Unit 3: Linear Functions
+        if (subtopic?.includes("Slope-Intercept")) return generateSlopeIntercept();
+        if (subtopic?.includes("Two Points") || subtopic?.includes("Equation from")) return generateEquationFromPoints();
+        if (subtopic?.includes("Horizontal") || subtopic?.includes("Vertical")) return generateHorizVertLine();
+        if (subtopic?.includes("Slope")) return generateSlope();
+        if (subtopic?.includes("Linear")) return generateSlopeIntercept();
+
+        // Unit 4: Linear Equations and Systems
+        if (subtopic?.includes("Multi-Step")) return generateLinearEquationSolve();
+        if (subtopic?.includes("Variables on Both")) return generateVariablesBothSides();
+        if (subtopic?.includes("Substitution")) return generateSystemSubstitution();
+        if (subtopic?.includes("Elimination")) return generateSystemElimination();
+        if (subtopic?.includes("Graphing") && subtopic?.includes("System")) return generateSystemGraphing();
+        if (subtopic?.includes("System")) return generateSystemSubstitution();
+        if (subtopic?.includes("Equation")) return generateLinearEquationSolve();
+
+        // Unit 5: Coordinate Geometry
+        if (subtopic?.includes("Distance")) return generateDistance();
+        if (subtopic?.includes("Midpoint")) return generateMidpoint();
+        if (subtopic?.includes("Transform")) return generateRigidTransformation();
+        if (subtopic?.includes("Proof")) return generateDistance(); // Placeholder for coordinate proofs
+
+        // Unit 6: Two-Variable Statistics
+        if (subtopic?.includes("Scatter")) return generateScatterPlotInterpret();
+        if (subtopic?.includes("Line of Best Fit")) return generateScatterPlotInterpret();
+        if (subtopic?.includes("Correlation")) return generateCorrelation();
+        if (subtopic?.includes("Two-Way")) return generateTwoWayTable();
+        if (subtopic?.includes("Bivariate")) return generateCorrelation();
+
+        // Unit 7: Quadratic Functions
+        if (subtopic?.includes("Graphing")) return generateQuadraticIntro();
+        if (subtopic?.includes("Vertex")) return generateQuadraticVertex();
+        if (subtopic?.includes("Solving by Factoring")) return generateSolveByFactoring();
+        if (subtopic?.includes("Factor")) return generateQuadraticFactorSimple();
+        if (subtopic?.includes("Quadratic Formula")) return generateQuadraticFactor();
+        if (subtopic?.includes("Quadratic")) return generateQuadraticIntro();
+
+        return generateSlopeIntercept(); // Default fallback
+    }
+
     // INTEGRATED MATH II
     if (course === "Integrated Math II") {
         // Unit 1: Convincing Arguments
         if (subtopic?.includes("Triangle Inequality")) return generateTriangleInequality();
+        if (subtopic?.includes("Triangle Angles")) return generateTriangleAngles();
+        if (subtopic?.includes("Angle Relationships")) return generateAngleRelationships();
         if (subtopic?.includes("Triangle") || subtopic?.includes("Congruence") || subtopic?.includes("Proof")) return generateTriangleCongruence();
 
         // Unit 2: Similarity
+        if (subtopic?.includes("Proportional Reasoning")) return generateProportionalReasoning();
         if (subtopic?.includes("Dilation") || subtopic?.includes("Scale")) return generateDilation();
         if (subtopic?.includes("Similar")) return generateSimilarTriangles();
 
@@ -2056,6 +2301,7 @@ export const generateProblem = (course, unit, subtopic) => {
         if (subtopic?.includes("SOH") || subtopic?.includes("Trig") || subtopic?.includes("sin") || subtopic?.includes("cos") || subtopic?.includes("tan")) return generateTrigBasic();
 
         // Unit 4: Introduction to Quadratic Functions
+        if (subtopic?.includes("Form Conversion") && subtopic?.includes("Vertex")) return generateQuadraticStandardToVertex();
         if (subtopic?.includes("Expand") || subtopic?.includes("Form Conversion")) return generateQuadraticExpand();
         if (subtopic?.includes("Vertex Form")) return generateQuadraticVertex();
         if (subtopic?.includes("Graphing")) return generateQuadraticIntro();
@@ -2175,6 +2421,55 @@ const manualUnitMappings = {
         "Unit 6: Trigonometric Functions": ["Unit Circle Values"],
         "Unit 7: Statistical Inferences": ["Normal Distribution", "Empirical Rule"],
         "Unit 8: Putting it All Together": ["Factoring Quadratics", "Logarithms Intro", "Unit Circle Values"]
+    },
+    "Integrated Math I": {
+        "Unit 1: Sequences and Patterns": [
+            "Arithmetic Sequences",
+            "Geometric Sequences",
+            "Linear Patterns",
+            "Sequence Notation"
+        ],
+        "Unit 2: Rigid Transformations and Congruence": [
+            "Transformations",
+            "Rotations",
+            "Reflections",
+            "Translations",
+            "Triangle Congruence"
+        ],
+        "Unit 3: Linear Functions": [
+            "Slope",
+            "Slope-Intercept Form",
+            "Equation from Two Points",
+            "Horizontal & Vertical Lines",
+            "Comparing Linear Functions"
+        ],
+        "Unit 4: Linear Equations and Systems": [
+            "Multi-Step Equations",
+            "Variables on Both Sides",
+            "System by Substitution",
+            "System by Elimination",
+            "System by Graphing"
+        ],
+        "Unit 5: Coordinate Geometry": [
+            "Distance Formula",
+            "Midpoint Formula",
+            "Transformations on the Plane",
+            "Coordinate Proofs"
+        ],
+        "Unit 6: Two-Variable Statistics": [
+            "Scatter Plots",
+            "Line of Best Fit",
+            "Correlation",
+            "Bivariate Data",
+            "Two-Way Tables"
+        ],
+        "Unit 7: Quadratic Functions": [
+            "Graphing Quadratics",
+            "Vertex Form",
+            "Factoring Quadratics",
+            "Solving by Factoring",
+            "Quadratic Formula"
+        ]
     },
     "Integrated Math II": {
         "Unit 1: Convincing Arguments": [

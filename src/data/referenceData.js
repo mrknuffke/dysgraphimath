@@ -131,6 +131,67 @@ export const referenceData = {
             { label: "Rational Exponents", value: "a^(m/n) = (ⁿ√a)^m = ⁿ√(a^m)" },
             { label: "Example", value: "8^(2/3) = (³√8)² = 2² = 4" }
         ]
+    },
+    "Sequences": {
+        title: "Arithmetic & Geometric Sequences",
+        content: [
+            { label: "Arithmetic Sequence", value: "a, a+d, a+2d, a+3d, ...  (constant difference d)" },
+            { label: "Arithmetic nth Term", value: "aₙ = a₁ + (n-1)d  where a₁ is first term, d is common difference" },
+            { label: "Geometric Sequence", value: "a, ar, ar², ar³, ...  (constant ratio r)" },
+            { label: "Geometric nth Term", value: "aₙ = a₁ × r^(n-1)  where a₁ is first term, r is common ratio" },
+            { label: "Finding d", value: "d = a₂ - a₁  (difference between consecutive terms)" },
+            { label: "Finding r", value: "r = a₂/a₁  (ratio of consecutive terms)" }
+        ]
+    },
+    "Linear Functions & Equations": {
+        title: "Linear Functions & Equations",
+        content: [
+            { label: "Slope-Intercept Form", value: "y = mx + b  where m is slope, b is y-intercept" },
+            { label: "Slope Formula", value: "m = (y₂ - y₁)/(x₂ - x₁)  (rise over run)" },
+            { label: "Point-Slope Form", value: "y - y₁ = m(x - x₁)" },
+            { label: "Standard Form", value: "Ax + By = C" },
+            { label: "Horizontal Line", value: "y = k  (slope = 0)" },
+            { label: "Vertical Line", value: "x = h  (undefined slope)" },
+            { label: "Solving Multi-Step", value: "Distribute → Combine like terms → Isolate variable" },
+            { label: "Variables on Both Sides", value: "Move variables to one side, constants to the other" }
+        ]
+    },
+    "Systems of Equations": {
+        title: "Systems of Linear Equations",
+        content: [
+            { label: "Substitution Method", value: "Solve one equation for a variable, substitute into other equation" },
+            { label: "Elimination Method", value: "Add or subtract equations to eliminate one variable" },
+            { label: "Graphing Method", value: "Graph both lines, solution is intersection point" },
+            { label: "One Solution", value: "Lines intersect at one point (different slopes)" },
+            { label: "No Solution", value: "Lines are parallel (same slope, different y-intercepts)" },
+            { label: "Infinite Solutions", value: "Lines are identical (same slope, same y-intercept)" }
+        ]
+    },
+    "Coordinate Geometry": {
+        title: "Coordinate Geometry",
+        content: [
+            { label: "Distance Formula", value: "d = √[(x₂-x₁)² + (y₂-y₁)²]" },
+            { label: "Midpoint Formula", value: "M = ((x₁+x₂)/2, (y₁+y₂)/2)" },
+            { label: "Translation", value: "(x, y) → (x+a, y+b)  shifts right a, up b" },
+            { label: "Reflection over x-axis", value: "(x, y) → (x, -y)" },
+            { label: "Reflection over y-axis", value: "(x, y) → (-x, y)" },
+            { label: "90° Rotation (CCW)", value: "(x, y) → (-y, x)  around origin" },
+            { label: "180° Rotation", value: "(x, y) → (-x, -y)  around origin" }
+        ]
+    },
+    "Two-Variable Statistics": {
+        title: "Two-Variable Statistics",
+        content: [
+            { label: "Scatter Plot", value: "Graph of ordered pairs (x, y) showing relationship" },
+            { label: "Positive Association", value: "As x increases, y tends to increase" },
+            { label: "Negative Association", value: "As x increases, y tends to decrease" },
+            { label: "No Association", value: "No clear pattern between x and y" },
+            { label: "Line of Best Fit", value: "Line that best approximates the linear relationship in data" },
+            { label: "Correlation", value: "Strength and direction of linear relationship (-1 to 1)" },
+            { label: "Strong Correlation", value: "Points cluster tightly around line (|r| close to 1)" },
+            { label: "Weak Correlation", value: "Points scattered loosely (|r| close to 0)" },
+            { label: "Outlier", value: "Data point that doesn't fit the general pattern" }
+        ]
     }
 };
 
@@ -147,6 +208,34 @@ export const getReferencesForProblem = (problem) => {
     // Fuzzy match logic (case-insensitive)
     const topicLower = topic.toLowerCase();
     const subtopicLower = subtopic.toLowerCase();
+
+    // IM-1 specific routing
+    if (topicLower.includes("integrated math i") && !topicLower.includes("integrated math ii")) {
+        if (subtopicLower.includes("arithmetic sequence") || subtopicLower.includes("geometric sequence") || subtopicLower.includes("sequence")) {
+            return referenceData["Sequences"];
+        }
+        if (subtopicLower.includes("slope") || subtopicLower.includes("intercept") || subtopicLower.includes("linear") && subtopicLower.includes("function")) {
+            return referenceData["Linear Functions & Equations"];
+        }
+        if (subtopicLower.includes("system") || subtopicLower.includes("substitution") || subtopicLower.includes("elimination")) {
+            return referenceData["Systems of Equations"];
+        }
+        if (subtopicLower.includes("distance") || subtopicLower.includes("midpoint") || subtopicLower.includes("transform") || subtopicLower.includes("rotation") || subtopicLower.includes("reflection") || subtopicLower.includes("translation")) {
+            return referenceData["Coordinate Geometry"];
+        }
+        if (subtopicLower.includes("scatter") || subtopicLower.includes("correlation") || subtopicLower.includes("bivariate") || subtopicLower.includes("two-way") || subtopicLower.includes("line of best fit")) {
+            return referenceData["Two-Variable Statistics"];
+        }
+        if (subtopicLower.includes("quadratic")) {
+            if (subtopicLower.includes("solving") || subtopicLower.includes("factor") || subtopicLower.includes("formula")) {
+                return referenceData["Quadratic Equations & Solving"];
+            }
+            return referenceData["Quadratic Functions"];
+        }
+        if (subtopicLower.includes("congruence") || subtopicLower.includes("triangle")) {
+            return referenceData["Triangle Properties"];
+        }
+    }
 
     if (topicLower.includes("integrated math ii") || topicLower.includes("im-2") || topicLower.includes("im2") || topicLower.includes("im 2")) {
         // IM-2 specific topics

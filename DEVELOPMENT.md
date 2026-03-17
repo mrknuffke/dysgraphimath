@@ -205,11 +205,19 @@ Problems can include `visualContent` array with tables, diagrams, and images tha
 - **Grade 8 Unit 5 (Functions & Volume):** Function definition, function evaluation, linear vs. non-linear, volume of cylinders and cones. (8.F.A.1, 8.F.A.2, 8.G.C.9)
 - **Grade 8 Unit 6 (Associations in Data):** Scatter plot interpretation, line of best fit, slope of fitted line, two-way tables, bivariate data analysis. (8.SP.A.1–A.4)
 - **Grade 8 Unit 7 (Exponents & Scientific Notation):** All 9 subtopics covering exponent rules and scientific notation operations. (8.EE.A.1, 8.EE.A.3, 8.EE.A.4)
-- **Integrated Math II:** 6-unit integrated course combining geometry and algebra topics:
-  - Unit 1: Triangle inequality, congruence theorems, geometric proofs
-  - Unit 2: Dilations, scale factors, similar triangles
-  - Unit 3: Special right triangles, trigonometric ratios, inverse trig
-  - Unit 4: Quadratic function forms and graphing
+- **Integrated Math I (IM-1):** 7-unit Grade 9 course integrating algebra, geometry, and statistics (v3.12.0):
+  - Unit 1: Sequences (arithmetic, geometric)
+  - Unit 2: Rigid transformations (translations, rotations, reflections), triangle congruence
+  - Unit 3: Linear functions (slope, slope-intercept form, equations from points)
+  - Unit 4: Linear equations and systems (multi-step, substitution, elimination)
+  - Unit 5: Coordinate geometry (distance, midpoint, transformations)
+  - Unit 6: Two-variable statistics (scatter plots, correlation, bivariate data)
+  - Unit 7: Quadratic functions (graphing, vertex form, factoring, solving)
+- **Integrated Math II (IM-2):** 6-unit Grade 10 course combining geometry and algebra (v3.11.0 / v3.12.0):
+  - Unit 1: Triangle angles/relationships, triangle inequality, congruence theorems
+  - Unit 2: Dilations, scale factors, similar triangles, proportional reasoning
+  - Unit 3: Special right triangles, trigonometric ratios (SOH-CAH-TOA), inverse trig
+  - Unit 4: Quadratic functions (standard/factored/vertex form conversions)
   - Unit 5: Factoring and solving quadratic equations
   - Unit 6: Rational exponents and complex number arithmetic
 - **Algebra 1, Geometry, Algebra 2:** Core standard topics.
