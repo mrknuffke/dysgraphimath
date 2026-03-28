@@ -44,6 +44,7 @@ src/
 │   ├── CompletionModal/     # Mode 2: session end + PDF export
 │   ├── SettingsModal/       # Mode 2: visual accessibility settings
 │   ├── AboutModal/          # Shared: about page with per-mode user guides
+│   ├── DesmosPanel/         # Shared: side-by-side Desmos calculator (scientific + graphing)
 │   └── ErrorBoundary/       # Shared: React error boundary
 ├── services/
 │   ├── geminiProxy.js       # Client-side adapter: calls /api/gemini instead of Google SDK
@@ -68,7 +69,7 @@ src/
 ## Key Patterns
 
 **State Architecture (v3.9.1+):**
-- **App-level state** (in App.jsx): `activeMode`, `visualSettings`, `showSettings`, `showAbout`
+- **App-level state** (in App.jsx): `activeMode`, `visualSettings`, `showSettings`, `showAbout`, `showDesmos`, `desmosType`
 - **Solver state** (in `useSolverState` hook): All solver-specific state and handlers
   - Problem management: `currentProblem`, `problemQueue`, `sessionProblems`, `problemHistory`
   - Solver state: `steps`, `redoStack`, `currentEquation`, `isSolved`, `viewMode`

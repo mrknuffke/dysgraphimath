@@ -36,6 +36,9 @@
 - **Camera Capture**: Dedicated "Take Photo" button for mobile/iPad camera access
 - **Export Options**: Student name and topic/title prompt before PDF generation, shown in document headers
 
+### Tools
+- **Desmos Calculator Panel**: Side-by-side panel with Scientific and Graphing calculator options via iframe embed. Available in Clean Up, Solve, and Think Out Loud modes (not Grid Paper). Toggle via "Calc" header button. Calculator type preference persisted to localStorage. Hidden on small screens (<768px).
+
 ### Accessibility
 - **OpenDyslexic Font**: CDN-loaded, togglable via Visual Settings
 - **Line Height Control**: Adjustable via range slider

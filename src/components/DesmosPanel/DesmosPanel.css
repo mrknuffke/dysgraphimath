@@ -1,0 +1,105 @@
+.desmos-panel {
+  width: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  height: 100%;
+  overflow: hidden;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.desmos-panel.open {
+  width: 420px;
+  min-width: 320px;
+  max-width: 50vw;
+}
+
+.desmos-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  flex-shrink: 0;
+}
+
+.desmos-type-toggle {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.desmos-type-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.desmos-type-btn.active {
+  background: var(--accent-primary);
+  color: white;
+  border-color: var(--accent-primary);
+}
+
+.desmos-type-btn:hover:not(.active) {
+  background: var(--bg-tertiary, var(--bg-card));
+  color: var(--text-primary);
+}
+
+.desmos-close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  padding: 0.3rem;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.desmos-close-btn:hover {
+  background: var(--bg-tertiary, var(--bg-card));
+  color: var(--text-primary);
+}
+
+.desmos-iframe-container {
+  flex: 1;
+  position: relative;
+}
+
+.desmos-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: white;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Responsive: hide on narrow screens */
+@media (max-width: 768px) {
+  .desmos-panel {
+    display: none;
+  }
+}
+
+/* Tablet: smaller panel */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .desmos-panel.open {
+    width: 340px;
+    min-width: 280px;
+  }
+}

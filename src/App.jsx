@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Moon, Sun, PlusCircle, Type, BookOpen, ArrowLeft, GraduationCap } from 'lucide-react'
+import { Moon, Sun, PlusCircle, Type, BookOpen, ArrowLeft, GraduationCap, Calculator } from 'lucide-react'
 import ProblemDisplay from './components/ProblemDisplay/ProblemDisplay'
 import StepsDisplay from './components/StepsDisplay/StepsDisplay'
 import OperationPanel from "./components/OperationPanel/OperationPanel";
@@ -34,6 +34,7 @@ import OfflineIndicator from './components/OfflineIndicator/OfflineIndicator'
 import ResumeSessionModal from './components/ResumeSessionModal/ResumeSessionModal'
 import TutorModal from './components/Tutor/TutorModal'
 import ThinkOutLoud from './components/ThinkOutLoud/ThinkOutLoud'
+import DesmosPanel from './components/DesmosPanel/DesmosPanel'
 import { Analytics } from '@vercel/analytics/react'
 
 
@@ -42,6 +43,8 @@ function App() {
   const [activeMode, setActiveMode] = useState(null); // null | 'cleanup' | 'solver' | 'grid'
   const [showSettings, setShowSettings] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
+  const [showDesmos, setShowDesmos] = useState(false);
+  const [desmosType, setDesmosType] = useState(() => localStorage.getItem('desmosType') || 'scientific');
   const [visualSettings, setVisualSettings] = useState({
     useDyslexicFont: false,
     lineHeight: 1.5,
@@ -85,6 +88,18 @@ function App() {
     document.body.classList.toggle('no-syntax', !visualSettings.syntaxHighlighting);
   }, [visualSettings]);
 
+  // Persist Desmos calculator type preference
+  useEffect(() => {
+    localStorage.setItem('desmosType', desmosType);
+  }, [desmosType]);
+
+  // Auto-close Desmos when switching to grid mode or landing page
+  useEffect(() => {
+    if (activeMode === null || activeMode === 'grid') {
+      setShowDesmos(false);
+    }
+  }, [activeMode]);
+
   // Auto-show session setup when entering solver mode (not during active AI loading)
   useEffect(() => {
     if (activeMode === 'solver' && !solver.currentProblem && !solver.showSessionSetup && !solver.isProcessing) {
@@ -121,14 +136,18 @@ function App() {
                 {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
               </button>
               <button className="nav-btn" onClick={() => setShowSettings(true)} title="Readability Settings"><Type size={16} /></button>
+              <button className={`nav-btn desmos-toggle-btn ${showDesmos ? 'active' : ''}`} onClick={() => setShowDesmos(prev => !prev)} title="Calculator"><Calculator size={16} /> Calc</button>
               <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
                 <ArrowLeft size={16} /> Home
               </button>
             </div>
           </header>
-          <main className="main-content-centered">
-            <CleanupMode studentName={solver.studentName} isOnline={isOnline} />
-          </main>
+          <div className="content-with-desmos">
+            <main className="main-content-centered">
+              <CleanupMode studentName={solver.studentName} isOnline={isOnline} />
+            </main>
+            <DesmosPanel isOpen={showDesmos} desmosType={desmosType} onTypeChange={setDesmosType} onClose={() => setShowDesmos(false)} />
+          </div>
         </>
       ) : activeMode === 'grid' ? (
         /* ===== Mode 3: Grid Paper ===== */
@@ -164,14 +183,18 @@ function App() {
               <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
                 {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
               </button>
+              <button className={`nav-btn desmos-toggle-btn ${showDesmos ? 'active' : ''}`} onClick={() => setShowDesmos(prev => !prev)} title="Calculator"><Calculator size={16} /> Calc</button>
               <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
                 <ArrowLeft size={16} /> Home
               </button>
             </div>
           </header>
-          <main className="main-content-centered">
-            <ThinkOutLoud studentName={solver.studentName} isOnline={isOnline} />
-          </main>
+          <div className="content-with-desmos">
+            <main className="main-content-centered">
+              <ThinkOutLoud studentName={solver.studentName} isOnline={isOnline} />
+            </main>
+            <DesmosPanel isOpen={showDesmos} desmosType={desmosType} onTypeChange={setDesmosType} onClose={() => setShowDesmos(false)} />
+          </div>
         </>
       ) : (
         /* ===== Mode 2: Solve Step-by-Step (existing solver) ===== */
@@ -200,6 +223,7 @@ function App() {
               }}><PlusCircle size={16} /> New Problem</button>
               <button className="nav-btn" onClick={() => solver.setShowRefPanel(true)} title="Formula Sheet"><BookOpen size={16} /> Ref</button>
               <button className="nav-btn" onClick={() => solver.setShowTutor(true)} title="AI Math Tutor"><GraduationCap size={16} /> Tutor</button>
+              <button className={`nav-btn desmos-toggle-btn ${showDesmos ? 'active' : ''}`} onClick={() => setShowDesmos(prev => !prev)} title="Calculator"><Calculator size={16} /> Calc</button>
               <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
                 <ArrowLeft size={16} /> Home
               </button>
@@ -233,6 +257,7 @@ function App() {
             />
           )}
 
+          <div className="content-with-desmos">
           <main className="main-content-centered">
             {solver.currentProblem ? (
               <div className="workspace">
@@ -356,6 +381,8 @@ function App() {
               </div>
             )}
           </main>
+          <DesmosPanel isOpen={showDesmos} desmosType={desmosType} onTypeChange={setDesmosType} onClose={() => setShowDesmos(false)} />
+          </div>
 
           {solver.showOperationPanel && (
             <OperationPanel

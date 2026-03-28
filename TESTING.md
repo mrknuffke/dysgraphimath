@@ -7,7 +7,7 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 ## Landing Page
 
 - [ ] App loads at `/` without errors
-- [ ] Three mode cards display: Clean Up My Work, Solve Step-by-Step, Grid Paper
+- [ ] Four mode cards display: Clean Up My Work, Solve Step-by-Step, Grid Paper, Think Out Loud
 - [ ] Student name input saves to localStorage and persists across refreshes
 - [ ] Dark mode toggle works and persists
 - [ ] About modal opens and shows per-mode user guides
@@ -225,6 +225,55 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] PDF has one problem per page with grid work space below
 - [ ] Student name and topic appear in each page header
 - [ ] "Start Over" clears extracted problems
+
+## Desmos Calculator Panel (v3.13.0)
+
+### Toggle Button Visibility
+- [ ] Landing page: no "Calc" button visible
+- [ ] Cleanup mode: "Calc" button present in header controls
+- [ ] Solver mode: "Calc" button present in header controls
+- [ ] Think Out Loud mode: "Calc" button present in header controls
+- [ ] Grid Paper mode: no "Calc" button visible
+
+### Panel Open/Close
+- [ ] Click "Calc" button -- Desmos panel slides open to the right of workspace
+- [ ] Main content shrinks to accommodate panel (side-by-side layout)
+- [ ] Click "Calc" button again -- panel closes, main content expands back
+- [ ] Click X button inside panel header -- panel closes
+- [ ] "Calc" button shows active state (accent color) when panel is open
+
+### Calculator Types
+- [ ] Panel opens with Scientific Calculator by default (first use)
+- [ ] "Scientific" toggle button highlighted when scientific calculator is active
+- [ ] Click "Graphing" toggle -- graphing calculator appears
+- [ ] "Graphing" toggle button highlighted when graphing calculator is active
+- [ ] Switch back to "Scientific" -- previous scientific calculator state preserved
+- [ ] Switch back to "Graphing" -- previous graphing calculator state preserved
+- [ ] Calculator type preference persists across page refreshes (localStorage)
+
+### Calculator Functionality
+- [ ] Scientific calculator loads fully and is interactive
+- [ ] Graphing calculator loads fully and is interactive
+- [ ] Can type expressions and get results in scientific calculator
+- [ ] Can graph equations in graphing calculator
+- [ ] Clipboard operations work within calculator (copy/paste)
+
+### Layout and Responsiveness
+- [ ] Panel does not overlap or hide the main content
+- [ ] Panel width is approximately 420px on desktop
+- [ ] Panel width reduces to ~340px on tablets (769-1024px)
+- [ ] Panel and toggle button hidden on screens below 768px
+- [ ] Dark mode: panel header adapts to dark theme, iframe stays light (expected)
+- [ ] Panel does not appear in print output
+
+### Cross-Mode Behavior
+- [ ] Open panel in Solver, switch to Cleanup -- panel stays open
+- [ ] Open panel in Cleanup, switch to Think Out Loud -- panel stays open
+- [ ] Open panel in any mode, switch to Grid Paper -- panel auto-closes
+- [ ] Open panel in any mode, go to landing page -- panel auto-closes
+- [ ] Return to a mode after auto-close -- panel stays closed (user must re-open)
+
+---
 
 ## Visual Settings (Mode 2)
 

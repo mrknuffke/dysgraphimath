@@ -210,7 +210,9 @@ button:focus-visible {
   .operation-panel-overlay,
   button:not(.print-keep),
   .toast-container,
-  .offline-banner {
+  .offline-banner,
+  .desmos-panel,
+  .desmos-toggle-btn {
     display: none !important;
   }
 

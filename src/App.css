@@ -156,6 +156,32 @@
   box-sizing: border-box;
 }
 
+/* Desmos side-by-side layout */
+.content-with-desmos {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.content-with-desmos .main-content-centered {
+  flex: 1;
+  min-width: 0;
+}
+
+.desmos-toggle-btn.active {
+  background: var(--accent-primary);
+  color: white;
+  border-color: var(--accent-primary);
+}
+
+@media (max-width: 768px) {
+  .desmos-toggle-btn {
+    display: none;
+  }
+}
+
 .workspace {
   width: 100%;
   display: flex;

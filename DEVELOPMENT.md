@@ -47,6 +47,7 @@ The app uses a single-page conditional rendering approach (no router):
 - `activeMode` — current mode or null for landing page
 - `visualSettings` — font, line height, syntax highlighting, background style (app-wide)
 - `showSettings` / `showAbout` — app-level modal visibility
+- `showDesmos` / `desmosType` — Desmos calculator panel visibility and type ('scientific' | 'graphing')
 
 **Solver state** (managed via `useSolverState` hook):
 - `currentProblem` / `problemQueue` — solver mode active problem and queue
@@ -114,6 +115,7 @@ Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live referen
 - Accent color: `#7c3aed` (purple) throughout component and ModeSelector card
 
 ### Shared
+- **`DesmosPanel`** — Side panel embedding Desmos scientific and graphing calculators via iframe. Toggle between types with header buttons. Available in cleanup, solver, and thinkout modes (not grid). Uses side-by-side layout with `content-with-desmos` flex wrapper. Calculator type preference persisted to localStorage.
 - **`ExportOptionsModal`** — Pre-export prompt for student name and topic/title, used by all PDF export flows
 - **`AboutModal`** — About page with per-mode user guides (clickable), dysgraphia explainer view ("What is dysgraphia?" with misconceptions + external links), beta notice, contact/ko-fi links
 - **`ErrorBoundary`** — Catches React errors gracefully

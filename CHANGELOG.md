@@ -1,5 +1,37 @@
 # Changelog
 
+## [3.13.0] - 2026-03-27
+
+### Desmos Calculator Integration
+
+#### Added
+- **Desmos Calculator Panel** -- Embeddable scientific and graphing calculators available as a side-by-side panel in Clean Up, Solve Step-by-Step, and Think Out Loud modes (not Grid Paper)
+- **Calculator Type Toggle** -- Students can switch between Desmos Scientific Calculator and Graphing Calculator. Both iframes are mounted simultaneously so switching types preserves calculator state.
+- **"Calc" header button** -- Toggle button added to the header controls in cleanup, solver, and thinkout modes. Active state highlighted with accent color.
+- **Side-by-side layout** -- New `content-with-desmos` CSS flex-row wrapper places the Desmos panel alongside the main workspace. Main content shrinks to accommodate.
+- **Smooth open/close animation** -- Panel width transitions from 0 to 420px with CSS cubic-bezier easing
+- **Responsive behavior** -- Panel and toggle button hidden on screens below 768px. Reduced panel width (340px) on tablets (769-1024px).
+- **Preference persistence** -- Calculator type choice (scientific/graphing) saved to localStorage
+- **Print exclusion** -- Desmos panel and toggle button hidden in print styles
+- **Auto-close** -- Panel automatically closes when navigating to Grid Paper mode or the landing page
+
+#### New Files
+- `src/components/DesmosPanel/DesmosPanel.jsx` -- Panel component with type toggle, close button, dual iframes
+- `src/components/DesmosPanel/DesmosPanel.css` -- Panel styles, transitions, responsive breakpoints
+
+#### Modified Files
+- `src/App.jsx` -- Added `showDesmos`/`desmosType` app-level state, Calculator icon import, toggle buttons in 3 mode headers, flex-row wrapper around main content
+- `src/App.css` -- Added `.content-with-desmos` layout, `.desmos-toggle-btn.active` styles, responsive media queries
+- `src/index.css` -- Added Desmos elements to print exclusion rules
+
+#### Technical
+- No API key required -- uses free Desmos iframe embedding (`desmos.com/scientific`, `desmos.com/calculator`)
+- Dual-iframe approach prevents data loss when switching calculator types
+- z-index compatible with existing panel hierarchy
+- Build verified: `npm run build` passes with zero errors
+
+---
+
 ## [3.12.0] - 2026-03-17
 
 ### Integrated Math I Curriculum Integration + IM-2 Completion
