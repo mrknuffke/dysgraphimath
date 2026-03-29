@@ -3,7 +3,10 @@
 ## [3.13.1] - 2026-03-29
 
 ### Fixed
-- **Desmos Panel Rendering** — Fixed an issue where the Desmos calculators (scientific and graphing) failed to render in the side panel due to X-Frame-Options security policies. The `?embed` parameter was correctly appended to the Desmos URLs to explicitly request embeddable iframe versions without site-blocking headers.
+- **Desmos Panel Rendering (Security & Layout)** — Fixed multiple issues preventing the Desmos calculators from rendering in the side panel:
+  - Appended the `?embed` parameter to the Desmos URLs to explicitly request embeddable iframes, bypassing `X-Frame-Options` blocks.
+  - Added `frame-src https://www.desmos.com` to the production Content Security Policy in `vercel.json` to allow cross-origin embeds.
+  - Resolved a CSS flexbox collapsing bug in `DesmosPanel.css` where `position: absolute` caused the `iframe` to evaluate to 0 height. Replaced with explicit `flex: 1` flex-direction rules for the container.
 
 ---
 

@@ -76,7 +76,10 @@
 
 .desmos-iframe-container {
   flex: 1;
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
 }
 
 .desmos-iframe {
@@ -84,9 +87,7 @@
   height: 100%;
   border: none;
   background: white;
-  position: absolute;
-  top: 0;
-  left: 0;
+  flex: 1;
 }
 
 /* Responsive: hide on narrow screens */
