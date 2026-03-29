@@ -22,6 +22,7 @@ Generate printable grid or dot paper (A4/A3) with configurable cell sizes. Uploa
 - **Accessible Design**: OpenDyslexic font, adjustable spacing, high-contrast syntax highlighting, workspace backgrounds (plain/grid/dots)
 - **Session Reports**: Compact 2-column PDF reports of solver work or compiled Think Out Loud transcripts
 - **Scaffolded Learning**: Reference Shelf, Hint System, and AI Coach
+- **Built-in Calculators**: Integrated Desmos scientific and graphing calculators available alongside multiple modes
 - **Student Name**: Captured once on the landing page, used across all PDF outputs
 - **iPad Ready**: Installable as a PWA for a distraction-free experience
 

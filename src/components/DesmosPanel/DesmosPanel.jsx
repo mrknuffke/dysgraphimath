@@ -2,8 +2,8 @@ import { X, LineChart, Hash } from 'lucide-react';
 import './DesmosPanel.css';
 
 const DESMOS_URLS = {
-  scientific: 'https://www.desmos.com/scientific',
-  graphing: 'https://www.desmos.com/calculator',
+  scientific: 'https://www.desmos.com/scientific?embed',
+  graphing: 'https://www.desmos.com/calculator?embed',
 };
 
 const DesmosPanel = ({ isOpen, desmosType, onTypeChange, onClose }) => {

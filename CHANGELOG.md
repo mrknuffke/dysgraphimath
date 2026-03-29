@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.13.1] - 2026-03-29
+
+### Fixed
+- **Desmos Panel Rendering** — Fixed an issue where the Desmos calculators (scientific and graphing) failed to render in the side panel due to X-Frame-Options security policies. The `?embed` parameter was correctly appended to the Desmos URLs to explicitly request embeddable iframe versions without site-blocking headers.
+
+---
+
 ## [3.13.0] - 2026-03-27
 
 ### Desmos Calculator Integration

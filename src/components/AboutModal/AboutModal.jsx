@@ -30,7 +30,8 @@ const MODE_GUIDES = {
                     "Supports photos (JPG, PNG, HEIC) and scanned PDFs up to 20 MB",
                     "Crossed-out work appears with strikethrough so you can see changes",
                     "Diagrams are described in [brackets]",
-                    "Highlight any text to use the AI 'Fix selection' toolbar for targeted corrections"
+                    "Highlight any text to use the AI 'Fix selection' toolbar for targeted corrections",
+                    "Tap 'Calc' in the header to use the built-in Desmos scientific or graphing calculators"
                 ]
             }
         ]
@@ -66,6 +67,7 @@ const MODE_GUIDES = {
                 steps: [
                     "Multi-problem sessions: load many problems and navigate between them",
                     "AI Math Tutor: tap 'Tutor' in the header to ask questions or get progressive hints — it will never give you the answer, but will guide you to it",
+                    "Built-in Calculator: tap 'Calc' in the header to use Desmos scientific or graphing calculators alongside your work",
                     "Visual Settings: adjust font, spacing, and background to your needs",
                     "Reference Shelf: look up formulas while you work",
                     "Session Reports: download a PDF of all your work when you finish"
@@ -130,7 +132,8 @@ const MODE_GUIDES = {
                     "You don't have to say anything perfect — just talk through what you're thinking",
                     "Great for explaining your reasoning to a teacher even when you're stuck",
                     "Try narrating each step you take while solving — it can help you catch mistakes",
-                    "The AI organizes your words but does NOT solve the problem for you"
+                    "The AI organizes your words but does NOT solve the problem for you",
+                    "Need to calculate something? Tap 'Calc' in the header to open the Desmos calculator panel"
                 ]
             }
         ]
