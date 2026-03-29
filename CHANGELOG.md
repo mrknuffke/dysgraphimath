@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.13.3] - 2026-03-29
+
+### Changed
+- **Desmos Calculator Implementation** — Swapped the `iframe` based embeds for the official Desmos JavaScript API. This dynamically restores the expression list / input window for the Graphing Calculator and gracefully scales it under a vertical layout for the side panel.
+
+---
+
 ## [3.13.2] - 2026-03-29
 
 ### Fixed

@@ -1,12 +1,59 @@
+import { useEffect, useRef } from 'react';
 import { X, LineChart, Hash } from 'lucide-react';
 import './DesmosPanel.css';
 
-const DESMOS_URLS = {
-  scientific: 'https://www.desmos.com/scientific?embed',
-  graphing: 'https://www.desmos.com/calculator?embed',
-};
-
 const DesmosPanel = ({ isOpen, desmosType, onTypeChange, onClose }) => {
+  const sciRef = useRef(null);
+  const graphRef = useRef(null);
+  const sciInst = useRef(null);
+  const graphInst = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      if (sciInst.current && typeof sciInst.current.destroy === 'function') {
+        sciInst.current.destroy();
+      }
+      if (graphInst.current && typeof graphInst.current.destroy === 'function') {
+        graphInst.current.destroy();
+      }
+      sciInst.current = null;
+      graphInst.current = null;
+      return;
+    }
+
+    const initCalculators = () => {
+      if (window.Desmos) {
+        if (sciRef.current && !sciInst.current) {
+          sciInst.current = window.Desmos.ScientificCalculator(sciRef.current);
+        }
+        if (graphRef.current && !graphInst.current) {
+          graphInst.current = window.Desmos.GraphingCalculator(graphRef.current, {
+            keypad: true,
+            expressions: true,
+            settingsMenu: false
+          });
+        }
+      } else {
+        setTimeout(initCalculators, 200);
+      }
+    };
+
+    initCalculators();
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => {
+        if (desmosType === 'scientific' && sciInst.current && typeof sciInst.current.resize === 'function') {
+          sciInst.current.resize();
+        }
+        if (desmosType === 'graphing' && graphInst.current && typeof graphInst.current.resize === 'function') {
+          graphInst.current.resize();
+        }
+      }, 50);
+    }
+  }, [desmosType, isOpen]);
+
   return (
     <div className={`desmos-panel ${isOpen ? 'open' : ''}`}>
       <div className="desmos-header">
@@ -32,18 +79,14 @@ const DesmosPanel = ({ isOpen, desmosType, onTypeChange, onClose }) => {
       </div>
       {isOpen && (
         <div className="desmos-iframe-container">
-          <iframe
+          <div
             className="desmos-iframe"
-            src={DESMOS_URLS.scientific}
-            title="Desmos Scientific Calculator"
-            allow="clipboard-read; clipboard-write"
+            ref={sciRef}
             style={{ display: desmosType === 'scientific' ? 'block' : 'none' }}
           />
-          <iframe
+          <div
             className="desmos-iframe"
-            src={DESMOS_URLS.graphing}
-            title="Desmos Graphing Calculator"
-            allow="clipboard-read; clipboard-write"
+            ref={graphRef}
             style={{ display: desmosType === 'graphing' ? 'block' : 'none' }}
           />
         </div>
