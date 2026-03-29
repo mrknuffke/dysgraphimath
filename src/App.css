@@ -5,7 +5,7 @@
 .app-container {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
   background-color: var(--bg-primary);
   font-family: 'Inter', sans-serif;
   width: 100%;
@@ -163,6 +163,7 @@
   flex-direction: row;
   overflow: hidden;
   min-height: 0;
+  height: 100%;
 }
 
 .content-with-desmos .main-content-centered {

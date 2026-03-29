@@ -1,12 +1,19 @@
 # Changelog
 
+## [3.13.2] - 2026-03-29
+
+### Fixed
+- **Desmos Panel Viewport Sizing** — Fixed a severe layout collapsing bug where the Desmos graphing/scientific calculators rendered successfully but at 0px/intrinsic height. Upgraded the `App.css` root wrapper to utilize strict `100vh`/`100%` viewport flex inheritance bounds, ensuring the calculator `.desmos-iframe` fills the entire vertical height of the application panel.
+
+---
+
 ## [3.13.1] - 2026-03-29
 
 ### Fixed
 - **Desmos Panel Rendering (Security & Layout)** — Fixed multiple issues preventing the Desmos calculators from rendering in the side panel:
   - Appended the `?embed` parameter to the Desmos URLs to explicitly request embeddable iframes, bypassing `X-Frame-Options` blocks.
   - Added `frame-src https://www.desmos.com` to the production Content Security Policy in `vercel.json` to allow cross-origin embeds.
-  - Resolved a CSS flexbox collapsing bug in `DesmosPanel.css` where `position: absolute` caused the `iframe` to evaluate to 0 height. Replaced with explicit `flex: 1` flex-direction rules for the container.
+  - Resolved an initial CSS flexbox collapsing bug in `DesmosPanel.css`.
 
 ---
 
