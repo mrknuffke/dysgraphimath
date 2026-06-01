@@ -7,9 +7,36 @@
 - **Math Engine:** `mathjs`
 - **Icons:** `lucide-react`
 - **PWA:** `vite-plugin-pwa` (manifest + service worker generation)
-- **Accessibility:** OpenDyslexic font (CDN), configurable backgrounds, syntax highlighting toggle
+- **Accessibility:** OpenDyslexic font (CDN for web viewport, offline base64 TrueType fonts for printed/saved PDFs), configurable backgrounds, syntax highlighting toggle
 - **AI:** Google Gemini 2.0-flash via `@google/generative-ai`
 - **Image Conversion:** `heic2any` (dynamic import, HEIC to JPEG conversion for iPhone photos)
+- **TypeScript:** Supported gradually (configured compiler via `tsconfig.json`) to allow progressive type safety across services and utilities
+
+## Soft Premium Bento Design System
+The visual identity of DysgraphiMath is built on the principles of a **Soft Premium Bento** card grid system (modeled after the user-friendly layout of SciencePracticeApp but featuring custom slate, amethyst, and rose accents). Key guidelines include:
+
+### 1. Shape Language
+- **Soft Curved Bento (12px Radius):** All key buttons, cards, inputs, dialogs, and panels must use a gentle curves system (`border-radius: 12px` or `var(--radius-card)`). Smaller elements (such as checklists, operation keycaps, status tags, and tabs) use `6px` (`var(--radius-sm)`). Soft rounded containers reduce sensory strain and create a highly responsive structure.
+
+### 2. Stroke & Borders
+- **Subtle Modern Separators:** Chunky outlines are replaced by a clean `1px solid var(--border-color)` using soft slate dividers, providing perfect contrast without adding visual clutter.
+
+### 3. Tactile Depth & Shadows
+- **Elegant Ambient Shadows:** Hard offsets are retired in favor of subtle, modern elevations:
+  - Container shadow: `box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.04)`
+  - Active button: `box-shadow: 0 4px 6px -1px rgba(124, 58, 237, 0.1)`
+- **Hover Transitions:** On hover, primary cards lift gently: `transform: translateY(-4px)` with smooth color shifts.
+
+### 4. Typography Binding
+- **Headers:** Outfit (modern geometric rounded headline).
+- **Body Copy:** Plus Jakarta Sans (sleek, warm, highly readable body copy).
+- **Monospace/Math:** JetBrains Mono (technical math variables).
+
+### 5. Curated Color Palette (Premium Slate, Amethyst & Rose)
+- **Base Surfaces:** Light mode `#f8fafc` soft slate grey; Dark mode `#090e1a` midnight blue-slate. Faint radial dot grids are used to anchor math focus.
+- **Amethyst Violet (#7c3aed):** Used for primary solver triggers, active toggle highlights, and formula badges.
+- **Sunset Coral Rose (#f43f5e):** Used for worked problem highlights, live voice transcripts, and math step highlights.
+- **Warm Amber (#f59e0b):** Used for the grid worksheet maker actions and warning prompts.
 
 ## AI Service Configuration
 This project uses Google's Gemini models via the `@google/generative-ai` SDK.
@@ -64,8 +91,9 @@ The app uses a single-page conditional rendering approach (no router):
 - Manages session persistence, problem navigation, undo/redo, voice/text commands
 - Returns clean API that App.jsx consumes
 
-**Command Parsing:** Shared regex-to-operation parsing logic lives in `src/utils/commandParser.js`:
+**Command Parsing:** Shared regex-to-operation parsing logic lives in `src/utils/commandParser.ts`:
 - Single source of truth for text commands like "divide by 3", "add 5", "simplify"
+- Typed with the `ParsedOperation` interface for static contract reliability
 - Used by both App.jsx (CommandBar) and StepsDisplay.jsx (inline input)
 - Returns `{ opId, opValue }` or `null` for consistent handling
 
@@ -186,7 +214,7 @@ Problems can include `visualContent` array with tables, diagrams, and images tha
 
 ## Utilities
 - **`logger.js`** — Logging wrapper used throughout every component, utility, and service file. `logger.error()` always fires in all environments (production errors are always logged). `logger.log()`, `logger.warn()`, and `logger.debug()` are suppressed in production builds (`isDev` gate). **Do not use raw `console.*` calls anywhere in the codebase — use `logger` instead.**
-- **`commandParser.js`** — Shared command-to-operation regex parser. Single source of truth for text commands. Returns `{ opId, opValue }` or `null`. Used by both CommandBar (via `useSolverState`) and StepsDisplay inline input.
+- **`commandParser.ts`** — Shared command-to-operation regex parser. Single source of truth for text commands. Written in TypeScript with explicit interfaces. Returns `{ opId, opValue }` or `null`. Used by both CommandBar (via `useSolverState`) and StepsDisplay inline input.
 - **`sessionStorage.js`** — Persist and resume solver sessions in localStorage. Sessions expire after 7 days.
 - **`useSessionPersistence.js`** — Auto-saves session state every 2 seconds when a problem is active.
 - **`heicConverter.js`** — HEIC to JPEG conversion (native browser canvas first, heic2any fallback).

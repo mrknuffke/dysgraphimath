@@ -1,106 +1,130 @@
-/* OpenDyslexic font loaded via @fontsource/opendyslexic in main.jsx */
+@import "katex/dist/katex.min.css";
+
+/* ==========================================
+   DysgraphiMath: Soft Premium Design System
+   ========================================== */
 
 :root {
-  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+  /* Fonts */
+  --font-headline: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
 
-  /* Color System */
-  --bg-primary: #f8f9fa;
-  --bg-secondary: #ffffff;
-  --bg-tertiary: #e9ecef;
+  /* Color System: Light Mode Premium Slate, Amethyst & Rose */
+  --bg-primary: #f8fafc;        /* Soft slate-blue grey */
+  --bg-secondary: #ffffff;      /* Pure white for containers */
+  --bg-tertiary: #f1f5f9;       /* Slate accent */
 
-  --text-primary: #212529;
-  --text-secondary: #495057;
-  --text-tertiary: #868e96;
+  --text-primary: #0f172a;      /* Deep obsidian navy */
+  --text-secondary: #475569;    /* Medium slate grey */
+  --text-tertiary: #64748b;     /* Light slate grey */
 
-  --accent-primary: #339af0;
-  --accent-hover: #228be6;
-  --accent-light: #e7f5ff;
+  --accent-primary: #7c3aed;    /* Amethyst Violet */
+  --accent-secondary: #f43f5e;  /* Sunset Rose / Coral */
+  --accent-tertiary: #f59e0b;   /* Amber Gold */
+  --accent-hover: #6d28d9;
+  --accent-light: #f3e8ff;      /* Lavender tint */
 
-  --border-color: #dee2e6;
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --border-color: #e2e8f0;      /* Clean slate border line */
+  --border-stroke: 1px;
+  --border-stroke-thin: 1px;
 
-  --success: #40c057;
-  --error: #fa5252;
-  --warning: #fab005;
+  --success: #10b981;
+  --error: #ef4444;
+  --warning: #f59e0b;
 
-  /* Math color coding */
-  --math-var: #2563eb;
-  --math-func: #7c3aed;
-  --math-op: #6b7280;
+  /* Premium Card Shadows */
+  --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.04), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+  --shadow-button: 0 4px 6px -1px rgba(124, 58, 237, 0.1), 0 2px 4px -1px rgba(124, 58, 237, 0.06);
+  --shadow-glow: 0 0 20px rgba(124, 58, 237, 0.05);
+
+  /* Math Color Coding (Light Mode) */
+  --math-var: #7c3aed;
+  --math-func: #f43f5e;
+  --math-op: #475569;
+  --math-line-height: 1.6;
+
+  --radius-card: 12px;
+  --radius-pill: 9999px;
+  --radius-sm: 6px;
 
   color-scheme: light;
 }
 
-/* Math Color Coding */
-.math-var {
-  color: var(--math-var);
-  font-weight: 600;
+/* Color System: Dark Mode Premium Midnight, Violet & Rose */
+body.dark-mode, .dark-mode {
+  --bg-primary: #090e1a;        /* Deep premium navy black */
+  --bg-secondary: #121826;      /* Slate card background */
+  --bg-tertiary: #1b2336;       /* Midnight slate accent */
+
+  --text-primary: #f8fafc;      /* Pristine off-white */
+  --text-secondary: #94a3b8;    /* Cool grey-blue */
+  --text-tertiary: #64748b;     /* Slate grey */
+
+  --accent-primary: #a78bfa;    /* Radiant Violet glow */
+  --accent-secondary: #fb7185;  /* Sunset Coral Rose glow */
+  --accent-tertiary: #fbbf24;   /* Vivid Amber Gold */
+  --accent-hover: #c084fc;
+  --accent-light: #2d1d4d;      /* Midnight purple backdrop tint */
+
+  --border-color: #242c3e;      /* Subtle slate grid lines */
+  --border-stroke: 1px;
+  --border-stroke-thin: 1px;
+
+  --success: #34d399;
+  --error: #fca5a5;
+  --warning: #fbbf24;
+
+  --shadow-card: 0 10px 30px -15px rgba(0, 0, 0, 0.3);
+  --shadow-button: 0 4px 12px rgba(167, 139, 250, 0.15);
+  --shadow-glow: 0 0 24px rgba(167, 139, 250, 0.08);
+
+  /* Math Color Coding (Dark Mode) */
+  --math-var: #fb7185;
+  --math-func: #a78bfa;
+  --math-op: #94a3b8;
+
+  color-scheme: dark;
 }
 
-.math-func {
-  color: var(--math-func);
-  font-weight: 500;
-}
-
-.math-op {
-  color: var(--math-op);
-}
-
-.math-const {
+/* ==========================================
+   Typography & Base Overrides
+   ========================================== */
+body {
+  margin: 0;
+  display: flex;
+  min-width: 320px;
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--bg-primary);
   color: var(--text-primary);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  background-image: radial-gradient(rgba(100, 116, 139, 0.08) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+  opacity: 0.99;
 }
 
-
-
-/* Switch Toggle */
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 44px;
-  height: 24px;
+body.dark-mode {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.04) 1.5px, transparent 1.5px);
 }
 
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-headline);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 1rem 0;
 }
 
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #ccc;
-  transition: .4s;
-  border-radius: 24px;
+h1 {
+  font-size: 2.5rem;
+  line-height: 1.2;
 }
 
-.slider:before {
-  position: absolute;
-  content: "";
-  height: 18px;
-  width: 18px;
-  left: 3px;
-  bottom: 3px;
-  background-color: white;
-  transition: .4s;
-  border-radius: 50%;
+code, pre, .mono-font, .math-expression, .font-label-mono, .font-code-sm {
+  font-family: var(--font-mono) !important;
 }
-
-input:checked+.slider {
-  background-color: #3b82f6;
-}
-
-input:checked+.slider:before {
-  transform: translateX(20px);
-}
-
 
 /* Dyslexia-friendly font override */
 body.dyslexic-font,
@@ -113,95 +137,215 @@ body.no-syntax .math-var,
 body.no-syntax .math-func,
 body.no-syntax .math-op,
 body.no-syntax .math-const {
-  color: inherit;
-  font-weight: inherit;
+  color: inherit !important;
+  font-weight: inherit !important;
 }
 
-body.dark-mode {
-  --bg-primary: #121212;
-  --bg-secondary: #1e1e1e;
-  --bg-tertiary: #2c2c2c;
-  /* for inputs/panels */
-
-  --text-primary: #e9ecef;
-  --text-secondary: #adb5bd;
-  --text-tertiary: #868e96;
-
-  --accent-primary: #4dabf7;
-  /* lighter blue for dark mode */
-  --accent-hover: #74c0fc;
-  --accent-light: #182633;
-  /* dark blue tint */
-
-  --border-color: #495057;
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
-
-  color-scheme: dark;
-
-  /* Math color coding - dark mode */
-  --math-var: #60a5fa;
-  --math-func: #a78bfa;
-  --math-op: #9ca3af;
+body.no-syntax .katex-equation-wrapper [style*="color: var(--math-"] {
+  color: inherit !important;
+  font-weight: inherit !important;
 }
 
-body {
-  margin: 0;
-  display: flex;
-  min-width: 320px;
-  min-height: 100vh;
-  width: 100%;
-  background-color: var(--bg-primary);
+/* ==========================================
+   Modern Rounded Components Resets
+   ========================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Enforce modern soft-rounded corners globally */
+button, 
+input, 
+select, 
+textarea, 
+.card, 
+.modal-content, 
+.session-badge, 
+.toast, 
+.dialog, 
+.btn, 
+.mode-card, 
+.logo-section,
+.cleanup-textarea,
+.step-row,
+.operation-panel,
+.command-bar,
+.calc-btn,
+.sidebar-tab,
+.visual-card,
+.about-tab {
+  border-radius: var(--radius-card) !important;
+}
+
+/* Specific small overrides */
+.calc-btn, .sidebar-tab, .about-tab, .session-badge, .badge-block {
+  border-radius: var(--radius-sm) !important;
+}
+
+/* Inputs & Form Controls */
+button, input, select, textarea {
+  border: var(--border-stroke) solid var(--border-color);
+  background-color: var(--bg-secondary);
   color: var(--text-primary);
-  transition: background-color 0.3s, color 0.3s;
-}
-
-a {
-  font-weight: 500;
-  color: var(--accent-primary);
-  text-decoration: inherit;
-}
-
-a:hover {
-  color: var(--accent-hover);
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
   font-family: inherit;
-  background-color: var(--bg-tertiary);
-  color: var(--text-primary);
+  font-size: 1rem;
+  transition: all 0.2s ease;
+}
+
+/* Premium Primary Button Styling */
+button {
   cursor: pointer;
-  transition: all 0.25s;
+  font-family: var(--font-headline);
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  box-shadow: var(--shadow-button);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--bg-secondary);
 }
 
 button:hover {
+  background-color: var(--bg-tertiary);
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+/* Floating actions / icons buttons */
+.icon-action-btn, .icon-footer-btn {
+  border-radius: var(--radius-pill) !important;
+}
+
+/* Inputs & Focus States */
+input[type="text"], 
+input[type="number"],
+textarea {
+  padding: 0.75rem 1rem;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  outline: none;
+  border-color: var(--border-color);
+}
+
+input[type="text"]:focus, 
+input[type="number"]:focus,
+textarea:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1) !important;
+}
+
+body.dark-mode input[type="text"]:focus, 
+body.dark-mode input[type="number"]:focus,
+body.dark-mode textarea:focus {
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15) !important;
+}
+
+/* ==========================================
+   Modern Bento & Card Styles
+   ========================================== */
+.premium-card {
+  background: var(--bg-secondary);
+  border: var(--border-stroke) solid var(--border-color);
+  box-shadow: var(--shadow-card);
+  padding: 2rem;
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.premium-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -5px rgba(15, 23, 42, 0.08);
+}
+
+/* Ambient glow overrides for hover/focus classes */
+.active-press {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+.active-press:hover {
+  transform: translateY(-4px);
+}
+.active-press:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+/* Checkbox soft round style */
+.brutalist-checkbox {
+  width: 24px;
+  height: 24px;
+  border: var(--border-stroke) solid var(--border-color);
+  background-color: var(--bg-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  font-weight: 900;
+  font-family: var(--font-mono);
+  border-radius: var(--radius-sm) !important;
+}
+
+.brutalist-checkbox.active {
+  background-color: var(--accent-primary);
+  color: #ffffff;
   border-color: var(--accent-primary);
 }
 
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+/* ==========================================
+   Math Formatting Color Codes
+   ========================================== */
+.math-var {
+  color: var(--math-var);
+  font-weight: 600;
 }
 
-/* Print-Friendly Styles */
+.math-func {
+  color: var(--math-func);
+  font-weight: 600;
+}
+
+.math-op {
+  color: var(--math-op);
+}
+
+.math-const {
+  color: var(--text-primary);
+}
+
+/* ==========================================
+   Custom Smooth Scrollbar
+   ========================================== */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}
+
+/* ==========================================
+   Print-Friendly Styles
+   ========================================== */
 @media print {
-  /* Force light mode colors for printing */
   body {
     background-color: white !important;
+    background-image: none !important;
     color: black !important;
   }
 
-  /* Hide navigation and UI controls */
   .mode-selector,
   .back-button,
   .settings-button,
@@ -216,112 +360,35 @@ button:focus-visible {
     display: none !important;
   }
 
-  /* Remove shadows and borders for cleaner print */
   * {
     box-shadow: none !important;
     text-shadow: none !important;
+    border-color: #000000 !important;
   }
 
-  /* Optimize text for printing */
-  body,
-  p,
-  div {
+  body, p, div {
     font-size: 12pt;
     line-height: 1.4;
   }
 
-  /* Math color coding - keep visible in print */
   .math-var {
-    color: #1d4ed8 !important;
+    color: #4338ca !important;
     font-weight: 600;
   }
 
   .math-func {
-    color: #6b21a8 !important;
-    font-weight: 500;
+    color: #be185d !important;
+    font-weight: 600;
   }
 
   .math-op {
-    color: #374151 !important;
+    color: #4b5563 !important;
   }
 
-  /* Step display optimization */
   .step-row {
     page-break-inside: avoid;
     margin-bottom: 1em;
-  }
-
-  .step-equation {
-    font-size: 14pt !important;
-    font-weight: bold;
-  }
-
-  .step-description {
-    font-size: 11pt !important;
-  }
-
-  /* Current equation highlight */
-  .current-step {
-    border: 2px solid black !important;
-    background-color: #f3f4f6 !important;
-    padding: 1em;
-    page-break-inside: avoid;
-  }
-
-  /* Problem display */
-  .problem-header,
-  .problem-display {
-    page-break-inside: avoid;
-    margin-bottom: 1em;
-  }
-
-  /* Page breaks between problems */
-  .problem-container + .problem-container {
-    page-break-before: always;
-  }
-
-  /* Grid paper - optimize for printing */
-  .grid-canvas,
-  .worksheet-preview {
     border: 1px solid black !important;
-  }
-
-  /* Cleanup mode text area */
-  .cleanup-textarea {
-    border: 1px solid black !important;
-    background-color: white !important;
-    color: black !important;
-    font-size: 11pt;
-  }
-
-  /* Remove background patterns for print */
-  .bg-grid,
-  .bg-dots,
-  .bg-plain {
-    background-image: none !important;
-    background-color: white !important;
-  }
-
-  /* Ensure links are visible */
-  a {
-    color: black !important;
-    text-decoration: underline;
-  }
-
-  a[href]:after {
-    content: " (" attr(href) ")";
-    font-size: 9pt;
-  }
-
-  /* Headers and titles */
-  h1, h2, h3, h4, h5, h6 {
-    page-break-after: avoid;
-    color: black !important;
-  }
-
-  /* Remove unnecessary spacing */
-  .modal-overlay,
-  .modal-content {
-    display: none !important;
+    border-radius: 4px !important;
   }
 }

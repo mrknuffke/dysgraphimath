@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DysgraphiMath UI Design System</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Archivo+Narrow:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-highest": "#353534",
+                      "on-secondary-container": "#b0b2ff",
+                      "on-primary-fixed-variant": "#4d4800",
+                      "on-error-container": "#ffdad6",
+                      "surface-dim": "#131313",
+                      "secondary-container": "#3131c0",
+                      "on-secondary-fixed": "#07006c",
+                      "surface-container-lowest": "#0e0e0e",
+                      "on-primary-fixed": "#1f1c00",
+                      "inverse-primary": "#676000",
+                      "on-primary-container": "#6d6600",
+                      "surface": "#131313",
+                      "error-container": "#93000a",
+                      "tertiary-fixed-dim": "#ffb0cd",
+                      "surface-variant": "#353534",
+                      "background": "#131313",
+                      "surface-container-low": "#1c1b1b",
+                      "primary-fixed": "#f6e600",
+                      "primary-container": "#f6e600",
+                      "outline-variant": "#4a4731",
+                      "on-tertiary-fixed": "#3e0022",
+                      "on-primary": "#353100",
+                      "inverse-on-surface": "#313030",
+                      "error": "#ffb4ab",
+                      "surface-container": "#201f1f",
+                      "on-secondary-fixed-variant": "#2f2ebe",
+                      "outline": "#959177",
+                      "tertiary": "#ffffff",
+                      "inverse-surface": "#e5e2e1",
+                      "on-surface": "#e5e2e1",
+                      "on-secondary": "#1000a9",
+                      "secondary": "#c0c1ff",
+                      "tertiary-fixed": "#ffd9e4",
+                      "on-surface-variant": "#ccc7aa",
+                      "tertiary-container": "#ffd9e4",
+                      "surface-bright": "#3a3939",
+                      "secondary-fixed-dim": "#c0c1ff",
+                      "on-error": "#690005",
+                      "surface-tint": "#d7ca00",
+                      "on-tertiary": "#640039",
+                      "on-background": "#e5e2e1",
+                      "secondary-fixed": "#e1e0ff",
+                      "on-tertiary-fixed-variant": "#8c0053",
+                      "primary": "#ffffff",
+                      "on-tertiary-container": "#bc1d74",
+                      "surface-container-high": "#2a2a2a",
+                      "primary-fixed-dim": "#d7ca00",
+                      "neon-yellow": "#ffef00",
+                      "neon-indigo": "#6366f1",
+                      "neon-pink": "#ff2e97"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0px",
+                      "lg": "0px",
+                      "xl": "0px",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "24px",
+                      "margin-mobile": "16px",
+                      "margin-desktop": "48px",
+                      "max-width": "1440px",
+                      "base": "8px"
+              },
+              "fontFamily": {
+                      "headline-lg-mobile": ["Space Grotesk"],
+                      "body-md": ["Archivo Narrow"],
+                      "headline-lg": ["Space Grotesk"],
+                      "headline-xl": ["Space Grotesk"],
+                      "headline-md": ["Space Grotesk"],
+                      "label-mono": ["JetBrains Mono"],
+                      "body-lg": ["Archivo Narrow"]
+              },
+              "fontSize": {
+                      "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                      "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "headline-lg": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                      "headline-xl": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                      "label-mono": ["14px", {"lineHeight": "1.0", "fontWeight": "500"}],
+                      "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .brutalist-card-shadow {
+            box-shadow: 8px 8px 0px 0px #000000;
+        }
+        .neon-yellow-shadow { box-shadow: 4px 4px 0px 0px #ffef00; }
+        .neon-indigo-shadow { box-shadow: 4px 4px 0px 0px #6366f1; }
+        .neon-pink-shadow { box-shadow: 4px 4px 0px 0px #ff2e97; }
+        
+        .grid-bg {
+            background-image: radial-gradient(circle, #333 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md selection:bg-neon-yellow selection:text-black">
+<!-- Header / TopNavBar from JSON -->
+<header class="bg-background dark:bg-background border-b-2 border-primary w-full max-w-max-width mx-auto flex justify-between items-center px-margin-desktop py-4 sticky top-0 z-50">
+<div class="font-headline-md text-headline-md font-bold text-primary-fixed-dim tracking-tighter uppercase">
+            DysgraphiMath
+        </div>
+<nav class="hidden md:flex gap-8">
+<a class="text-on-background font-medium hover:text-primary-fixed-dim transition-colors duration-150" href="#">Workspace</a>
+<a class="text-on-background font-medium hover:text-primary-fixed-dim transition-colors duration-150" href="#">Grid Paper</a>
+<a class="text-on-background font-medium hover:text-primary-fixed-dim transition-colors duration-150" href="#">Voice</a>
+</nav>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined cursor-pointer hover:bg-surface-variant p-2 transition-colors duration-150">account_circle</span>
+<span class="material-symbols-outlined cursor-pointer hover:bg-surface-variant p-2 transition-colors duration-150">settings</span>
+</div>
+</header>
+<main class="max-w-max-width mx-auto px-margin-desktop py-12 grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Section 1: Brand Identity -->
+<section class="md:col-span-12 border-4 border-white p-8 mb-8 bg-surface-container-low relative overflow-hidden">
+<div class="grid-bg absolute inset-0 opacity-20 pointer-events-none"></div>
+<div class="relative z-10">
+<span class="font-label-mono text-label-mono uppercase tracking-widest text-neon-yellow mb-2 block">Brand Identity</span>
+<h1 class="font-headline-xl text-headline-xl uppercase tracking-tighter leading-none">DYSGRAPHIMATH</h1>
+<p class="font-body-lg text-body-lg mt-4 max-w-2xl opacity-80">
+                    A high-performance technical design system optimized for students with dysgraphia. Built on the principles of Raw Brutalism, structural clarity, and high-contrast cognitive mapping.
+                </p>
+</div>
+</section>
+<!-- Section 2: Color Palette -->
+<section class="md:col-span-12 mb-8">
+<div class="flex items-center gap-4 mb-6">
+<h2 class="font-headline-md text-headline-md uppercase">01 / Color Palette</h2>
+<div class="h-0.5 grow bg-white"></div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+<div class="border-2 border-white p-4 bg-[#131313]">
+<div class="aspect-square bg-[#131313] border border-white/20 mb-4"></div>
+<span class="font-label-mono text-label-mono block">SURFACE</span>
+<span class="font-label-mono text-label-mono opacity-50">#131313</span>
+</div>
+<div class="border-2 border-white p-4 bg-[#131313]">
+<div class="aspect-square bg-neon-yellow mb-4"></div>
+<span class="font-label-mono text-label-mono block">NEON YELLOW</span>
+<span class="font-label-mono text-label-mono opacity-50">#FFEF00</span>
+</div>
+<div class="border-2 border-white p-4 bg-[#131313]">
+<div class="aspect-square bg-neon-indigo mb-4"></div>
+<span class="font-label-mono text-label-mono block">ELECTRIC INDIGO</span>
+<span class="font-label-mono text-label-mono opacity-50">#6366F1</span>
+</div>
+<div class="border-2 border-white p-4 bg-[#131313]">
+<div class="aspect-square bg-neon-pink mb-4"></div>
+<span class="font-label-mono text-label-mono block">PUNCHY PINK</span>
+<span class="font-label-mono text-label-mono opacity-50">#FF2E97</span>
+</div>
+<div class="border-2 border-white p-4 bg-[#131313]">
+<div class="aspect-square bg-white mb-4"></div>
+<span class="font-label-mono text-label-mono block">ACCENT WHITE</span>
+<span class="font-label-mono text-label-mono opacity-50">#FFFFFF</span>
+</div>
+</div>
+</section>
+<!-- Section 3: Typography -->
+<section class="md:col-span-7 space-y-8">
+<div class="flex items-center gap-4 mb-6">
+<h2 class="font-headline-md text-headline-md uppercase">02 / Typography</h2>
+<div class="h-0.5 grow bg-white"></div>
+</div>
+<div class="border-2 border-white p-8 bg-surface-container-high">
+<div class="mb-12">
+<span class="font-label-mono text-label-mono text-neon-yellow mb-4 block">Headline Large / Space Grotesk</span>
+<p class="font-headline-lg text-headline-lg leading-tight uppercase tracking-tighter">The quick brown fox jumps over the lazy dog.</p>
+</div>
+<div class="mb-12">
+<span class="font-label-mono text-label-mono text-neon-indigo mb-4 block">Body Medium / Archivo Narrow</span>
+<p class="font-body-md text-body-md leading-relaxed">DysgraphiMath uses high-legibility fonts to ensure that structural barriers in writing do not impede mathematical expression. The sans-serif geometric construction provides clarity in dense information environments.</p>
+</div>
+<div>
+<span class="font-label-mono text-label-mono text-neon-pink mb-4 block">Label Mono / JetBrains Mono (For Math)</span>
+<p class="font-label-mono text-label-mono text-xl">f(x) = ∫ (3x^2 + 2x - 5) dx</p>
+<p class="font-label-mono text-label-mono mt-2 opacity-50">CALCULUS_MODULE_V1.04</p>
+</div>
+</div>
+</section>
+<!-- Section 4: Button States -->
+<section class="md:col-span-5 space-y-8">
+<div class="flex items-center gap-4 mb-6">
+<h2 class="font-headline-md text-headline-md uppercase">03 / Actions</h2>
+<div class="h-0.5 grow bg-white"></div>
+</div>
+<div class="grid grid-cols-1 gap-6">
+<!-- Primary Action -->
+<div class="group">
+<button class="w-full bg-neon-yellow text-black border-2 border-black font-headline-md text-headline-md py-4 uppercase tracking-tighter transform active:translate-x-1 active:translate-y-1 transition-transform brutalist-card-shadow">
+                        Primary Module
+                    </button>
+<span class="font-label-mono text-label-mono mt-2 block opacity-60">Hover: None | Active: Offset Shift</span>
+</div>
+<!-- Secondary Action -->
+<div class="group">
+<button class="w-full bg-transparent text-white border-2 border-white font-headline-md text-headline-md py-4 uppercase tracking-tighter relative z-10 active:translate-x-1 active:translate-y-1 transition-transform neon-indigo-shadow">
+                        Workspace Link
+                    </button>
+</div>
+<!-- Error/Solve Action -->
+<div class="group">
+<button class="w-full bg-transparent text-white border-2 border-white font-headline-md text-headline-md py-4 uppercase tracking-tighter relative z-10 active:translate-x-1 active:translate-y-1 transition-transform neon-pink-shadow">
+                        Finalize Solve
+                    </button>
+</div>
+</div>
+<div class="mt-8 border-2 border-white p-4">
+<div class="flex items-center gap-4 mb-4">
+<div class="w-6 h-6 border-2 border-white bg-neon-yellow flex items-center justify-center text-black font-bold">X</div>
+<span class="font-label-mono text-label-mono">CHECKBOX_ACTIVE</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="w-6 h-6 border-2 border-white bg-transparent"></div>
+<span class="font-label-mono text-label-mono">CHECKBOX_INACTIVE</span>
+</div>
+</div>
+</section>
+<!-- Section 5: Iconography -->
+<section class="md:col-span-12 mt-12">
+<div class="flex items-center gap-4 mb-6">
+<h2 class="font-headline-md text-headline-md uppercase">04 / Illustrative Components</h2>
+<div class="h-0.5 grow bg-white"></div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-gutter">
+<div class="border-2 border-white bg-surface-container-highest p-4 group">
+<div class="aspect-square overflow-hidden border border-white/20 mb-4 bg-white/5">
+<img alt="Technical illustration of a math grid" class="w-full h-full object-cover grayscale brightness-125 group-hover:grayscale-0 transition-all duration-300" data-alt="A high-contrast technical illustration showing a digital mathematics grid layout. The aesthetic is clean and minimalist with sharp black lines and bright white surfaces. Elements include geometric shapes, mathematical notations, and a structured layout that reflects a sophisticated UI design for educational software. The lighting is clinical and bright, emphasizing clarity and focus within a neon brutalist framework." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDAtYskI_nw-owFEgi7179YUaDcmaiEhD2om6KR2hucaViSegAdG_c05Ct_APuMD-Y6upw0FgY_JQEoY7tAB-Hz_bieujclKQueXYWaZHN6G3hF30JWHB7BhUEvOna9TMznvaSayRyN2xm-BnfK7LLqsq7y8nEbSUwXkbYlEpyEe7w_iQAZ-BMz0YT4Pbb5Hfeta3ev9BwzU_MTygYmjxxZzvtRV1gw-xs04FCchfxuIW5z06dCkKZrkYBJI90HXqX7rwWFHUkZ658"/>
+</div>
+<span class="font-label-mono text-label-mono uppercase block">Grid_Paper.png</span>
+</div>
+<div class="border-2 border-white bg-surface-container-highest p-4 group">
+<div class="aspect-square overflow-hidden border border-white/20 mb-4 bg-white/5">
+<img alt="Workspace module interface" class="w-full h-full object-cover grayscale brightness-125 group-hover:grayscale-0 transition-all duration-300" data-alt="A complex digital interface showing an advanced mathematical workspace. The scene features multiple window panes with handwritten-style digital input, complex calculus equations, and interactive graphing tools. The visual style is raw and technical, utilizing a high-contrast dark mode foundation with crisp white outlines. The atmosphere is intense and academic, designed for high-performance mathematical computation." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRgPrZtNZTnM5g0fy8dTCc1fQJbg7Lm9I0XkWj5C_84YWrinXQLcjOvpFLikG2H1wq_7_gQG7tSiHkofT78uSFFJpXBZ2hqAko30pBhrTh1HxzWmLFU1FmfqgFNOULvmhgCm44fLx3R_zKDMED2DzriGCEEULGmIsKGaMxPdlNkRe-VsQpzIt9vrS2HGlXlEPqIyAEK3MHVGsGS41xaUjJw-m-06Iw0HtrGT3kW97Oc2jXLCs9jBY2IA3zqp44keZI6gZpOTboAfA"/>
+</div>
+<span class="font-label-mono text-label-mono uppercase block">Workspace_Live.png</span>
+</div>
+<div class="border-2 border-white bg-surface-container-highest p-4 group">
+<div class="aspect-square overflow-hidden border border-white/20 mb-4 bg-white/5">
+<img alt="Voice to math conversion icon" class="w-full h-full object-cover grayscale brightness-125 group-hover:grayscale-0 transition-all duration-300" data-alt="A stylized technical schematic representing voice-to-text mathematical conversion technology. The image shows sound wave patterns being translated into clean, structured mathematical formulas on a digital canvas. The aesthetic is neon brutalist with sharp edges and a monochromatic base accented by digital precision. The lighting suggests a futuristic tech environment with high contrast and deep blacks." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmFD4AsEeBUuGQdHo0sElv5xMpovIP_KNTpBgZuAnzqoeI8Us6cBZbzuS5KBNnMEBnHB8g0BBtfIMCGKbAFfUeHR8EmZPtbNPn_x36gDrPVpKrJGdNl8UwXFIRlFy7Ow8dyG9e241cjmaoFfK6tQuW9Lo1Q3sis4kWwVHL4JnTNQ4wa6oHk0PBkgvgV6NjmtM3xnoaDO7Wy2exNTF7FL26CU9vMmVfPGWjfcFGdFGrYcLumQyThOP2LLvUV4-mqfm33BTakI8dyQw"/>
+</div>
+<span class="font-label-mono text-label-mono uppercase block">Voice_Engine.png</span>
+</div>
+<div class="border-2 border-white bg-surface-container-highest p-4 group">
+<div class="aspect-square overflow-hidden border border-white/20 mb-4 bg-white/5">
+<img alt="Geometric solve logic" class="w-full h-full object-cover grayscale brightness-125 group-hover:grayscale-0 transition-all duration-300" data-alt="An intricate geometric blueprint showing the logical progression of solving a complex physics problem. The illustration features vector lines, degree markers, and coordinate planes rendered with extreme precision. The style is unapologetically brutalist, featuring hard edges and thick structural strokes. The mood is highly focused and engineering-centric, utilizing a digital-first raw energy in a dark environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRo88ExiyINDA_uVbgL5h7ac0RPUSWDfT-L64vYLE6o4dYVH0tCctrogtJ9wZYUSzyUP5fLlP-KCsaceoyAoCQ9eyKL0TZcp9yffg5vlXeaao5xyRtWoYyLb1llLse808eZ0RZpYVtWh5gK4qDWZCwrNvvkNTAYGF43qllwKuxW56eNgZ95fhRENX4Un0PrN8wHpgffN9n4UulWrxsj5joG2Ar3TllUd0s7CvAJAAgtXCZdmcpF0l4xw-FDA8tUphGeXigCLgpGd8"/>
+</div>
+<span class="font-label-mono text-label-mono uppercase block">Solve_Logic.png</span>
+</div>
+</div>
+</section>
+<!-- Section 6: Grid & Geometry -->
+<section class="md:col-span-12 mt-12 mb-20">
+<div class="flex items-center gap-4 mb-6">
+<h2 class="font-headline-md text-headline-md uppercase">05 / Grid &amp; Geometry</h2>
+<div class="h-0.5 grow bg-white"></div>
+</div>
+<div class="border-2 border-white p-1 bg-white">
+<div class="bg-background border-2 border-black grid grid-cols-4 grid-rows-2 h-96 relative">
+<div class="border-r border-b border-white/20 flex items-center justify-center">
+<div class="w-12 h-12 border-2 border-neon-yellow"></div>
+</div>
+<div class="border-r border-b border-white/20 flex items-center justify-center">
+<span class="font-label-mono text-xs opacity-40">GRID_CELL_02</span>
+</div>
+<div class="border-r border-b border-white/20 bg-neon-indigo/20"></div>
+<div class="border-b border-white/20"></div>
+<div class="border-r border-white/20"></div>
+<div class="border-r border-white/20 flex items-end p-4">
+<span class="font-label-mono text-xs text-neon-pink">0PX_RADIUS_MANDATORY</span>
+</div>
+<div class="border-r border-white/20 bg-neon-yellow/10"></div>
+<div class="flex items-center justify-center">
+<div class="p-8 border-4 border-white font-headline-md uppercase rotate-[-2deg] bg-background">Raw Logic</div>
+</div>
+<!-- Overlay markers -->
+<div class="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 bg-white text-black font-label-mono text-[10px] px-1">0,0</div>
+<div class="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2 bg-white text-black font-label-mono text-[10px] px-1">1024,768</div>
+</div>
+</div>
+<div class="mt-4 flex justify-between font-label-mono text-xs uppercase opacity-60">
+<span>Scale: 1:1</span>
+<span>Layout: 12-Column Technical</span>
+<span>Gutter: 24PX</span>
+</div>
+</section>
+</main>
+<!-- Footer from JSON -->
+<footer class="bg-background dark:bg-background border-t-2 border-primary w-full max-w-max-width mx-auto flex flex-col md:flex-row justify-between items-center px-margin-desktop py-base mt-auto">
+<div class="font-label-mono text-label-mono text-primary-fixed-dim uppercase mb-4 md:mb-0">
+            © 2024 DysgraphiMath. All rights reserved.
+        </div>
+<div class="flex gap-8">
+<a class="font-label-mono text-label-mono uppercase text-on-surface-variant hover:text-primary-fixed transition-colors" href="#">Privacy</a>
+<a class="font-label-mono text-label-mono uppercase text-on-surface-variant hover:text-primary-fixed transition-colors" href="#">Terms</a>
+<a class="font-label-mono text-label-mono uppercase text-on-surface-variant hover:text-primary-fixed transition-colors" href="#">System Status</a>
+</div>
+</footer>
+<script>
+        // Micro-interaction for active button state
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('mousedown', () => {
+                button.classList.add('opacity-80');
+            });
+            button.addEventListener('mouseup', () => {
+                button.classList.remove('opacity-80');
+            });
+        });
+    </script>
+</body></html>

@@ -1,7 +1,7 @@
 import React from 'react';
 import './ProblemDisplay.css';
 import VisualDisplay from '../VisualDisplay/VisualDisplay';
-import { colorizeEquation } from '../../utils/colorCoder';
+import KatexEquation from '../EquationDisplay/KatexEquation';
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 const OPERATION_LABELS = {
@@ -13,7 +13,7 @@ const OPERATION_LABELS = {
     prove: 'Prove:',
 };
 
-const ProblemDisplay = ({ problem, currentEquation }) => {
+const ProblemDisplay = ({ problem, currentEquation, visualSettings }) => {
     const displayEq = currentEquation || problem.initialEquation;
     const operationLabel = OPERATION_LABELS[problem.operationType] || 'Current Problem:';
     const isWordProblem = problem.type === 'word' || (problem.problemText && problem.problemText.length > 60);
@@ -35,7 +35,7 @@ const ProblemDisplay = ({ problem, currentEquation }) => {
                 <div className="system-lines">
                     {equations.map((eq, idx) => (
                         <div key={idx} className="system-line">
-                            {colorizeEquation(eq)}
+                            <KatexEquation equation={eq} highlight={visualSettings?.syntaxHighlighting} />
                         </div>
                     ))}
                 </div>
@@ -149,7 +149,7 @@ const ProblemDisplay = ({ problem, currentEquation }) => {
                 <div className="problem-equation">
                     {problem.type === 'system_equation' || (typeof displayEq === 'object' && displayEq.equations)
                         ? renderSystem(displayEq)
-                        : (displayEq ? colorizeEquation(String(displayEq)) : "Loading...")
+                        : (displayEq ? <KatexEquation equation={String(displayEq)} highlight={visualSettings?.syntaxHighlighting} /> : "Loading...")
                     }
                 </div>
             )}

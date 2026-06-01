@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import { logger } from '../utils/logger';
+import { registerPDFCustomFonts } from '../utils/pdfGenerator';
 
 /**
  * Generates a compact session report PDF with a 2-column layout on A4.
@@ -8,7 +9,7 @@ import { logger } from '../utils/logger';
  * @param {Array} sessionProblems - Array of { problem, steps, finalEquation, explanation }
  * @param {string} studentName - Student name (optional)
  * @param {string} topic - Topic name (optional)
- * @param {Object} visualSettings - Visual settings including showScratchSpace (optional)
+ * @param {Object} visualSettings - Visual settings (optional)
  */
 export const generateSessionPDF = (sessionProblems, studentName = "", topic = "", visualSettings = {}) => {
     if (!sessionProblems || sessionProblems.length === 0) {
@@ -16,7 +17,32 @@ export const generateSessionPDF = (sessionProblems, studentName = "", topic = ""
         return;
     }
 
+    // Try to load settings from parameters or fall back to localStorage
+    let currentSettings = { pdfFontFamily: 'helvetica', pdfThemeColor: 'blue', ...visualSettings };
+    if (!visualSettings.pdfFontFamily || !visualSettings.pdfThemeColor) {
+        try {
+            const stored = localStorage.getItem('visualSettings');
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                currentSettings = { ...currentSettings, ...parsed };
+            }
+        } catch (e) {
+            // Fallback silently
+        }
+    }
+
+    const colorMap = {
+        blue: { r: 51, g: 154, b: 240 },
+        green: { r: 64, g: 192, b: 87 },
+        slate: { r: 73, g: 80, b: 87 },
+        black: { r: 0, g: 0, b: 0 }
+    };
+
+    const font = currentSettings.pdfFontFamily || "helvetica";
+    const themeRGB = colorMap[currentSettings.pdfThemeColor || "blue"] || colorMap.blue;
+
     const doc = new jsPDF({ format: 'a4' });
+    registerPDFCustomFonts(doc);
     const pageWidth = doc.internal.pageSize.getWidth(); // 210mm
     const pageHeight = doc.internal.pageSize.getHeight(); // 297mm
     const margin = 12;
@@ -29,21 +55,21 @@ export const generateSessionPDF = (sessionProblems, studentName = "", topic = ""
     let headerHeight = 0;
     const drawHeader = () => {
         doc.setFontSize(16);
-        doc.setTextColor(51, 154, 240);
-        doc.setFont("helvetica", "bold");
+        doc.setTextColor(themeRGB.r, themeRGB.g, themeRGB.b);
+        doc.setFont(font, "bold");
         doc.text("DysgraphiMath Session Report", pageWidth / 2, margin + 6, { align: "center" });
 
         if (topic) {
             doc.setFontSize(11);
             doc.setTextColor(80);
-            doc.setFont("helvetica", "normal");
+            doc.setFont(font, "normal");
             doc.text(topic, pageWidth / 2, margin + 13, { align: "center" });
         }
 
         const infoY = topic ? margin + 19 : margin + 14;
         doc.setFontSize(9);
         doc.setTextColor(100);
-        doc.setFont("helvetica", "normal");
+        doc.setFont(font, "normal");
         doc.text(`Student: ${name}`, margin, infoY);
         doc.text(`Date: ${dateStr}`, pageWidth - margin, infoY, { align: "right" });
         doc.text(`Problems: ${sessionProblems.length}`, pageWidth / 2, infoY, { align: "center" });
@@ -101,8 +127,8 @@ export const generateSessionPDF = (sessionProblems, studentName = "", topic = ""
         doc.roundedRect(x, y, colWidth, 10, 2, 2, 'F');
 
         doc.setFontSize(9);
-        doc.setFont("helvetica", "bold");
-        doc.setTextColor(51, 154, 240);
+        doc.setFont(font, "bold");
+        doc.setTextColor(themeRGB.r, themeRGB.g, themeRGB.b);
         doc.text(`#${index + 1}`, x + 3, y + 6.5);
 
         doc.setFontSize(8);
@@ -144,7 +170,7 @@ export const generateSessionPDF = (sessionProblems, studentName = "", topic = ""
 
         // Steps - compact
         if (steps.length > 0) {
-            doc.setFont("helvetica", "normal");
+            doc.setFont(font, "normal");
             doc.setFontSize(7.5);
 
             steps.forEach((step, sIdx) => {
@@ -169,12 +195,12 @@ export const generateSessionPDF = (sessionProblems, studentName = "", topic = ""
                     doc.text(el, x + 7, y);
                     y += 3.5;
                 });
-                doc.setFont("helvetica", "normal");
+                doc.setFont(font, "normal");
                 doc.setFontSize(7.5);
                 y += 0.5;
 
                 // Scratch space box if enabled
-                if (visualSettings.showScratchSpace) {
+                if (currentSettings.showScratchSpace) {
                     if (y > pageHeight - 20) { newPage(); y = yLeft; }
                     const scratchHeight = 15; // mm
                     doc.setDrawColor(200);
@@ -191,7 +217,7 @@ export const generateSessionPDF = (sessionProblems, studentName = "", topic = ""
         // Final answer
         if (finalEquation) {
             if (y > pageHeight - 15) { newPage(); y = yLeft; }
-            doc.setFont("helvetica", "bold");
+            doc.setFont(font, "bold");
             doc.setFontSize(8.5);
             doc.setTextColor(64, 192, 87);
             doc.text(`Result: ${finalEquation}`, x + 3, y);
@@ -200,7 +226,7 @@ export const generateSessionPDF = (sessionProblems, studentName = "", topic = ""
 
         // Explanation if present
         if (explanation) {
-            doc.setFont("helvetica", "italic");
+            doc.setFont(font, "italic");
             doc.setFontSize(7);
             doc.setTextColor(80);
             const expLines = doc.splitTextToSize(`"${explanation}"`, colWidth - 10);
@@ -226,6 +252,7 @@ export const generateSessionPDF = (sessionProblems, studentName = "", topic = ""
     // Footer on last page
     doc.setFontSize(7);
     doc.setTextColor(150);
+    doc.setFont(font, "normal");
     doc.text("Generated by DysgraphiMath", pageWidth / 2, pageHeight - 5, { align: "center" });
 
     const topicPart = topic ? '_' + topic.replace(/\s+/g, '_') : '';

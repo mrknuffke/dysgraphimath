@@ -7,6 +7,8 @@
 - **Student Name**: Captured once on landing page, persisted to localStorage, used across all PDF outputs
 - **Dark Mode**: System-wide toggle available on every screen
 - **PWA**: Installable as an app for distraction-free use on iPad and other devices
+- **TypeScript Foundation**: Configured compiler supporting React 19 + Vite, and migrated the core command parser utility (`commandParser.ts`) to strict TypeScript for type-safety
+- **Soft Premium Bento Visual Design**: System-wide modern visual aesthetic featuring soft 12px rounded cards, thin borders, elegant ambient glows (amethyst and rose details), high-performance dark/light slate backgrounds, and custom Outfit & Plus Jakarta Sans typography.
 
 ### Mode 1: Clean Up My Work
 - **Handwriting OCR**: Upload a photo/scan of handwritten work, AI converts to clean digital text
@@ -15,6 +17,7 @@
 - **Speech-to-Text Editing**: Mic button for dictating corrections at cursor position
 - **Layout Preservation**: Maintains numbering, diagrams (as bracket descriptions), crossed-out work (as strikethrough)
 - **Export**: Copy to clipboard or download as PDF with student name and topic
+- **Batch PDF Compile**: Compile multiple scanned/uploaded handwriting review sheets into a single-document Landscape PDF containing original photos side-by-side with cleaned text
 - **Camera Capture**: Dedicated "Take Photo" button for mobile/iPad camera access
 
 ### Mode 2: Solve Step-by-Step
@@ -32,7 +35,8 @@
 
 ### Mode 3: Grid Paper
 - **Blank Grid/Dot Paper**: A4 or A3, boxes or dots, configurable cell sizes (5/8/12mm), multi-page
-- **Worksheet Maker**: Upload a problem set (photo/PDF), AI extracts problems, generates one-problem-per-page worksheets with grid work space below
+- **Worksheet Maker**: Upload a photo or document with problems on it, AI extracts problems, generates one-problem-per-page worksheets with grid work space below
+- **Append & Batch Compile**: Upload additional sheets to append extra problems to your active worksheet and export them all as a single, combined PDF document
 - **Camera Capture**: Dedicated "Take Photo" button for mobile/iPad camera access
 - **Export Options**: Student name and topic/title prompt before PDF generation, shown in document headers
 
@@ -45,6 +49,8 @@
 - **Syntax Highlighting**: Color-coded variables, operators, and functions (togglable)
 - **Workspace Backgrounds**: Plain, grid lines, or dot paper
 - **High Contrast**: Dark mode with adjusted color palette
+- **Beautiful LaTeX Math Typography**: Built-in LaTeX rendering via KaTeX across solver steps, clickable equation tokens, and problem displays
+- **Configurable PDF Templates**: Personalize generated worksheet, grid, and session report font family (Helvetica, Courier, Times, and OpenDyslexic for accessibility) and print colors (Blue, Green, Slate, Black) from Settings
 
 ---
 
@@ -95,10 +101,7 @@
 ### Medium Priority
 - **[Feature] Step setup via voice**: "I want to set up my solution… 1st I want to do X" — deferred, needs new session state model
 - **[Feature] Additional curriculum units**: Add remaining Grade 8 units and other grade-level courses as curriculum PDFs are provided
-- **[Feature] Batch export**: Export multiple worksheets or cleaned documents in a single PDF
 
 ### Longer Term
 - **Teacher Dashboard**: View student progress and session reports (note: `progressTracker.js` was removed in v3.10.3; will need a fresh implementation when this feature is built)
 - **Collaborative Mode**: Share workspace state between student and teacher in real time
-- **TypeScript migration**: Gradual migration starting with utility functions and services
-- **LaTeX rendering**: Render equations using MathJax or KaTeX for proper math typography

@@ -1,35 +1,42 @@
+/* ==========================================
+   DysgraphiMath: ProblemDisplay CSS Stylesheet
+   ========================================== */
+
 .problem-display {
     background-color: var(--bg-secondary);
-    border-bottom: 2px solid var(--border-color);
-    padding: 1.5rem;
+    border: var(--border-stroke) solid var(--border-color);
+    padding: 24px;
     position: sticky;
     top: 0;
     z-index: 10;
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-card);
+    margin-bottom: 24px;
+    border-radius: var(--radius-card) !important;
 }
 
 .problem-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.5rem;
+    margin-bottom: 12px;
     color: var(--text-secondary);
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    font-weight: 700;
 }
 
 .problem-equation {
-    font-size: 2.5rem;
-    font-family: 'Courier New', Courier, monospace;
-    font-weight: bold;
+    font-size: 2.2rem;
+    font-family: var(--font-mono) !important;
+    font-weight: 700;
     color: var(--text-primary);
     text-align: center;
-    margin: 1rem 0;
+    margin: 16px 0;
 }
 
 .problem-equation-prompt {
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--font-body);
     font-size: 1.1rem;
     font-weight: 500;
     color: var(--text-tertiary);
@@ -37,55 +44,41 @@
 }
 
 .problem-meta {
-    background: var(--bg-tertiary);
-    color: var(--text-secondary);
-    padding: 0.25rem 0.75rem;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 600;
-}
-
-/* Math Token Colors - using variables for dark mode support */
-.math-var {
-    color: var(--math-var);
-}
-
-.math-const {
+    background-color: var(--bg-tertiary);
     color: var(--text-primary);
-    font-weight: 600;
-}
-
-.math-op {
-    color: var(--math-op);
-    margin: 0 0.1em;
-}
-
-.math-func {
-    color: var(--math-func);
-    font-weight: 600;
+    padding: 6px 14px;
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    border-radius: var(--radius-pill) !important;
+    border: 1px solid var(--border-color);
 }
 
 /* Problem instruction / word problem styling */
 .problem-instruction {
     font-size: 1.05rem;
     color: var(--text-primary);
-    margin-bottom: 0.75rem;
+    margin-bottom: 12px;
     line-height: 1.6;
 }
 
+/* Rounded side highlights and dot grids for word problems */
 .problem-instruction.word-problem-text {
-    background: var(--bg-tertiary);
-    padding: 1rem 1.25rem;
-    border-radius: 8px;
-    border-left: 3px solid var(--accent-primary);
+    background-color: var(--bg-tertiary);
+    background-image: radial-gradient(rgba(100, 116, 139, 0.08) 0.5px, transparent 0.5px);
+    background-size: 12px 12px;
+    padding: 16px 20px;
+    border: var(--border-stroke) solid var(--border-color);
+    border-left: 6px solid var(--accent-secondary) !important; /* Premium Coral Rose side accent */
+    border-radius: var(--radius-card) !important;
 }
 
 /* Stem visuals (images, tables, diagrams) */
 .problem-stem-visuals {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
-    margin: 0.75rem 0;
+    gap: 16px;
+    margin: 12px 0;
     justify-content: center;
 }
 
@@ -93,14 +86,15 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.4rem;
+    gap: 8px;
 }
 
 .stem-image {
     max-width: 100%;
     max-height: 240px;
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
+    border: var(--border-stroke) solid var(--border-color);
+    border-radius: var(--radius-card) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
 }
 
 .stem-caption {
@@ -109,39 +103,37 @@
     font-style: italic;
 }
 
+/* Tables inside stem visuals */
 .stem-table {
     border-collapse: collapse;
-    font-size: 0.95rem;
-}
-
-.stem-table th,
-.stem-table td {
-    border: 1px solid var(--border-color);
-    padding: 0.4rem 0.75rem;
-    text-align: center;
+    width: 100%;
+    max-width: 480px;
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-card) !important;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    border: var(--border-stroke) solid var(--border-color);
 }
 
 .stem-table th {
-    background: var(--bg-tertiary);
-    font-weight: 600;
+    background-color: var(--bg-tertiary);
     color: var(--text-primary);
+    font-family: var(--font-headline);
+    font-weight: 700;
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--border-color);
 }
 
 .stem-table td {
-    color: var(--text-primary);
-}
-
-.stem-diagram {
-    background: var(--bg-tertiary);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 1rem;
-    max-width: 400px;
-}
-
-.stem-diagram-desc {
-    font-size: 0.95rem;
+    padding: 12px 16px;
+    border-bottom: var(--border-stroke-thin) solid var(--border-color);
     color: var(--text-secondary);
-    font-style: italic;
-    text-align: center;
+}
+
+.stem-table tr:last-child td {
+    border-bottom: none;
+}
+
+.stem-table tr:hover td {
+    background-color: var(--bg-tertiary);
 }

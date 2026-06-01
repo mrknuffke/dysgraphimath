@@ -1,332 +1,204 @@
+/* ==========================================
+   DysgraphiMath: GridMode CSS Stylesheet
+   ========================================== */
+
 .grid-mode-container {
   flex: 1;
+  display: flex;
   flex-direction: column;
-  gap: 2rem;
-  padding: 2rem;
+  gap: 32px;
+  padding: 32px 24px;
   width: 100%;
   max-width: 800px;
-  /* Centered column */
   margin: 0 auto;
   align-items: stretch;
 }
 
-/* Settings Panel */
+/* Settings Panel & Worksheet Panel */
 .grid-settings,
 .grid-worksheet {
   flex: 1;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
-  padding: 1.5rem;
+  background-color: var(--bg-secondary);
+  border: var(--border-stroke) solid var(--border-color) !important;
+  box-shadow: var(--shadow-card) !important;
+  padding: 32px;
+  border-radius: var(--radius-card) !important;
 }
 
 .grid-settings h2,
 .grid-worksheet h2 {
-  font-size: 1.2rem;
+  font-family: var(--font-headline);
+  font-size: 1.4rem;
+  font-weight: 700;
   color: var(--text-primary);
-  margin: 0 0 1.25rem;
+  margin: 0 0 24px;
+  border-bottom: var(--border-stroke) solid var(--border-color);
+  padding-bottom: 12px;
 }
 
 .grid-settings-row {
-  margin-bottom: 1.25rem;
+  margin-bottom: 24px;
 }
 
 .grid-settings-row label {
   display: block;
-  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
   color: var(--text-secondary);
-  margin-bottom: 0.4rem;
-  font-weight: 600;
+  margin-bottom: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
 .grid-toggle-group {
   display: flex;
-  gap: 0.5rem;
+  gap: 12px;
 }
 
+/* Modern Toggle Buttons */
 .grid-toggle {
   flex: 1;
-  padding: 0.6rem 0.75rem;
-  border: 1.5px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font-size: 0.9rem;
+  padding: 12px 16px;
+  border: var(--border-stroke) solid var(--border-color) !important;
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+  font-family: var(--font-headline);
+  font-size: 0.95rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  box-shadow: var(--shadow-button);
+  transition: all 0.2s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 8px;
+  border-radius: var(--radius-sm) !important;
 }
 
 .grid-toggle:hover {
-  border-color: #10b981;
-}
-
-.grid-toggle.active {
-  border-color: #10b981;
-  background: rgba(16, 185, 129, 0.1);
-  color: #10b981;
-  font-weight: 600;
-}
-
-.grid-dim {
-  font-size: 0.75rem;
-  color: var(--text-tertiary);
-  font-weight: 400;
-}
-
-.grid-toggle.active .grid-dim {
-  color: #10b981;
-  opacity: 0.7;
-}
-
-/* Page counter */
-.grid-page-control {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.grid-page-control button {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 1.5px solid var(--border-color);
-  background: var(--bg-primary);
+  background-color: var(--bg-tertiary);
   color: var(--text-primary);
-  font-size: 1.1rem;
-  cursor: pointer;
-  transition: all 0.15s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.grid-page-control button:hover:not(:disabled) {
-  border-color: #10b981;
-}
-
-.grid-page-control button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.grid-page-control span {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  min-width: 28px;
-  text-align: center;
-}
-
-/* Generate button */
-.grid-generate-btn {
-  width: 100%;
-  padding: 0.75rem;
-  border: none;
-  border-radius: 10px;
-  background: #10b981;
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  transition: all 0.2s;
-  margin-top: 0.5rem;
-}
-
-.grid-generate-btn:hover {
-  background: #059669;
   transform: translateY(-1px);
 }
 
-/* Worksheet Section */
-.grid-worksheet-desc {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  margin: 0 0 1rem;
-  line-height: 1.5;
+/* Checked style: Fills with Amethyst Violet */
+.grid-toggle.active {
+  background-color: var(--accent-primary) !important;
+  color: #ffffff !important;
+  border-color: var(--accent-primary) !important;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.2) !important;
 }
 
-.grid-drop-zone {
-  border: 2px dashed var(--border-color);
-  border-radius: 12px;
-  padding: 2rem 1.5rem;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  color: var(--text-secondary);
+.grid-dim {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-tertiary);
 }
 
-.grid-drop-zone:hover,
-.grid-drop-zone.active {
-  border-color: #10b981;
-  background: rgba(16, 185, 129, 0.05);
+.grid-toggle.active .grid-dim {
+  color: #ffffff !important;
+  opacity: 0.8;
 }
 
-.grid-drop-zone svg {
-  color: #10b981;
-  margin-bottom: 0.5rem;
-}
-
-.grid-drop-zone .spinner {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.grid-drop-zone p {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-.grid-camera-btn {
-  display: inline-flex;
+/* Custom range sliders */
+.slider-container {
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-  padding: 0.6rem 1.2rem;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--bg-secondary);
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  gap: 16px;
 }
 
-.grid-camera-btn:hover {
-  background: var(--accent-light);
+.slider-val {
+  min-width: 45px;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
   color: var(--accent-primary);
-  border-color: var(--accent-primary);
+  text-align: right;
 }
 
-.grid-error {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-  padding: 0.6rem 0.8rem;
-  background: rgba(250, 82, 82, 0.1);
-  color: var(--error);
-  border-radius: 8px;
-  font-size: 0.85rem;
-}
-
-/* Problems Preview */
-.grid-problems-count {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  margin: 0 0 0.75rem;
-}
-
-.grid-problems-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-  max-height: 300px;
-  overflow-y: auto;
-}
-
-.grid-problem-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-}
-
-.grid-problem-num {
-  font-size: 0.85rem;
-  color: var(--text-tertiary);
-  font-weight: 600;
-  min-width: 22px;
-}
-
-.grid-problem-input {
+input[type="range"].grid-slider {
   flex: 1;
-  padding: 0.6rem;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font-size: 0.95rem;
-  font-family: 'JetBrains Mono', monospace;
-  min-height: 80px;
-  /* Larger area */
-  resize: vertical;
-  line-height: 1.5;
-}
-
-.grid-problem-input:focus {
+  -webkit-appearance: none;
+  height: 6px;
+  background: var(--bg-tertiary);
   outline: none;
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(69, 105, 255, 0.1);
+  transition: all 0.15s ease;
+  border: none !important;
+  border-radius: var(--radius-pill) !important;
 }
 
-.grid-problem-remove {
-  width: 24px;
-  height: 24px;
-  border: none;
-  background: none;
-  color: var(--text-tertiary);
-  font-size: 1.2rem;
+input[type="range"].grid-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: var(--accent-primary);
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 50% !important;
+  box-shadow: var(--shadow-button);
+  transition: transform 0.1s ease;
+}
+
+input[type="range"].grid-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+/* Worksheet builder details */
+.worksheet-actions {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.15s;
+  gap: 16px;
+  margin-top: 32px;
 }
 
-.grid-problem-remove:hover {
-  color: var(--error);
-}
-
-.grid-worksheet-actions {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-}
-
-.grid-worksheet-actions .grid-generate-btn {
+.gen-btn {
   flex: 1;
-}
-
-.grid-clear-btn {
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--bg-primary);
-  color: var(--text-secondary);
-  font-size: 0.9rem;
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  border: var(--border-stroke) solid var(--accent-primary);
+  font-family: var(--font-headline);
+  font-weight: 600;
+  height: 48px;
   cursor: pointer;
-  transition: all 0.15s;
-  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+  border-radius: var(--radius-card) !important;
 }
 
-.grid-clear-btn:hover {
-  color: var(--text-primary);
-  border-color: var(--text-tertiary);
+.gen-btn:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+  transform: translateY(-1px);
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .grid-mode-container {
-    flex-direction: column;
-    padding: 1rem;
-  }
+/* Document config grid */
+.problem-card-item {
+  background-color: var(--bg-primary);
+  border: var(--border-stroke) solid var(--border-color);
+  padding: 16px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: var(--radius-card) !important;
+  transition: all 0.2s ease;
+}
 
-  .grid-settings,
-  .grid-worksheet {
-    width: 100%;
-  }
+.problem-card-item:hover {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-secondary);
+}
+
+.problem-card-item .item-text {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* Empty warning */
+.empty-warning {
+  text-align: center;
+  color: var(--text-tertiary);
+  padding: 32px;
+  font-style: italic;
+  font-size: 0.95rem;
 }

@@ -103,6 +103,52 @@ const SettingsModal = ({
                 </div>
                 )}
 
+                <div style={{ marginBottom: '1.5rem', borderTop: '1px solid var(--border-color)', paddingTop: '1rem' }}>
+                    <h3 style={{ fontSize: '1rem', color: 'var(--text-secondary)', marginBottom: '0.75rem', fontWeight: 600 }}>PDF & Print Settings</h3>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                        <span>PDF Font Family</span>
+                        <select
+                            value={settings.pdfFontFamily || 'helvetica'}
+                            onChange={(e) => onUpdateSettings('pdfFontFamily', e.target.value)}
+                            style={{ 
+                                padding: '0.3rem 0.5rem', 
+                                borderRadius: '6px', 
+                                border: '1px solid var(--border-color)', 
+                                background: 'var(--bg-secondary)', 
+                                color: 'var(--text-primary)',
+                                fontWeight: 500
+                            }}
+                        >
+                            <option value="helvetica">Sans-Serif (Helvetica)</option>
+                            <option value="courier">Monospace (Courier)</option>
+                            <option value="times">Serif (Times Roman)</option>
+                            <option value="opendyslexic">OpenDyslexic (Accessibility)</option>
+                        </select>
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span>PDF Theme Color</span>
+                        <select
+                            value={settings.pdfThemeColor || 'blue'}
+                            onChange={(e) => onUpdateSettings('pdfThemeColor', e.target.value)}
+                            style={{ 
+                                padding: '0.3rem 0.5rem', 
+                                borderRadius: '6px', 
+                                border: '1px solid var(--border-color)', 
+                                background: 'var(--bg-secondary)', 
+                                color: 'var(--text-primary)',
+                                fontWeight: 500
+                            }}
+                        >
+                            <option value="blue">Classic Blue</option>
+                            <option value="green">Ecology Green</option>
+                            <option value="slate">Slate Gray</option>
+                            <option value="black">High Contrast Black</option>
+                        </select>
+                    </div>
+                </div>
+
                 <button
                     onClick={onClose}
                     style={{

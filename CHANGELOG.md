@@ -1,5 +1,45 @@
 # Changelog
 
+## [3.16.0] - 2026-06-01
+
+### Added
+- **Soft Premium Bento Visual Redesign** — Pivoted the visual style from the heavy, sharp-edged Refined Brutalist layout to a sleek, modern, soft-rounded Bento layout inspired by `sciencepracticeapp`.
+- **Elegant Rounded Geometry** — Replaced all sharp corners with standard `12px` curves (`border-radius: 12px` / `var(--radius-card)`) on buttons, inputs, modal containers, and modules. Applied smaller `6px` radii for checkboxes, tabs, and keycaps.
+- **Outfit & Plus Jakarta Sans Typography** — Swapped Space Grotesk and Archivo Narrow for Outfit (rounded geometric headings and hero text) and Plus Jakarta Sans (sleek, readable body copy), while keeping JetBrains Mono for clean code and formula presentation.
+- **Slate, Amethyst & Rose Palette** — Created a sophisticated color system with deep slate backgrounds, vibrant amethyst violet primary action elements, glowing sunset coral rose highlights, and soft mint indicators for success/correct results.
+- **Glassmorphic Floating Capsules** — Redesigned floating command bars, keypad dialogs, and slide-out menus as rounded, translucent glass panels featuring soft shadows (`box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.04)`) and glowing focus rings.
+- **Glossy PWA Logo & Favicon Assets** — Replaced raw brutalist files with a gorgeous 3D glassmorphic logo combining a violet-to-rose glowing summation Σ and a stylized plus symbol inside a premium slate rounded tile.
+
+## [3.15.0] - 2026-06-01
+
+### Added
+- **Refined Brutalist Visual Overhaul** — Visual redesign of the entire site: landing page, global headers, mode pages, and active workspaces.
+- **Unified CSS Token System** — Built a comprehensive design token stylesheet in `src/index.css` for both light and dark brutalist themes, setting up:
+  - Font families: geometric headers (`Space Grotesk`), clean body (`Archivo Narrow`), mathematical text/code (`JetBrains Mono`).
+  - Dark Mode background is Deep Charcoal (`#131313`) and light mode background is `#f9f9f9` with high-contrast radial dot grid systems.
+  - Zero border-radii (`border-radius: 0px !important`) to enforce sharp neobrutalist boundaries.
+  - Solid offset drop-shadows and hover-translation transitions.
+  - Checkbox overrides: square shape with thick border, active state fills with yellow and uses a black "X" instead of a checkmark.
+- **Bento Landing Page Overhaul** — Redesigned the landing page (`ModeSelector`) with the vibrant yellow mathematical sandbox hero banner and the 2x2 Bento card layout with custom tags/icons and interactive hover lifting.
+- **Asymmetric Support Section** — Rendered the asymmetric "Brutal Efficiency for Neurodivergent Minds" section, displaying Dysgraphia Support and ADHD Friendly tags along with the blueprint preview illustration.
+- **Workspace Styles Overhaul** — Standardized all active mode headers to utilize zero-radius navigation bars and styled mathematical keypads, steps lists, sidebar tabs, and configuration widgets to match.
+
+---
+
+## [3.14.0] - 2026-06-01
+
+### Added
+- **Beautiful LaTeX Math Typography (KaTeX)** — Integrated standard mathematical typesetting dynamically. Formulas in Solve, Steps, clickable equation overlays, and Problem stems are rendered in high-fidelity KaTeX. Math elements are custom-colored (variables, functions, operators) dynamically unless syntax highlighting is disabled in Settings.
+- **Batch Export System** — Added multi-page page-sequencing compilation. Students can now "Save to Batch" in Clean Up mode to collect multiple scanned pages and export them all as a single, landscape 2-column PDF worksheet. In Grid mode, teachers/students can upload/extract multiple sheets to append problems to the active worksheet dynamically.
+- **Configurable PDF & Print Templates** — Added customizable PDF settings to the Settings Modal. Persisted font family choices (Helvetica, Courier, Times, and OpenDyslexic for accessibility) and print color schemes (Classic Blue, Ecology Green, Slate Gray, High Contrast Black) dynamically at draw-time across all session reports, worksheets, and grid papers. Pre-loaded base64 TrueType fonts offline to preserve print-friendly accessibility without third-party network fetches.
+- **TypeScript Integration** — Added TypeScript compiler support to Vite + React 19 environment. Migrated the core regex operation parser from `commandParser.js` to a strictly-typed `commandParser.ts` exposing structured mathematical interface contracts.
+
+### Fixed
+- **Desmos Calculator Viewport Collapsing** — Swapped Desmos calculator initializers to lazy-instantiate only on container visibility, resolving a layout bug where Desmos rendered at `0px` inside hidden DOM elements. Added robust connection retry logic (max 15 attempts) with elegant offline warning alerts.
+- **Content Security Policy** — Broadened production CSP policies to whitelist all required subdomains under `*.desmos.com` for cross-origin assets.
+
+---
+
 ## [3.13.3] - 2026-03-29
 
 ### Changed

@@ -1,5 +1,5 @@
 /**
- * commandParser.js
+ * commandParser.ts
  *
  * Shared command-to-operation parser. Single source of truth for all
  * natural-language text commands that map to a local math operation ID.
@@ -12,11 +12,18 @@
  * the caller should fall through to Gemini / a solve attempt.
  */
 
+export interface ParsedOperation {
+    opId: string;
+    opValue: string | null;
+}
+
 /**
- * @param {string} text  Raw command text (may be mixed case)
- * @returns {{ opId: string, opValue: string|null } | null}
+ * Parses raw text input into a structured operation or returns null if no match is found.
+ * 
+ * @param text Raw command text
+ * @returns ParsedOperation structure or null
  */
-export function parseCommandToOperation(text) {
+export function parseCommandToOperation(text: string | null | undefined): ParsedOperation | null {
     if (!text) return null;
     const lower = text.trim().toLowerCase();
 
@@ -47,7 +54,7 @@ export function parseCommandToOperation(text) {
     // ── Short forms: "div 3", "mul 2", "add 5", "sub 3" ─────────────────────
     const shortMatch = lower.match(/^(div|mul|add|sub)\s+(\S+)$/);
     if (shortMatch) {
-        const opMap = {
+        const opMap: Record<string, string> = {
             div: 'divide_both_sides',
             mul: 'multiply_both_sides',
             add: 'add_both_sides',

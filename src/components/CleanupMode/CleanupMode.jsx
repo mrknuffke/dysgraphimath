@@ -1,15 +1,17 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Upload, Copy, FileDown, Loader2, AlertCircle, Mic, Camera, Wand2, Check, X } from 'lucide-react';
+import { Upload, Copy, FileDown, Loader2, AlertCircle, Mic, Camera, Wand2, Check, X, Layers, Trash2 } from 'lucide-react';
 import { cleanupHandwriting, applyCleanupCorrection } from '../../services/geminiService';
-import { generateCleanupPDF } from '../../utils/pdfGenerator';
+import { generateCleanupPDF, generateCleanupBatchPDF } from '../../utils/pdfGenerator';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
+import { useToast } from '../../context/ToastContext';
 import ExportOptionsModal from '../ExportOptions/ExportOptionsModal';
 import WebcamCapture from '../WebcamCapture/WebcamCapture';
 import './CleanupMode.css';
 import { logger } from '../../utils/logger';
 
 const CleanupMode = ({ studentName = '', isOnline = true }) => {
+  const toast = useToast();
   const [phase, setPhase] = useState('upload'); // 'upload' | 'processing' | 'review'
   const [originalImage, setOriginalImage] = useState(null);
   const [imageDataUrl, setImageDataUrl] = useState(null); // full data URL for PDF embedding
@@ -18,8 +20,9 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
   const [copyFeedback, setCopyFeedback] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
-  const [showExportOptions, setShowExportOptions] = useState(false);
+  const [showExportOptions, setShowExportOptions] = useState(null); // 'single' | 'batch' | null
   const [showWebcam, setShowWebcam] = useState(false);
+  const [batchPages, setBatchPages] = useState([]); // Array of { cleanedText, originalImage, imageDataUrl }
 
   // Correction toolbar state
   const [selection, setSelection] = useState({ start: 0, end: 0, text: '' });
@@ -123,11 +126,23 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
     }
   };
 
-  const handleExportPDF = () => setShowExportOptions(true);
+  const handleExportPDF = () => setShowExportOptions('single');
 
   const handleExportConfirm = ({ studentName: name, topic }) => {
-    setShowExportOptions(false);
-    generateCleanupPDF(cleanedText, name, topic, imageDataUrl);
+    const mode = showExportOptions;
+    setShowExportOptions(null);
+    if (mode === 'single') {
+      generateCleanupPDF(cleanedText, name, topic, imageDataUrl);
+    } else if (mode === 'batch') {
+      generateCleanupBatchPDF(batchPages, name, topic);
+    }
+  };
+
+  const handleSaveToBatch = () => {
+    if (!cleanedText.trim()) return;
+    setBatchPages(prev => [...prev, { cleanedText, originalImage, imageDataUrl }]);
+    toast.success(`Saved Page ${batchPages.length + 1} to your batch!`);
+    handleNewUpload();
   };
 
   useEffect(() => {
@@ -294,10 +309,37 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
     }
   };
 
-  // ─── Upload phase ────────────────────────────────────────────────────────────
   if (phase === 'upload') {
     return (
       <div className="cleanup-container">
+        {batchPages.length > 0 && (
+          <div className="cleanup-batch-status" style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            padding: '0.75rem 1rem',
+            background: 'var(--bg-secondary)',
+            border: '1px solid var(--border-color)',
+            borderRadius: '8px',
+            marginBottom: '1rem',
+            fontSize: '0.9rem',
+            width: '100%',
+            boxSizing: 'border-box'
+          }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+              <Layers size={16} style={{ color: 'var(--accent-primary)' }} />
+              <strong>Batch Queue:</strong> {batchPages.length} cleaned page{batchPages.length !== 1 ? 's' : ''} saved in queue.
+            </span>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <button className="cleanup-action-btn primary" onClick={() => setShowExportOptions('batch')} style={{ padding: '0.3rem 0.8rem', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                <FileDown size={14} /> Export Compiled Batch ({batchPages.length})
+              </button>
+              <button className="cleanup-action-btn secondary" onClick={() => { if (confirm('Discard all batch pages?')) setBatchPages([]); }} style={{ padding: '0.3rem 0.8rem', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', color: 'var(--error)' }}>
+                <Trash2 size={14} /> Clear Batch
+              </button>
+            </div>
+          </div>
+        )}
         <div className="cleanup-upload-area">
           <div
             className={`cleanup-drop-zone ${isDragActive ? 'active' : ''}`}
@@ -359,6 +401,34 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
 
   return (
     <div className="cleanup-container">
+      {batchPages.length > 0 && (
+        <div className="cleanup-batch-status" style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '0.75rem 1rem',
+          background: 'var(--bg-secondary)',
+          border: '1px solid var(--border-color)',
+          borderRadius: '8px',
+          marginBottom: '1rem',
+          fontSize: '0.9rem',
+          width: '100%',
+          boxSizing: 'border-box'
+        }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+            <Layers size={16} style={{ color: 'var(--accent-primary)' }} />
+            <strong>Batch Queue:</strong> {batchPages.length} cleaned page{batchPages.length !== 1 ? 's' : ''} saved in queue.
+          </span>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <button className="cleanup-action-btn primary" onClick={() => setShowExportOptions('batch')} style={{ padding: '0.3rem 0.8rem', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+              <FileDown size={14} /> Export Compiled Batch ({batchPages.length})
+            </button>
+            <button className="cleanup-action-btn secondary" onClick={() => { if (confirm('Discard all batch pages?')) setBatchPages([]); }} style={{ padding: '0.3rem 0.8rem', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', color: 'var(--error)' }}>
+              <Trash2 size={14} /> Clear Batch
+            </button>
+          </div>
+        </div>
+      )}
       <div className="cleanup-compare">
         <div className="cleanup-panel cleanup-original">
           <h3>Your Original</h3>
@@ -453,7 +523,11 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
         </button>
         <button className="cleanup-action-btn primary" onClick={handleExportPDF}>
           <FileDown size={16} />
-          Export PDF
+          Export Page PDF
+        </button>
+        <button className="cleanup-action-btn secondary" onClick={handleSaveToBatch}>
+          <Layers size={16} />
+          Save to Batch
         </button>
         <button className="cleanup-action-btn secondary" onClick={handleNewUpload}>
           <Upload size={16} />
@@ -472,7 +546,7 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
         <ExportOptionsModal
           studentName={studentName}
           onExport={handleExportConfirm}
-          onCancel={() => setShowExportOptions(false)}
+          onCancel={() => setShowExportOptions(null)}
         />
       )}
 

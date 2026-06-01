@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Square, ArrowRight, Sparkles, Pencil, Check, X } from 'lucide-react';
 import SelectableEquation from '../EquationDisplay/SelectableEquation';
+import KatexEquation from '../EquationDisplay/KatexEquation';
 import { transcribeAudio } from '../../services/operationParser';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
-import { colorizeEquation } from '../../utils/colorCoder';
 import { parseCommandToOperation } from '../../utils/commandParser';
 import './StepsDisplay.css';
 
@@ -93,7 +93,9 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, visualSetting
             <div className="steps-container">
                 {steps.length === 0 ? (
                     <div className="empty-state">
-                        <div className="step-equation active initial-equation">{currentEquation ? colorizeEquation(currentEquation) : "Loading..."}</div>
+                        <div className="step-equation active initial-equation">
+                            {currentEquation ? <KatexEquation equation={currentEquation} highlight={visualSettings?.syntaxHighlighting} /> : "Loading..."}
+                        </div>
                         <p>Ready to start solving.</p>
                         <p className="empty-hint">Use the Action Bar below to solve step-by-step.</p>
                     </div>
@@ -116,7 +118,7 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, visualSetting
                                     </div>
                                 ) : (
                                     <div className="step-equation" onClick={() => onEditStep && startEdit(index, 'equation', step.equation)}>
-                                        {colorizeEquation(step.equation)}
+                                        <KatexEquation equation={step.equation} highlight={visualSettings?.syntaxHighlighting} />
                                         {onEditStep && <Pencil size={14} className="step-edit-icon" />}
                                     </div>
                                 )}
@@ -162,6 +164,7 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, visualSetting
                             <SelectableEquation
                                 equation={currentEquation || ""}
                                 onOperation={onOperation}
+                                visualSettings={visualSettings}
                             />
                         </div>
                     </div>

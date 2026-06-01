@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { colorizeEquation } from '../../utils/colorCoder';
+import KatexEquation from './KatexEquation';
 import './SelectableEquation.css';
 
-const SelectableEquation = ({ equation, onOperation }) => {
+const SelectableEquation = ({ equation, onOperation, visualSettings }) => {
     const [tokens, setTokens] = useState([]);
     const [selectedIndex, setSelectedIndex] = useState(null);
 
@@ -114,7 +114,7 @@ const SelectableEquation = ({ equation, onOperation }) => {
                             onClick={() => handleTokenClick(index)}
                             title={!isOp ? 'Tap to select this term' : ''}
                         >
-                            {isOp ? token.text : colorizeEquation(token.text)}
+                            <KatexEquation equation={token.text} highlight={visualSettings?.syntaxHighlighting} />
                         </span>
                     );
                 })}

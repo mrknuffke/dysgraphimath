@@ -45,13 +45,40 @@ function App() {
   const [showAbout, setShowAbout] = useState(false);
   const [showDesmos, setShowDesmos] = useState(false);
   const [desmosType, setDesmosType] = useState(() => localStorage.getItem('desmosType') || 'scientific');
-  const [visualSettings, setVisualSettings] = useState({
-    useDyslexicFont: false,
-    lineHeight: 1.5,
-    syntaxHighlighting: false,
-    backgroundStyle: 'plain',
-    showScratchSpace: false
+  const [visualSettings, setVisualSettings] = useState(() => {
+    try {
+      const stored = localStorage.getItem('visualSettings');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        return {
+          useDyslexicFont: false,
+          lineHeight: 1.5,
+          syntaxHighlighting: false,
+          backgroundStyle: 'plain',
+          showScratchSpace: false,
+          pdfFontFamily: 'helvetica',
+          pdfThemeColor: 'blue',
+          ...parsed
+        };
+      }
+    } catch (e) {
+      logger.error('Failed to load visualSettings from localStorage:', e);
+    }
+    return {
+      useDyslexicFont: false,
+      lineHeight: 1.5,
+      syntaxHighlighting: false,
+      backgroundStyle: 'plain',
+      showScratchSpace: false,
+      pdfFontFamily: 'helvetica',
+      pdfThemeColor: 'blue'
+    };
   });
+
+  // Persist visual settings changes to localStorage
+  useEffect(() => {
+    localStorage.setItem('visualSettings', JSON.stringify(visualSettings));
+  }, [visualSettings]);
 
   // Custom Hooks
   const { isDarkMode, toggleDarkMode } = useDarkMode();
@@ -128,7 +155,7 @@ function App() {
         <>
           <header className="app-header">
             <div className="logo-section" onClick={() => setActiveMode(null)} title="Back to Home">
-              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 8 }} /></span>
+              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 0 }} /></span>
               <h1>DysgraphiMath</h1>
             </div>
             <div className="header-controls">
@@ -154,7 +181,7 @@ function App() {
         <>
           <header className="app-header">
             <div className="logo-section" onClick={() => setActiveMode(null)} title="Back to Home">
-              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 8 }} /></span>
+              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 0 }} /></span>
               <h1>DysgraphiMath</h1>
             </div>
             <div className="header-controls">
@@ -176,7 +203,7 @@ function App() {
         <>
           <header className="app-header">
             <div className="logo-section" onClick={() => setActiveMode(null)} title="Back to Home">
-              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 8 }} /></span>
+              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 0 }} /></span>
               <h1>DysgraphiMath</h1>
             </div>
             <div className="header-controls">
@@ -201,7 +228,7 @@ function App() {
         <>
           <header className="app-header">
             <div className="logo-section" onClick={() => setActiveMode(null)} title="Back to Home">
-              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 8 }} /></span>
+              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 0 }} /></span>
               <h1>DysgraphiMath</h1>
             </div>
             <div className="header-controls">
@@ -267,6 +294,7 @@ function App() {
                   viewMode={solver.viewMode}
                   onToggleView={() => solver.setViewMode(solver.viewMode === 'steps' ? 'graph' : 'steps')}
                   onSpeakProblem={() => speakText(solver.currentProblem?.text)}
+                  visualSettings={visualSettings}
                 />
 
                 {solver.problemQueue.length > 0 && (
@@ -373,7 +401,7 @@ function App() {
                   </div>
                 ) : (
                   <div className="empty-state-message">
-                    <img src="/favicon.png" alt="DysgraphiMath" className="empty-icon" style={{ width: 80, height: 80, borderRadius: 16 }} />
+                    <img src="/favicon.png" alt="DysgraphiMath" className="empty-icon" style={{ width: 80, height: 80, borderRadius: 0 }} />
                     <h3>Ready to Math?</h3>
                     <button className="primary-btn" onClick={() => solver.setShowSessionSetup(true)}>Start New Session</button>
                   </div>
@@ -452,7 +480,7 @@ function App() {
       <SettingsModal
         isOpen={showSettings}
         onClose={() => setShowSettings(false)}
-        settings={activeMode === 'solver' ? visualSettings : { useDyslexicFont: visualSettings.useDyslexicFont, lineHeight: visualSettings.lineHeight }}
+        settings={visualSettings}
         onUpdateSettings={(key, val) => setVisualSettings(prev => ({ ...prev, [key]: val }))}
       />
 

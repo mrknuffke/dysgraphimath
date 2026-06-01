@@ -1,73 +1,84 @@
+/* ==========================================
+   DysgraphiMath: AboutModal CSS Stylesheet
+   ========================================== */
+
 .about-modal-overlay {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.7);
     display: flex;
     justify-content: center;
     align-items: center;
     z-index: 3000;
-    backdrop-filter: blur(5px);
+    backdrop-filter: blur(4px);
     animation: fadeIn 0.2s ease-out;
 }
 
 .about-modal {
-    background: var(--bg-secondary);
+    background-color: var(--bg-secondary);
     width: 90%;
     max-width: 500px;
-    padding: 2.5rem;
-    border-radius: 24px;
+    padding: 32px;
     position: relative;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-brutalist-lg) !important;
+    border: var(--border-stroke) solid var(--border-color) !important;
     max-height: 90vh;
     overflow-y: auto;
 }
 
 .about-header {
     text-align: center;
-    margin-bottom: 2rem;
+    margin-bottom: 24px;
 }
 
 .logo-icon-large {
-    background: linear-gradient(135deg, var(--accent-light) 0%, var(--bg-secondary) 100%);
+    background-color: var(--bg-tertiary);
     width: 80px;
     height: 80px;
-    border-radius: 50%;
+    border-radius: 0px !important; /* Zero radius override */
+    border: var(--border-stroke) solid var(--border-color);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 1rem;
+    margin: 0 auto 16px;
     color: var(--accent-primary);
+    box-shadow: var(--shadow-brutalist);
 }
 
 .about-modal h2 {
+    font-family: var(--font-headline);
     font-size: 1.8rem;
+    font-weight: 700;
     margin: 0;
     color: var(--text-primary);
+    text-transform: uppercase;
 }
 
 .beta-badge {
     display: inline-block;
-    margin-top: 0.5rem;
-    padding: 0.2rem 0.75rem;
-    background: rgba(250, 176, 5, 0.15);
-    color: #f59e0b;
-    border-radius: 20px;
+    margin-top: 8px;
+    padding: 4px 12px;
+    background-color: var(--accent-tertiary);
+    color: #000000;
+    border: var(--border-stroke-thin) solid var(--border-color);
+    font-family: var(--font-mono);
     font-size: 0.8rem;
-    font-weight: 600;
+    font-weight: 700;
+    text-transform: uppercase;
 }
 
 .about-content section {
-    margin-bottom: 1.5rem;
+    margin-bottom: 24px;
 }
 
 .about-content h3 {
+    font-family: var(--font-headline);
     font-size: 1rem;
     color: var(--accent-primary);
-    margin-bottom: 0.5rem;
+    margin-bottom: 8px;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     font-weight: 700;
@@ -83,27 +94,32 @@
 .mode-guide-links {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 8px;
 }
 
 .mode-guide-link {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    background: var(--bg-primary);
+    gap: 12px;
+    padding: 12px 16px;
+    border: var(--border-stroke) solid var(--border-color) !important;
+    background-color: var(--bg-primary);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.15s ease;
     text-align: left;
     width: 100%;
+    box-shadow: 2px 2px 0px 0px var(--border-color);
 }
 
 .mode-guide-link:hover {
-    border-color: var(--mode-color, var(--accent-primary));
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
+    background-color: var(--bg-tertiary);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0px 0px var(--accent-primary) !important;
+}
+
+.mode-guide-link:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px 0px rgba(0,0,0,0) !important;
 }
 
 .mode-guide-icon {
@@ -113,81 +129,97 @@
 }
 
 .mode-guide-label {
-    font-weight: 600;
+    font-family: var(--font-headline);
+    font-weight: 700;
     color: var(--text-primary);
     font-size: 0.95rem;
+    text-transform: uppercase;
 }
 
 /* Guide detail view */
 .guide-back-btn {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 6px;
     background: none;
-    border: none;
-    color: var(--text-secondary);
+    border: var(--border-stroke-thin) solid var(--border-color);
+    box-shadow: 2px 2px 0px 0px var(--border-color);
+    color: var(--text-primary);
     cursor: pointer;
-    font-size: 0.9rem;
-    padding: 0.25rem 0;
-    margin-bottom: 0.5rem;
-    transition: color 0.2s;
+    font-family: var(--font-headline);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 4px 12px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
 }
 
 .guide-back-btn:hover {
-    color: var(--accent-primary);
+    background-color: var(--bg-tertiary);
+}
+
+.guide-back-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px 0px rgba(0,0,0,0) !important;
 }
 
 .guide-steps {
     list-style: decimal;
-    padding-left: 1.5rem;
-    margin: 0.5rem 0 0;
+    padding-left: 20px;
+    margin: 8px 0 0;
     color: var(--text-secondary);
     line-height: 1.7;
 }
 
 .guide-steps li {
-    margin-bottom: 0.35rem;
+    margin-bottom: 6px;
 }
 
 /* About links */
 .about-links {
     display: flex;
-    gap: 0.75rem;
-    margin-top: 0.75rem;
+    gap: 12px;
+    margin-top: 12px;
     flex-wrap: wrap;
 }
 
 .about-link-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-    background: var(--bg-primary);
+    gap: 8px;
+    padding: 8px 16px;
+    border: var(--border-stroke) solid var(--border-color) !important;
+    background-color: var(--bg-primary);
     color: var(--text-primary);
+    font-family: var(--font-headline);
     font-size: 0.85rem;
-    font-weight: 500;
+    font-weight: 700;
     text-decoration: none;
-    transition: all 0.2s;
+    transition: all 0.15s ease;
+    box-shadow: 2px 2px 0px 0px var(--border-color);
+    text-transform: uppercase;
 }
 
 .about-link-btn:hover {
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
-    transform: translateY(-1px);
+    background-color: var(--bg-tertiary);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px 0px var(--accent-primary) !important;
+}
+
+.about-link-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px 0px rgba(0,0,0,0) !important;
 }
 
 .about-link-btn.kofi {
-    border-color: #ff5e5b;
+    border-color: #ff5e5b !important;
     color: #ff5e5b;
 }
 
 .about-link-btn.kofi:hover {
-    background: rgba(255, 94, 91, 0.1);
+    background-color: rgba(255, 94, 91, 0.1);
 }
 
-/* Existing styles */
 .feature-list {
     list-style: none;
     padding: 0;
@@ -195,33 +227,33 @@
 }
 
 .feature-list li {
-    margin-bottom: 0.75rem;
-    padding-left: 1.5rem;
+    margin-bottom: 12px;
+    padding-left: 20px;
     position: relative;
     color: var(--text-secondary);
 }
 
 .feature-list li::before {
-    content: "\2022";
+    content: "■"; /* Chunky brutalist square instead of round bullet */
     color: var(--accent-primary);
     font-weight: bold;
-    font-size: 1.5rem;
+    font-size: 0.8rem;
     position: absolute;
     left: 0;
-    top: -0.2rem;
+    top: 2px;
 }
 
 .credits {
     text-align: center;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border-color);
-    margin-top: 1.5rem;
+    padding-top: 16px;
+    border-top: var(--border-stroke) solid var(--border-color);
+    margin-top: 24px;
 }
 
 .credit-link {
     color: var(--accent-primary);
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 700;
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -236,11 +268,11 @@
 .sub-credit {
     font-size: 0.9rem;
     color: var(--text-tertiary);
-    margin-top: 0.5rem;
+    margin-top: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.25rem;
+    gap: 4px;
 }
 
 .heart-icon {
@@ -250,25 +282,36 @@
 
 .about-modal .close-icon {
     position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
+    top: 24px;
+    right: 24px;
     background: none;
-    border: none;
-    color: var(--text-tertiary);
+    border: var(--border-stroke) solid var(--border-color);
+    box-shadow: 2px 2px 0px 0px var(--border-color);
+    color: var(--text-primary);
     cursor: pointer;
-    transition: color 0.2s;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.1s ease;
+    padding: 0;
 }
 
 .about-modal .close-icon:hover {
-    color: var(--text-primary);
+    background-color: var(--bg-tertiary);
+}
+
+.about-modal .close-icon:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px 0px rgba(0,0,0,0) !important;
 }
 
 @keyframes fadeIn {
     from {
         opacity: 0;
-        transform: scale(0.95);
+        transform: scale(0.98);
     }
-
     to {
         opacity: 1;
         transform: scale(1);
@@ -276,10 +319,10 @@
 }
 
 .privacy-note {
-    background: rgba(51, 154, 240, 0.1);
-    border-left: 3px solid var(--accent-primary);
-    padding: 0.75rem 1rem;
-    border-radius: 0 8px 8px 0;
+    background-color: var(--bg-tertiary);
+    border: var(--border-stroke) solid var(--border-color);
+    border-left: 6px solid var(--accent-primary) !important;
+    padding: 12px 16px;
     font-size: 0.95rem;
     color: var(--text-secondary);
 }
@@ -288,34 +331,41 @@
 .about-dysgraphia-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.6rem;
-    background: rgba(124, 58, 237, 0.08);
-    border: 1px solid rgba(124, 58, 237, 0.25);
-    border-radius: 8px;
-    color: #7c3aed;
+    gap: 8px;
+    margin-top: 12px;
+    background-color: var(--bg-tertiary);
+    border: var(--border-stroke) solid var(--border-color) !important;
+    color: var(--accent-primary);
+    font-family: var(--font-headline);
     font-size: 0.85rem;
-    font-weight: 600;
-    padding: 0.4rem 0.9rem;
+    font-weight: 700;
+    padding: 8px 16px;
     cursor: pointer;
-    transition: all 0.2s;
+    box-shadow: 2px 2px 0px 0px var(--border-color);
+    transition: all 0.15s ease;
+    text-transform: uppercase;
 }
 
 .about-dysgraphia-link:hover {
-    background: rgba(124, 58, 237, 0.15);
-    transform: translateY(-1px);
+    background-color: var(--bg-tertiary);
+}
+
+.about-dysgraphia-link:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px 0px rgba(0,0,0,0) !important;
 }
 
 /* External resource links in the dysgraphia explainer */
 .about-resource-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 4px;
     color: var(--accent-primary);
     text-decoration: none;
     font-size: 0.9rem;
     transition: color 0.2s;
-    padding: 0.2rem 0;
+    padding: 4px 0;
+    font-weight: 700;
 }
 
 .about-resource-link:hover {

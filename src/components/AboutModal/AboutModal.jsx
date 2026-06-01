@@ -31,7 +31,8 @@ const MODE_GUIDES = {
                     "Crossed-out work appears with strikethrough so you can see changes",
                     "Diagrams are described in [brackets]",
                     "Highlight any text to use the AI 'Fix selection' toolbar for targeted corrections",
-                    "Tap 'Calc' in the header to use the built-in Desmos scientific or graphing calculators"
+                    "Tap 'Calc' in the header to use the built-in Desmos scientific or graphing calculators",
+                    "Save multiple cleanup pages using the 'Save to Batch' feature to compile them into a single PDF"
                 ]
             }
         ]
@@ -65,10 +66,12 @@ const MODE_GUIDES = {
             {
                 heading: "Features",
                 steps: [
+                    "Beautiful Math Notation: Formulas render with proper mathematical typesetting",
                     "Multi-problem sessions: load many problems and navigate between them",
                     "AI Math Tutor: tap 'Tutor' in the header to ask questions or get progressive hints — it will never give you the answer, but will guide you to it",
                     "Built-in Calculator: tap 'Calc' in the header to use Desmos scientific or graphing calculators alongside your work",
                     "Visual Settings: adjust font, spacing, and background to your needs",
+                    "PDF Customization: customize font family and print colors inside Settings for a personalized printed session report",
                     "Reference Shelf: look up formulas while you work",
                     "Session Reports: download a PDF of all your work when you finish"
                 ]
@@ -100,7 +103,9 @@ const MODE_GUIDES = {
                     "Upload a photo or document with problems on it",
                     "AI extracts each problem automatically",
                     "Edit the problem list if needed (add, remove, reword)",
-                    "Click \"Generate Worksheet\" to get one problem per page with grid space below for working"
+                    "Upload additional photos or files to append more problems to your active worksheet",
+                    "Click \"Generate Worksheet\" to get one problem per page with grid space below for working",
+                    "Personalize paper fonts and print colors via Settings to customize worksheets and grids"
                 ]
             }
         ]

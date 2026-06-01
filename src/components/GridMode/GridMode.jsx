@@ -1,14 +1,16 @@
 import { useState, useRef } from 'react';
-import { Download, Upload, Loader2, AlertCircle, Grid3X3, Circle, Camera } from 'lucide-react';
+import { Download, Upload, Loader2, AlertCircle, Grid3X3, Circle, Camera, Plus } from 'lucide-react';
 import { generateGridPaperPDF, generateWorksheetPDF } from '../../utils/pdfGenerator';
 import { extractEquation } from '../../services/ocrService';
 import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
 import ExportOptionsModal from '../ExportOptions/ExportOptionsModal';
 import WebcamCapture from '../WebcamCapture/WebcamCapture';
+import { useToast } from '../../context/ToastContext';
 import './GridMode.css';
 import { logger } from '../../utils/logger';
 
 const GridMode = ({ studentName, isOnline = true }) => {
+  const toast = useToast();
   // Grid settings
   const [paperSize, setPaperSize] = useState('a4');
   const [gridStyle, setGridStyle] = useState('boxes');
@@ -94,9 +96,18 @@ const GridMode = ({ studentName, isOnline = true }) => {
         return;
       }
 
-      setWorksheetProblems(problems);
+      setWorksheetProblems(prev => {
+        if (prev) {
+          toast.success(`Added ${problems.length} new problems to your worksheet!`);
+          return [...prev, ...problems];
+        } else {
+          toast.success(`Extracted ${problems.length} problems successfully!`);
+          return problems;
+        }
+      });
     } catch (err) {
       setError(err.message || 'Failed to process file.');
+      toast.error('Failed to extract problems.');
     }
     setIsProcessing(false);
   };
@@ -302,6 +313,16 @@ const GridMode = ({ studentName, isOnline = true }) => {
                 </div>
               ))}
             </div>
+
+            <div className="grid-problems-add-actions" style={{ display: 'flex', gap: '0.75rem', margin: '1rem 0' }}>
+              <button className="grid-add-more-btn" onClick={() => fileInputRef.current?.click()} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.4rem 0.8rem', fontSize: '0.85rem' }}>
+                <Upload size={14} /> Upload More
+              </button>
+              <button className="grid-add-more-btn" onClick={handleTakePhoto} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.4rem 0.8rem', fontSize: '0.85rem' }}>
+                <Camera size={14} /> Take Photo
+              </button>
+            </div>
+
             <div className="grid-worksheet-actions">
               <button className="grid-generate-btn" onClick={handleGenerateWorksheet}>
                 <Download size={18} />

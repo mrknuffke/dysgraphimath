@@ -17,6 +17,7 @@
     "heic2any": "^0.0.4",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.1.0",
+    "katex": "^0.17.0",
     "konva": "^10.2.0",
     "lucide-react": "^0.564.0",
     "mathjs": "^15.1.1",
@@ -36,6 +37,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "typescript": "^6.0.3",
     "vite": "^7.3.1",
     "vitest": "^4.0.18"
   }

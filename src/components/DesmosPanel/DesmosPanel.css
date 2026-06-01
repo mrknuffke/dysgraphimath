@@ -105,3 +105,40 @@
     min-width: 280px;
   }
 }
+
+.desmos-content-area {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  height: 100%;
+}
+
+.desmos-status-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem;
+  text-align: center;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  z-index: 5;
+}
+
+.desmos-status-overlay.error h3 {
+  margin: 0;
+  color: var(--error);
+  font-size: 1.1rem;
+}
+
+.desmos-status-overlay.error p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
