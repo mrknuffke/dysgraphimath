@@ -43,6 +43,7 @@ function App() {
   const [activeMode, setActiveMode] = useState(null); // null | 'cleanup' | 'solver' | 'grid'
   const [showSettings, setShowSettings] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
+  const [showAboutDysgraphia, setShowAboutDysgraphia] = useState(false);
   const [showDesmos, setShowDesmos] = useState(false);
   const [desmosType, setDesmosType] = useState(() => localStorage.getItem('desmosType') || 'scientific');
   const [visualSettings, setVisualSettings] = useState(() => {
@@ -142,6 +143,10 @@ function App() {
         <ModeSelector
           onSelectMode={setActiveMode}
           onShowAbout={() => setShowAbout(true)}
+          onShowDysgraphia={() => {
+            setShowAbout(true);
+            setShowAboutDysgraphia(true);
+          }}
           isDarkMode={isDarkMode}
           toggleDarkMode={toggleDarkMode}
           studentName={solver.studentName}
@@ -485,7 +490,15 @@ function App() {
       />
 
       {/* About modal renders at top level — accessible from landing page */}
-      {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
+      {showAbout && (
+        <AboutModal
+          onClose={() => {
+            setShowAbout(false);
+            setShowAboutDysgraphia(false);
+          }}
+          initialShowDysgraphia={showAboutDysgraphia}
+        />
+      )}
 
       {/* Resume session modal */}
       {solver.showResumeModal && solver.savedSession && (

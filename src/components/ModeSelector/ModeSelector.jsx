@@ -1,7 +1,42 @@
-import { FileText, Calculator, Grid3X3, MessageCircle, HelpCircle, User, Share2, Globe, ArrowRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { FileText, Calculator, Grid3X3, MessageCircle, HelpCircle, Share2, Globe, ArrowRight, X, Shield, BookOpen, Check, Github } from 'lucide-react';
 import './ModeSelector.css';
 
-const ModeSelector = ({ onSelectMode, onShowAbout, isDarkMode, toggleDarkMode, studentName, onStudentNameChange }) => {
+const ModeSelector = ({ onSelectMode, onShowAbout, isDarkMode, toggleDarkMode, studentName, onStudentNameChange, onShowDysgraphia }) => {
+  const [footerModal, setFooterModal] = useState(null); // null | 'privacy' | 'terms' | 'language' | 'share'
+  const [copied, setCopied] = useState(false);
+
+  // Handle automatic share copy toast dismiss
+  useEffect(() => {
+    if (footerModal === 'share') {
+      // If browser shares natively, do it
+      if (navigator.share) {
+        navigator.share({
+          title: 'DysgraphiMath',
+          text: 'Accessible math problem-solver for students with dysgraphia.',
+          url: window.location.href,
+        }).then(() => {
+          setFooterModal(null);
+        }).catch(() => {
+          // Fallback to copy
+          copyLink();
+        });
+      } else {
+        copyLink();
+      }
+    }
+  }, [footerModal]);
+
+  const copyLink = () => {
+    navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+    const timer = setTimeout(() => {
+      setCopied(false);
+      setFooterModal(null);
+    }, 2000);
+    return () => clearTimeout(timer);
+  };
+
   return (
     <div className="mode-selector-page">
       {/* Top Header Bar */}
@@ -46,7 +81,7 @@ const ModeSelector = ({ onSelectMode, onShowAbout, isDarkMode, toggleDarkMode, s
         <section className="intro-section">
           <h1 className="intro-title">DYSGRAPHIMATH</h1>
           <p className="intro-subtitle">
-            A smart digital math notebook designed to assist students with dysgraphia by separating mathematical thinking from physical writing demands.
+            A smart digital math notebook designed to assist students with <button className="dysgraphia-text-link" onClick={onShowDysgraphia} title="What is dysgraphia?">dysgraphia</button> by separating mathematical thinking from physical writing demands.
           </p>
         </section>
 
@@ -132,57 +167,114 @@ const ModeSelector = ({ onSelectMode, onShowAbout, isDarkMode, toggleDarkMode, s
             </div>
           </div>
         </section>
-
-        {/* Visual Divider */}
-        <div className="visual-divider"></div>
-
-        {/* Asymmetric Support / Feature Section */}
-        <section className="asymmetric-section">
-          <div className="asymmetric-text-block">
-            <h3 className="section-title">BRUTAL EFFICIENCY FOR NEURODIVERGENT MINDS</h3>
-            <p className="section-description font-body-lg">
-              DysgraphiMath removes the motor-skills barrier to advanced mathematics. We focus on the logic, so you don&apos;t have to fight the pencil.
-            </p>
-            <div className="tag-badges">
-              <span className="badge-block font-code-sm">DYSGRAPHIA SUPPORT</span>
-              <span className="badge-block font-code-sm">ADHD FRIENDLY</span>
-            </div>
-          </div>
-          
-          <div className="asymmetric-image-block brutalist-shadow-pink">
-            <div className="schematic-container">
-              <div className="coordinate-lines"></div>
-              <div className="schematic-math font-code-sm">f(x) = ax² + bx + c</div>
-              <div className="schematic-grid"></div>
-              <div className="floating-formula font-code-sm">y = mx + b</div>
-            </div>
-          </div>
-        </section>
       </main>
 
       {/* Footer */}
       <footer className="mode-footer">
         <div className="footer-left">
-          <span className="footer-brand font-code-sm">DYSGRAPHIMATH</span>
-          <p className="footer-copyright font-code-sm">© 2024 DysgraphiMath. Structure is beauty.</p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span className="footer-brand font-code-sm">DYSGRAPHIMATH</span>
+            <a 
+              href="https://github.com/mrknuffke/dysgraphimath" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="footer-link font-code-sm" 
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              title="Get your own local version on GitHub"
+            >
+              <Github size={14} /> GitHub
+            </a>
+          </div>
+          <p className="footer-copyright font-code-sm">
+            © 2026. Licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-secondary)', textDecoration: 'underline' }}>CC BY-NC-SA 4.0</a>.
+          </p>
         </div>
         <div className="footer-center">
-          <button className="footer-link font-code-sm" onClick={onShowAbout}>PRIVACY</button>
-          <button className="footer-link font-code-sm" onClick={onShowAbout}>TERMS</button>
+          <button className="footer-link font-code-sm" onClick={() => setFooterModal('privacy')}>PRIVACY</button>
+          <button className="footer-link font-code-sm" onClick={() => setFooterModal('terms')}>TERMS</button>
           <div className="status-indicator font-code-sm">
             <span className="status-dot"></span>
             <span>SYSTEM STATUS: ONLINE</span>
           </div>
         </div>
         <div className="footer-right">
-          <button className="icon-footer-btn" onClick={onShowAbout} title="Change Language">
+          <button className="icon-footer-btn" onClick={() => setFooterModal('language')} title="Change Language">
             <Globe size={16} />
           </button>
-          <button className="icon-footer-btn" onClick={onShowAbout} title="Share App">
+          <button className="icon-footer-btn" onClick={() => setFooterModal('share')} title="Share App">
             <Share2 size={16} />
           </button>
         </div>
       </footer>
+
+      {/* Footer Modals */}
+      {footerModal && (
+        <div className="modal-overlay" onClick={() => setFooterModal(null)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <button className="close-icon" onClick={() => setFooterModal(null)} style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}>
+              <X size={20} />
+            </button>
+
+            {footerModal === 'privacy' && (
+              <div className="footer-modal-content">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+                  <Shield size={28} style={{ color: 'var(--accent-primary)' }} />
+                  <h3 style={{ margin: 0, border: 'none', padding: 0 }}>Privacy Policy</h3>
+                </div>
+                <p style={{ lineHeight: 1.6, color: 'var(--text-secondary)' }}>
+                  <strong>Your work stays yours.</strong> DysgraphiMath runs entirely in your browser session. We do not store, collect, or share your handwritten uploads, scanned worksheets, generated grid PDFs, or audio voice notes on any server. All AI processing is handled in highly secure temporary sessions and permanently cleared when you close the tab.
+                </p>
+              </div>
+            )}
+
+            {footerModal === 'terms' && (
+              <div className="footer-modal-content">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+                  <BookOpen size={28} style={{ color: 'var(--accent-secondary)' }} />
+                  <h3 style={{ margin: 0, border: 'none', padding: 0 }}>Terms of Service</h3>
+                </div>
+                <p style={{ lineHeight: 1.6, color: 'var(--text-secondary)' }}>
+                  DysgraphiMath is a free, accessible digital mathematical learning workspace created to assist students with dysgraphia and neurodivergent thinking. The platform is provided &quot;as is&quot; without direct guarantees. It is designed to be used under teacher supervision or for home study to foster mathematical logic, alignment spacing, and confidence.
+                </p>
+              </div>
+            )}
+
+            {footerModal === 'language' && (
+              <div className="footer-modal-content">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+                  <Globe size={28} style={{ color: 'var(--accent-primary)' }} />
+                  <h3 style={{ margin: 0, border: 'none', padding: 0 }}>Select Language</h3>
+                </div>
+                <ul style={{ listStyle: 'none', padding: 0, margin: '16px 0 0 0' }}>
+                  <li style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', background: 'var(--bg-tertiary)', borderRadius: 8, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 8 }}>
+                    English (US) <Check size={16} style={{ color: 'var(--accent-primary)' }} />
+                  </li>
+                  <li style={{ padding: '12px 16px', color: 'var(--text-tertiary)', fontStyle: 'italic' }}>
+                    Español (Coming soon)
+                  </li>
+                  <li style={{ padding: '12px 16px', color: 'var(--text-tertiary)', fontStyle: 'italic' }}>
+                    Français (Coming soon)
+                  </li>
+                </ul>
+              </div>
+            )}
+
+            {footerModal === 'share' && (
+              <div style={{ textAlign: 'center', padding: '16px 0' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+                  <div style={{ width: 56, height: 56, borderRadius: '50%', backgroundColor: 'var(--accent-light)', display: 'flex', alignItems: 'center', justify: 'center', color: 'var(--accent-primary)', justifyContent: 'center' }}>
+                    <Check size={28} />
+                  </div>
+                  <h3 style={{ margin: 0, border: 'none', padding: 0 }}>Link Copied!</h3>
+                  <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
+                    DysgraphiMath URL has been copied to your clipboard.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

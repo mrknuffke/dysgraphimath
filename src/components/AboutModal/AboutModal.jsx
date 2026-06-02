@@ -191,9 +191,9 @@ const DYSGRAPHIA_INFO = {
     ]
 };
 
-const AboutModal = ({ onClose }) => {
+const AboutModal = ({ onClose, initialShowDysgraphia = false }) => {
     const [activeGuide, setActiveGuide] = useState(null);
-    const [showDysgraphia, setShowDysgraphia] = useState(false);
+    const [showDysgraphia, setShowDysgraphia] = useState(initialShowDysgraphia);
 
     // --- Dysgraphia Info View ---
     if (showDysgraphia) {
@@ -370,7 +370,15 @@ const AboutModal = ({ onClose }) => {
 
                     <section className="credits">
                         <p>Created by <a href="https://davidknuffke.com" target="_blank" rel="noopener noreferrer" className="credit-link">David Knuffke <ExternalLink size={12} /></a></p>
-                        <p className="sub-credit">Built with <Heart size={12} fill="#e03131" color="#e03131" className="heart-icon" /> for accessible education.</p>
+                        <p className="sub-credit">
+                          Get the source code on <a href="https://github.com/mrknuffke/dysgraphimath" target="_blank" rel="noopener noreferrer" className="credit-link">GitHub</a>.
+                        </p>
+                        <p className="sub-credit">
+                          Licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer" className="credit-link">CC BY-NC-SA 4.0</a>.
+                        </p>
+                        <p className="sub-credit" style={{ marginTop: 8 }}>
+                          Built with <Heart size={12} fill="#e03131" color="#e03131" className="heart-icon" /> for accessible education.
+                        </p>
                     </section>
                 </div>
 
