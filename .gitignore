@@ -127,3 +127,35 @@ dev-dist/
 # Curriculum materials (reference only, not bundled)
 curriculum/*/
 !curriculum/README.md
+
+# Local Environment Variables & Credentials
+.env
+.env.*
+!.env.example
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Agent / Copilot Cache & Scratch folders
+.agent/
+.claude/
+.gemini/
+antigravity-ide/
+*.log
+
+# Local Developer Debug & Test Scripts
+debug-data.js
+debug-data-simple.cjs
+test-iframe.html
+Errors/
+
+# Editor / IDE configuration files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+

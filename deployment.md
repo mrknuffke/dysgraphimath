@@ -2,6 +2,12 @@
 
 This guide describes how to securely run and deploy your own copy of **DysgraphiMath** with your own Google Gemini API Key. DysgraphiMath is designed with a **zero-exposure architecture**—your API key is never bundled or sent to the client browser, maintaining strict credential security.
 
+> [!WARNING]  
+> **This is a DIY, Vibe-Coded Project!**  
+> DysgraphiMath was created as an assistive technology passion project. It is heavily *vibe-coded* (crafted in partnership with AI models) and is very much a Do-It-Yourself (DIY) tool. **Use it entirely at your own risk.** 
+> While the codebase is fully operational and has undergone security hardening, bugs may occur, calculations might occasionally drift into alternate dimensions, and AI tutors can sometimes exhibit quirky behaviors. 
+
+
 ---
 
 ## 🔑 1. Obtaining a Google Gemini API Key
