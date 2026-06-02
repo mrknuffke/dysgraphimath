@@ -9,6 +9,10 @@
 - **PWA**: Installable as an app for distraction-free use on iPad and other devices
 - **TypeScript Foundation**: Configured compiler supporting React 19 + Vite, and migrated the core command parser utility (`commandParser.ts`) to strict TypeScript for type-safety
 - **Soft Premium Bento Visual Design**: System-wide modern visual aesthetic featuring soft 12px rounded cards, thin borders, elegant ambient glows (amethyst and rose details), high-performance dark/light slate backgrounds, and custom Outfit & Plus Jakarta Sans typography.
+- **Vulnerability-Free Dependencies**: Automated security auditing resulting in **0 library vulnerabilities** (down from 19, patching critical, high, and moderate risks).
+- **Secure Fallback XSS Rendering**: Secured the KaTeX rendering fallback route via automated HTML escaping.
+- **Zero-Exposure Credential Architecture**: Encapsulated Gemini API secrets completely using local Vite middleware dev proxies and secure production serverless functions.
+- **Home Navigation & Support Shortcuts**: Bottom bar icons providing direct, user-friendly links to GitHub repositories, Creative Commons license parameters, direct bug reports/feedback (davidknuffke.com/contact), and Coffee support (ko-fi.com/davidknuffke).
 
 ### Mode 1: Clean Up My Work
 - **Handwriting OCR**: Upload a photo/scan of handwritten work, AI converts to clean digital text

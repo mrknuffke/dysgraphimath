@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FileText, Calculator, Grid3X3, MessageCircle, HelpCircle, Share2, Globe, ArrowRight, X, Shield, BookOpen, Check, Github } from 'lucide-react';
+import { FileText, Calculator, Grid3X3, MessageCircle, HelpCircle, Share2, Globe, ArrowRight, X, Shield, BookOpen, Check, Github, Coffee, MessageSquare } from 'lucide-react';
 import './ModeSelector.css';
 
 const ModeSelector = ({ onSelectMode, onShowAbout, isDarkMode, toggleDarkMode, studentName, onStudentNameChange, onShowDysgraphia }) => {
@@ -198,6 +198,25 @@ const ModeSelector = ({ onSelectMode, onShowAbout, isDarkMode, toggleDarkMode, s
           </div>
         </div>
         <div className="footer-right">
+          <a 
+            href="https://davidknuffke.com/contact" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            className="icon-footer-btn" 
+            title="Feedback & Bug Reports"
+          >
+            <MessageSquare size={16} />
+          </a>
+          <a 
+            href="https://ko-fi.com/davidknuffke" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            className="icon-footer-btn kofi-btn" 
+            title="Support on Ko-fi"
+            style={{ color: 'var(--accent-secondary)' }}
+          >
+            <Coffee size={16} />
+          </a>
           <button className="icon-footer-btn" onClick={() => setFooterModal('language')} title="Change Language">
             <Globe size={16} />
           </button>

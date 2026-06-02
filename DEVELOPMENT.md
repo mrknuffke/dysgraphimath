@@ -55,9 +55,13 @@ This project uses Google's Gemini models via the `@google/generative-ai` SDK.
   - Cleans and organizes raw voice transcripts without solving the math problem.
   - Falls back to raw transcript if AI is unavailable.
 
-### Environment Variables
+### Environment Variables & Secure Proxy Architecture
+To protect credentials, DysgraphiMath implements a **zero-exposure key architecture**:
+1. **Local Dev Proxy:** During local development (`npm run dev`), the custom Vite plugin `geminiDevProxy` (defined in `vite.config.js`) serves a secure local middleware on `/api/gemini`. It reads the `GEMINI_API_KEY` from your local `.env` file and queries Google APIs. The client browser never receives the key.
+2. **Serverless API Proxy:** In production, requests to `/api/gemini` are handled securely by Vercel serverless functions in `api/gemini.js` which inject the variable server-side.
+
 Ensure `.env` contains:
-```
+```env
 GEMINI_API_KEY=your_api_key_here
 ```
 
@@ -108,7 +112,7 @@ Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live referen
 ## Key Components
 
 ### Landing Page
-- **`ModeSelector`** — Full-page landing with three mode cards, student name input, About link, dark mode toggle
+- **`ModeSelector`** — Full-page landing with four mode cards, student name input, About link, dark mode toggle, and a sleek bottom bar containing icons linking to the GitHub repository, Creative Commons 4.0 attribution, bug reports/feedback (davidknuffke.com/contact), and Ko-fi support.
 
 ### Mode 1: Clean Up My Work
 - **`CleanupMode`** — Three-phase workflow: upload (drag/drop) → processing (Gemini vision) → review (side-by-side editable)

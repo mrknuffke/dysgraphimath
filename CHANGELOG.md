@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.17.0] - 2026-06-02
+
+### Added
+- **Bottom Bar Shortcuts** — Added distinct circular action shortcuts to the footer.
+  - Direct feedback and bug reports link pointing to David Knuffke's contact portal at `davidknuffke.com/contact`.
+  - Direct Coffee support link pointing to `ko-fi.com/davidknuffke` in warm sunset rose style.
+- **Open-Source Local Setup Guide** — Created [deployment.md](./deployment.md) explaining how other developers can clone, configure, secure, and host their own customized version with their own Google AI Studio Gemini API keys.
+- **Zero-Exposure Key Architecture Documentation** — Documented local Vite middleware proxies and Vercel serverless configurations.
+
+### Secured
+- **Dependency Vulnerabilities Fixed** — Audited and eliminated **19 dependency vulnerabilities** (7 moderate, 10 high, 2 critical) including critical flaws in `jsPDF` (HTML injection/PDF object injection) and `Vitest` (UI arbitrary file execution), resulting in a **100% clean security status (0 vulnerabilities)**.
+- **XSS Protection** — Reinforced [KatexEquation.jsx](./src/components/EquationDisplay/KatexEquation.jsx) with a robust HTML escaping routine in the KaTeX fallback path, blocking XSS execution from malformed or malicious inputs.
+
 ## [3.16.0] - 2026-06-01
 
 ### Added

@@ -249,8 +249,14 @@ const KatexEquation = ({ equation, block = false, highlight = true, className = 
             });
         } catch (e) {
             logger.error('Error rendering KaTeX equation:', e, { equation });
-            // Safe fallback: render text
-            return `<span>${equation}</span>`;
+            // Safe fallback: render text safely by escaping HTML
+            const safeEquation = String(equation)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+            return `<span>${safeEquation}</span>`;
         }
     }, [equation, highlight, block]);
 

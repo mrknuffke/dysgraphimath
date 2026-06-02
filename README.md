@@ -26,20 +26,31 @@ Generate printable grid or dot paper (A4/A3) with configurable cell sizes. Uploa
 - **Student Name**: Captured once on the landing page, used across all PDF outputs
 - **iPad Ready**: Installable as a PWA for a distraction-free experience
 
-## Setup
-1. Clone the repository.
-2. Install dependencies:
+## 🔒 Secure & Zero-Exposure Architecture
+
+DysgraphiMath is built to protect your credentials. Your **Google Gemini API Key** is never sent to the client browser or bundled in frontend assets:
+- **Local Dev Proxy:** During local development (`npm run dev`), a custom Vite proxy middleware redirects requests to the Gemini API securely using the local `.env` key.
+- **Serverless API Proxy:** In production, requests are handled via a serverless function endpoint (`/api/gemini`) that securely queries the Gemini API with your Vercel-configured environment variables.
+
+---
+
+## 🚀 Setup & Deployment
+
+For a step-by-step walkthrough on setting up your local workspace, configuring your credentials, and deploying securely to Vercel, please consult the:
+
+👉 **[Secure Deployment & Configuration Guide](./deployment.md)**
+
+### Quick Local Start
+1. Clone the repository and install dependencies:
    ```bash
    npm install
    ```
-3. Create a `.env` file with your API key:
+2. Create a `.env` file in the root directory:
+   ```ini
+   GEMINI_API_KEY=your_gemini_api_key_here
    ```
-   GEMINI_API_KEY=your_key_here
-   ```
-4. Run development server:
+3. Launch the secure local development server:
    ```bash
    npm run dev
    ```
 
-## Deployment
-See [deployment.md](./deployment.md) for instructions on deploying to Vercel.
