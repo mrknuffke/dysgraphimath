@@ -37,7 +37,7 @@ Generate printable grid or dot paper (A4/A3) with configurable cell sizes. Uploa
 DysgraphiMath is built to protect your credentials. Your **Google Gemini API Key** is never sent to the client browser or bundled in frontend assets:
 - **Local Dev Proxy:** During local development (`npm run dev`), a custom Vite proxy middleware redirects requests to the Gemini API securely using the local `.env` key.
 - **Serverless API Proxy:** In production, requests are handled via a serverless function endpoint (`/api/gemini`) that securely queries the Gemini API with your Vercel-configured environment variables.
-- **Family passcode:** The deployed endpoint only answers requests that carry your `FAMILY_PASSCODE`, so nobody else can spend your Gemini quota. See [deployment.md](./deployment.md).
+- **Optional passcode:** Set `FAMILY_PASSCODE` and the deployed endpoint only answers devices that have entered it, so nobody else can spend your Gemini quota. See [deployment.md](./deployment.md).
 
 ---
 

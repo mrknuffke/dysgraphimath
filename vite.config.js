@@ -28,8 +28,7 @@ function geminiDevProxy() {
         } catch {
           return reply(400, { code: 'bad_request' });
         }
-        // On your own computer the passcode is only asked for if .env sets one.
-        const result = await handleGeminiRequest(body, env, { needsPasscode: !!env.FAMILY_PASSCODE });
+        const result = await handleGeminiRequest(body, env);
         return reply(result.status, result.body);
       });
     }

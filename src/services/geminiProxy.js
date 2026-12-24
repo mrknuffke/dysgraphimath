@@ -7,7 +7,7 @@ const TIMEOUT_MS = 65_000;
 const MESSAGES = {
     passcode_required: 'The AI needs the family passcode.',
     too_many_tries: 'Too many wrong passcodes. Wait 10 minutes, then try again.',
-    not_set_up: 'The AI has no passcode yet. In Vercel, set FAMILY_PASSCODE to at least 8 letters or numbers, then redeploy.',
+    not_set_up: 'The AI passcode is too short. In Vercel, make FAMILY_PASSCODE at least 8 letters or numbers or remove it, then redeploy.',
     no_key: 'The AI has no Google key. In Vercel, set GEMINI_API_KEY, then redeploy.',
     key_refused: 'Google refused the AI key. Check GEMINI_API_KEY in Vercel.',
     busy: 'The AI is busy. Wait a minute, then try again.',

@@ -31,8 +31,9 @@ const normalize = (text) => String(text ?? "").normalize("NFKC").toLowerCase().r
 const digest = (text) => createHash("sha256").update(text).digest();
 
 function checkPasscode(given, expected, address) {
+    if (!expected) return null; // no passcode set: open to anyone
     if (normalize(expected).length < MIN_PASSCODE) {
-        console.error(`FAMILY_PASSCODE is missing or has fewer than ${MIN_PASSCODE} letters and numbers.`);
+        console.error(`FAMILY_PASSCODE has fewer than ${MIN_PASSCODE} letters and numbers.`);
         return fail(503, "not_set_up");
     }
     const now = Date.now();
@@ -82,11 +83,9 @@ function describeFailure(error) {
  * Shared by the Vercel function and the Vite dev server. Returns { status, body },
  * where body is { text } or { code }. The browser words the codes (services/geminiProxy.js).
  */
-export async function handleGeminiRequest(body, env, { address = "unknown", needsPasscode = true } = {}) {
-    if (needsPasscode) {
-        const refused = checkPasscode(body?.passcode, env.FAMILY_PASSCODE, address);
-        if (refused) return refused;
-    }
+export async function handleGeminiRequest(body, env, { address = "unknown" } = {}) {
+    const refused = checkPasscode(body?.passcode, env.FAMILY_PASSCODE, address);
+    if (refused) return refused;
     if (!env.GEMINI_API_KEY) {
         console.error("GEMINI_API_KEY is missing on server.");
         return fail(503, "no_key");

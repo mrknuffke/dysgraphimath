@@ -125,13 +125,19 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] "divide by 0" and, on `2x = 5x`, "divide by x" - explained, nothing added
 - [ ] `-2x < 6`, "divide by -2" - gives `x > -3`
 
-### Family passcode and AI errors (v3.20.0)
+### AI errors and the optional passcode (v3.20.0)
+
+- [ ] With no `FAMILY_PASSCODE` in Vercel, the AI works and never asks for one
+
+With `FAMILY_PASSCODE` set:
 
 - [ ] First AI use on a device asks for the passcode. A wrong one is refused, the right one finishes the same request
 - [ ] Reload and use the AI again: not asked
 - [ ] "Not now" explains that the AI needs the passcode, and keeps what was typed
 - [ ] Passcode works with different capitals, spaces and dashes
-- [ ] With `FAMILY_PASSCODE` missing in Vercel, the AI says so and the rest of the app works
+
+Either way:
+
 - [ ] Turn off the network: the message mentions the internet
 
 ### Writing by hand (v3.20.0)

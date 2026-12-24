@@ -11,7 +11,7 @@
 - **Soft Premium Bento Visual Design**: System-wide modern visual aesthetic featuring soft 12px rounded cards, thin borders, elegant ambient glows (amethyst and rose details), high-performance dark/light slate backgrounds, and custom Outfit & Plus Jakarta Sans typography.
 - **Vulnerability-Free Dependencies**: Automated security auditing resulting in **0 library vulnerabilities** (down from 19, patching critical, high, and moderate risks).
 - **Secure Fallback XSS Rendering**: Secured the KaTeX rendering fallback route via automated HTML escaping.
-- **Family Passcode**: The AI endpoint only answers devices that have entered the passcode ✓ **v3.20.0**
+- **Optional Family Passcode**: With `FAMILY_PASSCODE` set, the AI endpoint only answers devices that have entered it ✓ **v3.20.0**
 - **Zero-Exposure Credential Architecture**: Encapsulated Gemini API secrets completely using local Vite middleware dev proxies and secure production serverless functions.
 - **Home Navigation & Support Shortcuts**: Bottom bar icons providing direct, user-friendly links to GitHub repositories, Creative Commons license parameters, direct bug reports/feedback (davidknuffke.com/contact), and Coffee support (ko-fi.com/davidknuffke).
 

@@ -2,13 +2,10 @@
 
 ## [3.20.0] - 2026-12-24
 
-### Private AI, and handwriting and voice you can trust
-
-#### Before you deploy
-- Set `FAMILY_PASSCODE` in Vercel (at least 8 letters or numbers), then redeploy. The AI stays off until it is set. See `deployment.md`.
+### Handwriting and voice you can trust
 
 #### Added
-- **Family passcode:** `/api/gemini` was open to anyone who found the address. It now needs a passcode, typed once per device. Capitals, spaces and punctuation don't matter. Ten wrong tries lock that address out for ten minutes.
+- **Optional family passcode:** set `FAMILY_PASSCODE` in Vercel and the AI only answers devices where it has been typed once. Without it, `/api/gemini` stays open to anyone who finds the address. See `deployment.md`.
 - **"I read" step for drawing:** what the AI read is shown before it goes on the page, with "Add line" and "Fix it". Several lines can be added at once.
 - **Try again** buttons in Clean Up and Think Out Loud, so a failed page or recording doesn't have to be redone.
 - AI errors say what happened: busy, too slow, too big, no internet, key refused, or not set up.

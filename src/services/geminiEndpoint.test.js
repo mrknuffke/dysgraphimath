@@ -34,8 +34,8 @@ describe('AI endpoint: passcode', () => {
         }
         expect(generateContent).not.toHaveBeenCalled();
     });
-    it('stays shut when no passcode, or a short one, is set up', async () => {
-        for (const FAMILY_PASSCODE of [undefined, '', '1234', '-- 1234 --']) {
+    it('stays shut when the passcode set up is too short to protect anything', async () => {
+        for (const FAMILY_PASSCODE of ['1234', '-- 1234 --', '   ']) {
             expect(await ask({ passcode: FAMILY_PASSCODE }, { ...ENV, FAMILY_PASSCODE })).toEqual({ status: 503, body: { code: 'not_set_up' } });
         }
         expect(generateContent).not.toHaveBeenCalled();
@@ -52,8 +52,10 @@ describe('AI endpoint: passcode', () => {
         for (let i = 0; i < 12; i++) await ask({ passcode: '' });
         expect((await ask()).status).toBe(200);
     });
-    it('can be left off for local development', async () => {
-        expect((await ask({ passcode: undefined }, { GEMINI_API_KEY: 'k' }, { needsPasscode: false })).status).toBe(200);
+    it('is optional: with none set up, nobody is asked', async () => {
+        for (const FAMILY_PASSCODE of [undefined, '']) {
+            expect((await ask({ passcode: undefined }, { ...ENV, FAMILY_PASSCODE })).status).toBe(200);
+        }
     });
 });
 

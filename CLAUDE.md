@@ -8,7 +8,7 @@ npm run dev        # Start dev server (Vite, usually http://localhost:5173)
 npm run build      # Production build — run this to verify before committing
 ```
 
-Requires a `.env` file with `GEMINI_API_KEY=...` for AI features to work. The deployed site also needs `FAMILY_PASSCODE`. The key is **not** exposed client-side -- it is used server-side via a Vercel serverless function (`api/gemini.js`), and locally via a Vite dev proxy plugin.
+Requires a `.env` file with `GEMINI_API_KEY=...` for AI features to work. The key is **not** exposed client-side -- it is used server-side via a Vercel serverless function (`api/gemini.js`), and locally via a Vite dev proxy plugin.
 
 ## What This Project Is
 
@@ -17,7 +17,7 @@ DysgraphiMath is a React 19 + Vite single-page app that helps students with dysg
 ## Critical Rules
 
 - **Gemini model:** Set in one place, `api/_gemini.js`. The default is the `gemini-flash-latest` alias; `GEMINI_MODEL` in the environment pins a specific one. Never hard-code a dated model name: Google shut down `gemini-2.0-flash` on June 1, 2026 and every AI feature stopped.
-- **The AI endpoint stays locked:** `/api/gemini` answers nobody without `FAMILY_PASSCODE`, and refuses everyone if it isn't set. Don't add an API route that skips the check.
+- **The passcode is optional:** `/api/gemini` only asks for one if `FAMILY_PASSCODE` is set. Don't make the AI depend on it.
 - **Never let the AI fix a student's math:** Prompts that read handwriting or speech must say to copy mistakes exactly. Show the student what was read or heard before it can be marked wrong.
 - **Never refuse a student's line:** Whatever they write goes on the page. If `checkLine()` returns `mismatch`, mark it. If it returns `unknown`, say nothing.
 - **No emoji in UI:** Use `lucide-react` icons for all UI elements. Never use raw emoji characters.
@@ -64,7 +64,7 @@ src/
 │   ├── latex.js             # Student notation -> LaTeX
 │   └── problem.js           # Typed/scanned text -> problem objects
 ├── services/
-│   ├── geminiProxy.js       # askAI(): the only caller of /api/gemini. Asks for the passcode, words the errors
+│   ├── geminiProxy.js       # askAI(): the only caller of /api/gemini. Asks for the passcode if there is one, words the errors
 │   ├── ocrService.js        # readProblems(), readHandwriting()
 │   ├── speech.js            # transcribeSpeech(), used by every microphone button
 │   ├── geminiService.js     # AI steps, problem writing, Clean Up, coaching

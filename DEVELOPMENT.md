@@ -61,7 +61,7 @@ To protect credentials, DysgraphiMath implements a **zero-exposure key architect
 1. **Local Dev Proxy:** During local development (`npm run dev`), the custom Vite plugin `geminiDevProxy` (defined in `vite.config.js`) serves a secure local middleware on `/api/gemini`. It reads the `GEMINI_API_KEY` from your local `.env` file and queries Google APIs. The client browser never receives the key.
 2. **Serverless API Proxy:** In production, requests to `/api/gemini` are handled securely by Vercel serverless functions in `api/gemini.js` which inject the variable server-side.
 
-**Passcode and limits (`api/_gemini.js`):** every request carries the family passcode, compared with `FAMILY_PASSCODE`. With no passcode set, or one under 8 letters and numbers, the endpoint refuses everyone. Ten wrong tries lock an address for ten minutes, and 30 requests a minute is the ceiling. Both counts live in memory, so each running copy of the function keeps its own. They slow down guessing and loops; the passcode is what keeps strangers out. Locally the passcode is only checked if `.env` sets one.
+**Passcode and limits (`api/_gemini.js`):** the passcode is off unless `FAMILY_PASSCODE` is set. With one set, every request must carry it (one under 8 letters and numbers is refused as a setup mistake). Ten wrong tries lock an address for ten minutes, and 30 requests a minute is the ceiling. Both counts live in memory, so each running copy of the function keeps its own. They slow down guessing and loops. They don't keep strangers out; only a passcode does.
 
 **Size:** Vercel refuses request bodies over 4.5 MB. `prepareFile()` re-encodes every image as an upright JPEG under that, and `useAudioRecorder` records at 32 kbps.
 
@@ -70,7 +70,7 @@ Ensure `.env` contains:
 GEMINI_API_KEY=your_api_key_here
 # Optional: pin a model instead of using gemini-flash-latest
 # GEMINI_MODEL=
-# Optional here, required in Vercel
+# Optional: only answer devices that have entered this
 # FAMILY_PASSCODE=
 ```
 

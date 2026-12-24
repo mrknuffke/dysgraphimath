@@ -86,19 +86,16 @@ DysgraphiMath is pre-configured for seamless, single-click deployment on **Verce
 4. Expand the **"Environment Variables"** dropdown and add:
    - **Key:** `GEMINI_API_KEY`
    - **Value:** *[Your Google Gemini API Key]*
-   - **Key:** `FAMILY_PASSCODE`
-   - **Value:** *[A phrase of at least 8 letters or numbers. Three random words work well.]*
 
-   Tick both **Production** and **Preview** for each, so test deployments work too.
+   Tick both **Production** and **Preview**, so test deployments work too.
 5. Click **"Deploy"**.
 
-### 🔑 The Family Passcode
-The site address is public, so without a passcode anyone could use the AI on your Google account.
+### 🔑 Optional: A Family Passcode
+The site address is public, so without a passcode anyone who finds it can use the AI on your Google account. To prevent that, add a `FAMILY_PASSCODE` variable with at least 8 letters or numbers. Three random words work well.
 - The first time the AI is used on a device, the app asks for the passcode and remembers it. Capitals, spaces and punctuation don't matter.
-- Until `FAMILY_PASSCODE` is set, the AI refuses everyone. The rest of the app works without it.
 - Vercel only applies changed variables to new deployments. After changing one, open **Deployments**, then **Redeploy**.
 - To lock out a device, change the passcode and redeploy. Every device is asked for the new one.
-- As a backstop, set a spending limit on the Google project that owns the key.
+- With or without a passcode, set a spending limit on the Google project that owns the key.
 
 ### 🔒 Vercel Serverless Architecture
 - When deployed on Vercel, the API requests are routed through a serverless function located in [api/gemini.js](./api/gemini.js).
