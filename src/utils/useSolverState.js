@@ -20,7 +20,6 @@ import { checkLine, isFinished, isAnswerForm } from '../math/check';
 import { parseLine, variablesOf } from '../math/parse';
 import { buildProblem, buildProblems, isWordProblem, readProblem } from '../math/problem';
 import { transcribeSpeech } from '../services/speech';
-import { generateProblem } from '../services/problemGenerator';
 import { generateSessionPDF } from '../services/SessionManager';
 
 import { useSessionPersistence } from './useSessionPersistence';
@@ -494,8 +493,6 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
             } finally {
                 setIsProcessing(false);
             }
-        } else if (intent.course) {
-            openProblems([generateProblem(intent.course, intent.unit, intent.subtopic)]);
         }
     }
 

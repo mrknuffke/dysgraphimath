@@ -65,6 +65,7 @@
 - **Word Problem Support**: Full narrative word problems displayed with styled text blocks and operation framing
 - **Operation Types**: Problems labeled with "Solve:", "Simplify:", "Evaluate:", "Determine:", "Factor:" as appropriate
 - **Visual Content**: Tables, diagrams, and images in problem stems that persist through solving steps
+- **Practice Problems**: Written by the AI from a typed or spoken topic. The courses below are what its prompt covers
 - **Curriculum Integration**: `curriculum/` directory for uploading materials for AI analysis and integration
 - **Content Playbook**: `PLAYBOOK.md` with checklists for adding new problem types, input formats, and answer types
 - **Grade 8 Unit 3 (Linear Relationships)**: Slope, slope-intercept form, equation from two points, horizontal/vertical lines. Standards: 8.EE.B.5, 8.EE.B.6.
@@ -104,9 +105,6 @@
 ---
 
 ## Upcoming Features
-
-### High Priority
-- **[Cleanup] Unreachable code**: `problemGenerator.js` courses and `intentParser.js`
 
 ### Medium Priority
 - **[Feature] Step setup via voice**: "I want to set up my solution… 1st I want to do X" — deferred, needs new session state model

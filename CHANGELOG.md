@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.22.0] - 2026-12-24
+
+### Built-in practice problems removed
+
+#### Removed
+- The offline problem generator for eight courses, its course list and its problem bank script. Nothing in the app could reach them. Practice problems still come from the AI when a student types a topic.
+- `intentParser.js`, unused since 3.20.
+
 ## [3.21.0] - 2026-12-24
 
 ### Cleanup

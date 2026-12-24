@@ -35,7 +35,6 @@ Place curricular materials here for analysis and integration into DysgraphiMath.
 - Plain text (problem lists, standards text)
 
 ## What Gets Updated
-- Problem generators (`src/services/problemGenerator.js`)
 - Gemini prompts (`src/services/geminiService.js`)
 - Formula reference sheets (`src/data/referenceData.js`)
 - Display components if new visual representations are needed

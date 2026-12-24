@@ -125,6 +125,11 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] "divide by 0" and, on `2x = 5x`, "divide by x" - explained, nothing added
 - [ ] `-2x < 6`, "divide by -2" - gives `x > -3`
 
+### Practice problems (v3.22.0)
+
+- [ ] Typing a topic ("IM-2 dilations", "Grade 7 unit rates") opens a problem on that topic, and Formulas shows a matching sheet
+- [ ] If the AI can't answer, a message says so and the setup window comes back
+
 ### Installed app (v3.21.0)
 
 - [ ] Add to Home Screen on an iPad: the icon shows, and the app turns with the device

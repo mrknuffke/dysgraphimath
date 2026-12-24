@@ -46,8 +46,7 @@ The model is chosen on the server in `api/_gemini.js`, never in client code. It 
 
 - **Math Solver (`src/services/geminiService.js`):**
   - Core engine for `executeMathStep`, `generateMathProblem`, and `cleanupHandwriting`.
-- **Intent Parsing (`src/services/intentParser.js`):**
-  - Used for "Magic Start" to interpret natural language requests.
+- **Speech (`src/services/speech.js`):**
   - Used for Audio Transcription (Solver voice, CleanupMode dictation, TutorModal voice, ThinkOutLoud recording).
 - **Tutor (`src/services/geminiTutor.js`):**
   - Conversational tutor sidebar.
@@ -247,7 +246,7 @@ Problems can include `visualContent` array with tables, diagrams, and images tha
 - **Logging:** All `console.*` calls must go through `logger` from `src/utils/logger.js`. Never use raw `console` in app code.
 
 ## Integrated Curriculum (Content System)
-**CRITICAL ARCHITECTURAL RULE:** NEVER build a manual "Curriculum Browser" or "Topic Menu" UI. DysgraphiMath relies exclusively on "Magic Start" (Gemini text/voice intent parsing via `intentParser.js` and `geminiService.js`) to route users to curriculum content. The user types "Grade 8 Exponents" and the AI generates it. The UI should remain completely free of manual grade/unit selection menus.
+**CRITICAL ARCHITECTURAL RULE:** NEVER build a manual "Curriculum Browser" or "Topic Menu" UI. DysgraphiMath relies exclusively on "Magic Start" (`generateMathProblem()` in `geminiService.js`) to route users to curriculum content. The user types "Grade 8 Exponents" and the AI generates it. The UI should remain completely free of manual grade/unit selection menus.
 
 - **Grade 6–7:** Arithmetic, proportional reasoning, integer operations, rates/ratios.
 - **Grade 8 Unit 3 (Linear Relationships):** Slope, slope-intercept form, equation from two points, horizontal/vertical lines. (8.EE.B.5, 8.EE.B.6)

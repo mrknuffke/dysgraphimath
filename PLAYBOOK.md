@@ -28,19 +28,14 @@ A "problem type" defines a category of math work (e.g., equation, word problem, 
    - Add the operation label to `OPERATION_LABELS` map
    - Add any special rendering for the new type (e.g., inequality rendering, proof layout)
 
-5. **Update problem generation** (`src/services/problemGenerator.js`)
-   - Add generators for the new type within relevant curriculum topics
-   - Ensure the `type` and `operationType` fields are set on generated problems
-
-6. **Update OCR** (`src/services/ocrService.js`)
+5. **Update OCR** (`src/services/ocrService.js`)
    - If the new type has a distinctive written format, update the extraction prompt to recognize it
 
-7. **Test across all entry points**
+6. **Test across all entry points**
    - Magic Start (typed query)
    - Type/Paste entry
    - Voice entry
    - File upload (photo/PDF)
-   - Curriculum browser
    - Grid mode worksheet maker
 
 ---
@@ -165,10 +160,9 @@ To integrate new curricular materials:
 2. **Direct Claude to analyze**
    - Tell Claude: "Analyze the curriculum materials in `curriculum/<folder>/` and adjust the app to support the content"
    - Claude will read the files, identify problem types, answer formats, and representations
-   - Claude will propose changes to prompts, generators, and displays
+   - Claude will propose changes to prompts and displays
 
 3. **What Claude will update**
-   - `src/services/problemGenerator.js`: New topic/subtopic generators matching the curriculum
    - `src/services/geminiService.js`: Prompt adjustments for new problem formats
    - `src/data/referenceData.js`: Formula sheets for new topics
    - Documentation files (DEVELOPMENT.md, ROADMAP.md, this PLAYBOOK.md)
@@ -330,7 +324,6 @@ These rules are enforced in:
 | What you're changing | Primary files |
 |---------------------|---------------|
 | Problem generation prompts | `src/services/geminiService.js` |
-| Local problem generators | `src/services/problemGenerator.js` |
 | Step execution | `src/services/geminiService.js` (`executeMathStep`) |
 | OCR / image extraction | `src/services/ocrService.js` |
 | Problem display / labels | `src/components/ProblemDisplay/ProblemDisplay.jsx` |

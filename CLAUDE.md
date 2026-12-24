@@ -69,9 +69,7 @@ src/
 │   ├── geminiService.js     # AI steps, problem writing, Clean Up, coaching
 │   ├── equationSolver.js    # Named steps ("subtract 5") on top of src/math
 │   ├── SessionManager.js    # Session PDF generation (2-column A4 layout)
-│   ├── geminiTutor.js       # Conversational tutor (via proxy)
-│   ├── intentParser.js      # NL intent parsing (unused since 3.20)
-│   └── problemGenerator.js  # Problem generation
+│   └── geminiTutor.js       # Conversational tutor (via proxy)
 ├── utils/
 │   ├── useSolverState.js    # Custom hook: all solver state + handlers (v3.9.1+)
 │   ├── prepareFile.js       # Any photo or PDF -> a data URL small enough to upload
