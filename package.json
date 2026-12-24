@@ -1,7 +1,7 @@
 {
   "name": "dysgraphimath",
   "private": true,
-  "version": "3.20.0",
+  "version": "3.21.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,16 +15,14 @@
     "@google/generative-ai": "^0.24.1",
     "@vercel/analytics": "^1.6.1",
     "heic2any": "^0.0.4",
-    "html2canvas": "^1.4.1",
     "jspdf": "^4.1.0",
-    "katex": "^0.17.0",
+    "katex": "^0.19.1",
     "konva": "^10.2.0",
     "lucide-react": "^0.564.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-konva": "^19.2.2",
     "recharts": "^3.7.0",
-    "uuid": "^13.0.0",
     "vite-plugin-pwa": "^1.2.0"
   },
   "devDependencies": {

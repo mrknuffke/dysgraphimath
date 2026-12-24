@@ -125,6 +125,11 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] "divide by 0" and, on `2x = 5x`, "divide by x" - explained, nothing added
 - [ ] `-2x < 6`, "divide by -2" - gives `x > -3`
 
+### Installed app (v3.21.0)
+
+- [ ] Add to Home Screen on an iPad: the icon shows, and the app turns with the device
+- [ ] Text uses the rounded Plus Jakarta Sans font on the deployed site, not the system font
+
 ### AI errors and the optional passcode (v3.20.0)
 
 - [ ] With no `FAMILY_PASSCODE` in Vercel, the AI works and never asks for one

@@ -17,7 +17,6 @@ A "problem type" defines a category of math work (e.g., equation, word problem, 
 
 2. **Update Gemini prompts** (`src/services/geminiService.js`)
    - `generateMathProblem` prompt (around line 32): Add the new type to the JSON schema and variety guidelines
-   - `classifyProblem` prompt (around line 177): Add the new `problemType` and `operationType` values
    - `executeMathStep` prompt (around line 247): Add rules for how step execution works for this type
 
 3. **Update problem creation** (`src/App.jsx`)
@@ -64,7 +63,7 @@ Input formats are ways students can enter problems (text, voice, draw, file uplo
    - The HEIC conversion pattern is in `handleFile()` -- follow the same pattern
 
 4. **Feed into existing classification**
-   - All inputs should ultimately call `classifyProblem()` or `createCustomProblem()` to create a problem object
+   - All inputs should ultimately call `buildProblem()` or `buildProblems()` in `src/math/problem.js` to create a problem object
    - The classification prompt should be updated to handle the new input format's characteristics
 
 ---
@@ -332,7 +331,6 @@ These rules are enforced in:
 |---------------------|---------------|
 | Problem generation prompts | `src/services/geminiService.js` |
 | Local problem generators | `src/services/problemGenerator.js` |
-| Problem classification | `src/services/geminiService.js` (`classifyProblem`) |
 | Step execution | `src/services/geminiService.js` (`executeMathStep`) |
 | OCR / image extraction | `src/services/ocrService.js` |
 | Problem display / labels | `src/components/ProblemDisplay/ProblemDisplay.jsx` |

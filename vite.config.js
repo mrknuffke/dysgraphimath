@@ -58,7 +58,7 @@ export default defineConfig({
         display: 'standalone',
         scope: '/',
         start_url: '/',
-        orientation: 'portrait',
+        orientation: 'any',
         icons: [
           {
             src: 'logo-192.png',

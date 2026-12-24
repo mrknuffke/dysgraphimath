@@ -48,7 +48,6 @@ src/
 │   ├── OperationPanel/      # Mode 2: list of named steps (data in src/data/operations.js)
 │   ├── ProblemDisplay/      # Mode 2: problem header + equation
 │   ├── SessionSetup/        # Mode 2: entry modal (Magic/Draw/Scan/Type)
-│   ├── CompletionModal/     # Unused since 3.19
 │   ├── SettingsModal/       # Mode 2: visual accessibility settings
 │   ├── AboutModal/          # Shared: about page with per-mode user guides
 │   ├── PasscodeModal/       # Shared: asks for the family passcode when the AI needs it
@@ -81,7 +80,7 @@ src/
 │   ├── commandParser.ts     # Shared text-to-operation regex parser (v3.9.1+)
 │   └── pdfGenerator.js      # All other PDF generators (cleanup, grid, worksheet)
 ├── context/
-│   └── AppContext.jsx        # React context (student name, dark mode)
+│   └── ToastContext.jsx      # Short messages at the top of the screen
 └── data/
     └── referenceData.js      # Formula sheets for reference panel
 ```

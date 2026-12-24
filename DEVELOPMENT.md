@@ -45,7 +45,7 @@ This project uses Google's Gemini models via the `@google/generative-ai` SDK.
 The model is chosen on the server in `api/_gemini.js`, never in client code. It defaults to the `gemini-flash-latest` alias, which Google keeps pointed at a current model. Set `GEMINI_MODEL` to pin one. The alias can change behavior or price without a code change, so re-test the AI modes if results shift.
 
 - **Math Solver (`src/services/geminiService.js`):**
-  - Core engine for `classifyProblem`, `executeMathStep`, `coachStudent`, and `cleanupHandwriting`.
+  - Core engine for `executeMathStep`, `generateMathProblem`, and `cleanupHandwriting`.
 - **Intent Parsing (`src/services/intentParser.js`):**
   - Used for "Magic Start" to interpret natural language requests.
   - Used for Audio Transcription (Solver voice, CleanupMode dictation, TutorModal voice, ThinkOutLoud recording).
@@ -62,6 +62,8 @@ To protect credentials, DysgraphiMath implements a **zero-exposure key architect
 2. **Serverless API Proxy:** In production, requests to `/api/gemini` are handled securely by Vercel serverless functions in `api/gemini.js` which inject the variable server-side.
 
 **Passcode and limits (`api/_gemini.js`):** the passcode is off unless `FAMILY_PASSCODE` is set. With one set, every request must carry it (one under 8 letters and numbers is refused as a setup mistake). Ten wrong tries lock an address for ten minutes, and 30 requests a minute is the ceiling. Both counts live in memory, so each running copy of the function keeps its own. They slow down guessing and loops. They don't keep strangers out; only a passcode does.
+
+**Updating packages:** npm 10.9 crashes on this project (`Cannot read properties of null (reading 'edgesOut')`). Use `npx npm@11 update`.
 
 **Size:** Vercel refuses request bodies over 4.5 MB. `prepareFile()` re-encodes every image as an upright JPEG under that, and `useAudioRecorder` records at 32 kbps.
 
@@ -139,7 +141,6 @@ Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live referen
 - **`AppHeader`** — Top bar shared by all modes; labels collapse to icons on narrow screens
 - **`ProblemDisplay`** — Problem header with equation display
 - **`SessionSetupModal`** — Entry point for all input methods (Magic, Draw, Scan, Type)
-- **`CompletionModal`** — Unused since 3.19 (replaced by the banner in `StepsDisplay` and `ExportOptionsModal`)
 - **`SettingsModal`** — Visual accessibility settings (font, spacing, background, syntax highlighting)
 - **`ReferencePanel`** — Slide-out formula shelf matched to problem topic
 - **`SolveModal`** / **`DrawSolveModal`** — Explicit solve and draw-to-solve interfaces
@@ -165,16 +166,13 @@ Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live referen
 - **`ErrorBoundary`** — Catches React errors gracefully
 - **`ReloadPrompt`** — PWA update notification
 - **`WebcamCapture`** — Desktop webcam preview modal with camera flip and capture (v3.5.0)
-- **`ImageEditor`** — Image rotation editor for uploaded photos (v3.5.0)
 - **`Toast` / `ToastContainer`** — Non-blocking notification system (v3.5.0)
 
 ## Services
 
 ### `geminiService.js`
 - `generateMathProblem(topic, gradeLevel)` — AI problem generation (equations, word problems, simplification, evaluation)
-- `classifyProblem(input, imageContext)` — Problem classification (returns `operationType` and optional `fullText` for word problems)
 - `executeMathStep(currentState, command, problemType)` — AI-powered step execution (handles equations, simplification, evaluation)
-- `coachStudent(problem, steps, currentEquation)` — Coaching hints
 - `cleanupHandwriting(base64Data, mimeType)` — Full-page handwriting OCR (dysgraphia-aware, mixed content support)
 
 ### `src/math` (local math engine)

@@ -9,7 +9,7 @@
 - **PWA**: Installable as an app for distraction-free use on iPad and other devices
 - **TypeScript Foundation**: Configured compiler supporting React 19 + Vite, and migrated the core command parser utility (`commandParser.ts`) to strict TypeScript for type-safety
 - **Soft Premium Bento Visual Design**: System-wide modern visual aesthetic featuring soft 12px rounded cards, thin borders, elegant ambient glows (amethyst and rose details), high-performance dark/light slate backgrounds, and custom Outfit & Plus Jakarta Sans typography.
-- **Vulnerability-Free Dependencies**: Automated security auditing resulting in **0 library vulnerabilities** (down from 19, patching critical, high, and moderate risks).
+- **Dependency Audit**: No critical or high warnings as of v3.21.0. Four moderate ones remain in the build tool that makes the offline copy; they don't reach the site.
 - **Secure Fallback XSS Rendering**: Secured the KaTeX rendering fallback route via automated HTML escaping.
 - **Optional Family Passcode**: With `FAMILY_PASSCODE` set, the AI endpoint only answers devices that have entered it ✓ **v3.20.0**
 - **Zero-Exposure Credential Architecture**: Encapsulated Gemini API secrets completely using local Vite middleware dev proxies and secure production serverless functions.
@@ -36,7 +36,6 @@
 - **Visual Settings**: Dyslexia-friendly font, adjustable line spacing, syntax highlighting toggle, workspace backgrounds (plain/grid/dots)
 - **Reference Shelf**: Context-aware formula sheets
 - **AI Math Tutor**: Conversational tutor with progressive hints, accessible via "Tutor" button in the solver header
-- **Coaching Mode**: "I'm Stuck" guidance without revealing answers
 - **Session Reports**: Compact 2-column A4 PDF with all problems, steps, and topic/title headers
 - **Step Editing**: Click-to-edit equations and descriptions inline with pencil icon
 - **Camera Capture**: Dedicated "Take Photo" button for mobile/iPad camera access in session setup
@@ -107,12 +106,8 @@
 ## Upcoming Features
 
 ### High Priority
-- **[Cleanup] Unreachable code**: `problemGenerator.js` courses and unused components (now including `CompletionModal`)
+- **[Cleanup] Unreachable code**: `problemGenerator.js` courses and `intentParser.js`
 
 ### Medium Priority
 - **[Feature] Step setup via voice**: "I want to set up my solution… 1st I want to do X" — deferred, needs new session state model
 - **[Feature] Additional curriculum units**: Add remaining Grade 8 units and other grade-level courses as curriculum PDFs are provided
-
-### Longer Term
-- **Teacher Dashboard**: View student progress and session reports (note: `progressTracker.js` was removed in v3.10.3; will need a fresh implementation when this feature is built)
-- **Collaborative Mode**: Share workspace state between student and teacher in real time

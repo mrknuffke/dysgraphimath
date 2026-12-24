@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.21.0] - 2026-12-24
+
+### Cleanup
+
+#### Fixed
+- The installed app used an old manifest with missing icons, and the newer one locked it to portrait.
+- The site's security policy blocked its own fonts, so the live site fell back to a system font.
+
+#### Changed
+- Updated packages. Security warnings went from 27 (2 critical, 10 high) to 4 moderate, all in a build tool.
+
+#### Removed
+- Code nothing used: `CoachingPanel`, `CompletionModal`, `DraggableEquation`, `ImageEditor`, `VoiceConfirmationModal`, `ProblemContext`, several helpers and stylesheets, the `coachStudent` and `classifyProblem` AI calls, two debug scripts, and the `html2canvas` and `uuid` packages.
+- Teacher dashboard and collaboration, from the roadmap.
+
 ## [3.20.0] - 2026-12-24
 
 ### Handwriting and voice you can trust
