@@ -14,6 +14,7 @@
 #### Removed
 - Code nothing used: `CoachingPanel`, `CompletionModal`, `DraggableEquation`, `ImageEditor`, `VoiceConfirmationModal`, `ProblemContext`, several helpers and stylesheets, the `coachStudent` and `classifyProblem` AI calls, two debug scripts, and the `html2canvas` and `uuid` packages.
 - Teacher dashboard and collaboration, from the roadmap.
+- Old bug screenshots.
 
 ## [3.20.0] - 2026-12-24
 
