@@ -15,7 +15,7 @@ const SettingsModal = ({
 
     return (
         <div className="modal-overlay" onClick={handleOverlayClick}>
-            <div className="modal-content" style={{ maxWidth: '500px', position: 'relative' }}>
+            <div className="modal-content" style={{ maxWidth: '500px', position: 'relative', maxHeight: '90vh', overflowY: 'auto' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
                     <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                         <Type size={24} /> Visual Settings
@@ -78,6 +78,27 @@ const SettingsModal = ({
                 </div>
                 )}
 
+                {settings.checkMode !== undefined && (
+                <div style={{ marginBottom: '1.5rem' }}>
+                    <h3 style={{ fontSize: '1rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', fontWeight: 600 }}>Notebook</h3>
+                    <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '0.75rem' }}>
+                        <span>Check my lines</span>
+                        <select value={settings.checkMode} onChange={(e) => onUpdateSettings('checkMode', e.target.value)} style={{ padding: '0.5rem' }}>
+                            <option value="always">As I write</option>
+                            <option value="ask">When I ask</option>
+                        </select>
+                    </label>
+                    <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+                        <span>Page background</span>
+                        <select value={settings.backgroundStyle} onChange={(e) => onUpdateSettings('backgroundStyle', e.target.value)} style={{ padding: '0.5rem' }}>
+                            <option value="plain">Plain</option>
+                            <option value="grid">Grid</option>
+                            <option value="dots">Dots</option>
+                        </select>
+                    </label>
+                </div>
+                )}
+
                 {settings.showScratchSpace !== undefined && (
                 <div style={{ marginBottom: '1.5rem' }}>
                     <h3 style={{ fontSize: '1rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -88,7 +109,7 @@ const SettingsModal = ({
                         <div>
                             <div>Show Scratch Space</div>
                             <div style={{ fontSize: '0.85rem', color: 'var(--text-tertiary)', marginTop: '0.25rem' }}>
-                                Add work area between steps for mental math
+                                Add a notes box under each line. It doesn't print
                             </div>
                         </div>
                         <label className="switch">

@@ -1,239 +1,228 @@
-/* ==========================================
-   DysgraphiMath: StepsDisplay CSS Stylesheet
-   ========================================== */
+/* The notebook page: every line in shared columns, so equals signs line up. */
 
-.steps-display {
+.notebook {
     flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 24px;
-    padding-bottom: 14rem; /* Safe breathing room for keyboard commands */
+    min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 16px;
     background-color: var(--bg-secondary);
-    min-height: 400px;
-    border: var(--border-stroke) solid var(--border-color);
-    box-shadow: var(--shadow-card);
-    border-radius: var(--radius-card) !important;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
 }
 
-.steps-label {
-    font-family: var(--font-headline);
-    font-size: 1.3rem;
-    color: var(--text-primary);
-    margin-bottom: 24px;
-    font-weight: 700;
-    border-bottom: var(--border-stroke) solid var(--border-color);
-    padding-bottom: 8px;
+.notebook.bg-grid {
+    background-image:
+        linear-gradient(var(--border-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-color) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-attachment: local;
 }
 
-.steps-container {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+.notebook.bg-dots {
+    background-image: radial-gradient(var(--text-tertiary) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-attachment: local;
 }
 
-.empty-state {
-    text-align: center;
-    color: var(--text-tertiary);
-    margin-top: 48px;
-    font-family: var(--font-mono);
-    font-size: 1.1rem;
+.notebook-lines {
+    display: grid;
+    /* number | left side | relation | right side | what was done | tools */
+    grid-template-columns: 1.75rem minmax(0, auto) auto minmax(0, auto) minmax(0, 1fr) auto;
+    column-gap: 10px;
 }
 
-.empty-hint {
-    font-family: var(--font-body);
-    font-size: 0.9rem;
-    margin-top: 8px;
-}
-
-/* Step Rows Structure */
-.step-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    animation: fadeIn 0.3s ease-out;
-}
-
-/* Number badges as elegant rounded chips */
-.step-number {
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-    background-color: var(--bg-tertiary);
-    border: var(--border-stroke-thin) solid var(--border-color);
-    width: 32px;
-    height: 32px;
-    display: inline-flex;
+.notebook-line {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-weight: 700;
-    border-radius: var(--radius-pill) !important;
+    min-height: 60px;
+    padding: 4px 16px;
+    font-size: 1.5rem;
+    line-height: var(--math-line-height);
 }
 
-.step-content {
-    flex: 1;
-    background-color: var(--bg-primary);
-    padding: 16px;
-    border: var(--border-stroke) solid var(--border-color);
-    border-radius: var(--radius-card) !important;
-    transition: all 0.2s ease;
-}
-
-/* Focused Active Step Highlight - using premium soft glows */
-.step-row.current-step .step-content {
+/* The problem stays in sight while the work scrolls under it. */
+.start-line {
+    position: sticky;
+    top: 0;
+    z-index: 2;
     background-color: var(--bg-secondary);
-    border-color: var(--accent-primary);
-    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1) !important;
+    border-bottom: 2px solid var(--border-color);
 }
 
-body.dark-mode .step-row.current-step .step-content {
-    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15) !important;
+.line-number {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    text-align: right;
 }
 
-.step-equation {
-    font-size: 1.7rem;
-    font-family: var(--font-mono) !important;
-    font-weight: 700;
+.line-number,
+.line-left,
+.line-op,
+.line-right,
+.line-whole,
+.line-note,
+.line-tools {
+    grid-row: 1;
+}
+
+.line-left {
+    text-align: right;
+}
+
+/* Reaches into the flexible column, so a long "x = 2 or x = 3" can't stretch the
+   columns that line up the equals signs. */
+.line-whole {
+    grid-column: 2 / 6;
+}
+
+.line-under {
+    grid-column: 2 / -1;
+}
+
+.line-note {
+    grid-column: 5;
+    padding-left: 12px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
+}
+
+.line-whole ~ .line-note {
+    grid-column: 2 / 6;
+    grid-row: 2;
+    padding: 0;
+}
+
+.line-note:empty {
+    display: none;
+}
+
+.line-tools {
+    grid-column: 6;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.line-tools button {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    background: none;
+    color: var(--text-secondary);
+}
+
+.line-tools button:hover {
+    transform: none;
+    background-color: var(--bg-tertiary);
     color: var(--text-primary);
 }
 
-.math-sup {
-    font-size: 0.7em;
-    vertical-align: super;
-    margin-left: 1px;
-}
-
-.step-equation.active {
-    color: var(--accent-primary);
-}
-
-.step-description {
-    margin-top: 8px;
-    color: var(--text-secondary);
-    font-style: italic;
-    font-size: 0.95rem;
+.notebook-line.being-edited {
+    background-color: var(--accent-light);
 }
 
 .step-check {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-top: 10px;
-    padding: 8px 12px;
-    border-left: 4px solid var(--warning, #b45309);
-    background-color: var(--bg-tertiary);
-    color: var(--text-primary);
+    margin: 6px 0;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    background-color: var(--check-bg);
+    color: var(--check-text);
     font-size: 0.95rem;
+    line-height: 1.4;
 }
 
 .step-check svg {
     flex-shrink: 0;
 }
 
-/* Editable steps interaction */
-.step-equation,
-.step-description {
-    position: relative;
-    cursor: pointer;
-}
-
-.step-edit-icon {
-    opacity: 0;
-    margin-left: 8px;
-    color: var(--text-tertiary);
-    vertical-align: middle;
-    transition: opacity 0.15s;
-}
-
-.step-equation:hover .step-edit-icon,
-.step-description:hover .step-edit-icon {
-    opacity: 0.7;
-}
-
-.step-edit-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.step-edit-input {
-    flex: 1;
-    padding: 6px 12px;
-    font-size: 0.95rem;
-    border: var(--border-stroke) solid var(--border-color);
-    background-color: var(--bg-secondary);
-    color: var(--text-primary);
-    outline: none;
-    border-radius: var(--radius-sm) !important;
-}
-
-.step-edit-input.equation-edit {
-    font-family: var(--font-mono) !important;
-    font-size: 1.3rem;
-    font-weight: 700;
-}
-
-.step-edit-btn {
-    background: none;
-    border: none;
-    padding: 6px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    box-shadow: none;
-    border-radius: var(--radius-sm) !important;
-}
-
-.step-edit-btn:active {
-  transform: none;
-}
-
-.step-edit-btn.save {
-    color: var(--success);
-}
-
-.step-edit-btn.save:hover {
-    background-color: rgba(16, 185, 129, 0.1);
-}
-
-.step-edit-btn.cancel {
-    color: var(--error);
-}
-
-.step-edit-btn.cancel:hover {
-    background-color: rgba(239, 68, 68, 0.1);
-}
-
-/* Solution Indicator - Neutral "Problem Worked" State */
-.solution-indicator {
-    margin-top: 32px;
-    padding: 32px;
-    background-color: var(--bg-secondary);
-    border: var(--border-stroke) solid var(--border-color);
-    box-shadow: var(--shadow-card);
-    text-align: center;
-    animation: fadeIn 0.4s ease-out;
-    border-radius: var(--radius-card) !important;
-}
-
-.solution-indicator .checkmark {
-    display: block;
-    font-size: 2.8rem;
-    color: var(--accent-secondary);
-    margin-bottom: 8px;
-}
-
-.solution-indicator h3 {
-    font-family: var(--font-headline);
-    font-size: 1.4rem;
-    font-weight: 700;
-    margin: 0 0 12px 0;
-    color: var(--text-primary);
-}
-
-.solution-indicator p {
-    color: var(--text-secondary);
+.line-scratch {
+    width: 100%;
+    margin-top: 4px;
+    resize: vertical;
     font-size: 1rem;
-    margin: 0;
+}
+
+.notebook-hint {
+    grid-column: 1 / -1;
+    margin: 16px 16px 0;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.notebook-footer {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    padding-top: 12px;
+}
+
+.solution-indicator {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 12px 16px 0;
+    padding: 12px 16px;
+    border-radius: var(--radius-card);
+    background-color: var(--done-bg);
+    color: var(--done-text);
+}
+
+.solution-text {
+    flex: 1;
+    min-width: 12rem;
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .notebook {
+        padding-bottom: 8px;
+    }
+
+    .solution-indicator {
+        margin: 8px 8px 0;
+        padding: 8px 12px;
+    }
+
+    .solution-text {
+        min-width: 0;
+        font-size: 0.95rem;
+    }
+
+    .solution-indicator .primary-btn {
+        padding: 10px 14px;
+    }
+
+    .notebook-lines {
+        grid-template-columns: 1.1rem minmax(0, auto) auto minmax(0, auto) minmax(0, 1fr) auto;
+        column-gap: 7px;
+    }
+
+    .notebook-line {
+        min-height: 48px;
+        padding: 2px 8px;
+        font-size: 1.3rem;
+    }
+
+    /* No room beside the math, so the description goes under it. */
+    .line-note {
+        grid-column: 2 / 6;
+        grid-row: 2;
+        padding: 0;
+        font-size: 0.85rem;
+    }
+
+    .line-tools button {
+        width: 36px;
+    }
 }

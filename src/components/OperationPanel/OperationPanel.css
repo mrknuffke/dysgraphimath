@@ -1,237 +1,62 @@
-/* ==========================================
-   DysgraphiMath: OperationPanel CSS Stylesheet
-   ========================================== */
-
 .operation-panel-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(15, 23, 42, 0.4);
+    inset: 0;
     display: flex;
     justify-content: center;
     align-items: center;
     z-index: 2100;
-    backdrop-filter: blur(8px);
+    background: rgba(15, 23, 42, 0.4);
 }
 
 .operation-panel {
-    background-color: var(--bg-secondary);
-    width: 90%;
-    max-width: 600px;
-    border: var(--border-stroke) solid var(--border-color) !important;
-    box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.15) !important;
-    padding: 32px;
-    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    max-height: 85vh;
+    width: 94%;
+    max-width: 640px;
+    max-height: 90%;
     overflow-y: auto;
-    border-radius: var(--radius-card) !important;
-}
-
-body.dark-mode .operation-panel {
-    box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.5) !important;
-}
-
-@keyframes slideUp {
-    from {
-        transform: translateY(20px);
-        opacity: 0;
-    }
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
+    padding: 20px 24px 24px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
 }
 
 .panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 24px;
-    border-bottom: var(--border-stroke) solid var(--border-color);
-    padding-bottom: 16px;
-    position: relative;
 }
 
 .panel-header h3 {
     margin: 0;
-    font-family: var(--font-headline);
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    flex-grow: 1;
-    text-align: center;
-}
-
-.back-nav-btn {
-    background: none;
-    border: var(--border-stroke) solid var(--border-color);
-    color: var(--text-secondary);
-    cursor: pointer;
-    width: 38px;
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-    position: absolute;
-    left: 0;
-    box-shadow: var(--shadow-button);
-    padding: 0;
-    border-radius: var(--radius-sm) !important;
-}
-
-.back-nav-btn:hover {
-    background-color: var(--bg-tertiary);
-    color: var(--text-primary);
-    transform: translateY(-1px);
-}
-
-.back-nav-btn:active {
-  transform: translateY(1px);
+    font-size: 1.3rem;
 }
 
 .close-btn {
-    background: none;
-    border: var(--border-stroke) solid var(--border-color);
-    color: var(--text-secondary);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    transition: all 0.2s ease;
-    box-shadow: var(--shadow-button);
-    border-radius: var(--radius-sm) !important;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-color: transparent;
+    box-shadow: none;
 }
 
-.close-btn:hover {
-    background-color: var(--bg-tertiary);
-    color: var(--text-primary);
-    transform: translateY(-1px);
-}
-
-.close-btn:active {
-  transform: translateY(1px);
-}
-
-/* Category Grid Panels */
-.categories-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-}
-
-.category-card {
-    background-color: var(--bg-primary);
-    border: var(--border-stroke) solid var(--border-color);
-    padding: 24px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    border-radius: var(--radius-card) !important;
-}
-
-.category-card:hover {
-    background-color: var(--bg-secondary);
-    border-color: var(--accent-primary);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px -6px rgba(124, 58, 237, 0.1);
-}
-
-.category-icon {
-    font-size: 2rem;
-    color: var(--accent-primary);
-}
-
-.category-title {
-    font-family: var(--font-headline);
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-/* Interactive Math Keys Styles */
-.operations-keys-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-}
-
-.calc-btn {
-    height: 56px;
-    border: var(--border-stroke) solid var(--border-color);
-    background-color: var(--bg-secondary);
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-weight: 600;
-    font-size: 1.15rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: var(--shadow-button);
-    border-radius: var(--radius-sm) !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.calc-btn:hover {
-    background-color: var(--bg-tertiary);
-    border-color: var(--accent-primary);
-    transform: translateY(-1px);
-}
-
-.calc-btn:active {
-    transform: translateY(1px);
-}
-
-/* Accent operators styles */
-.calc-btn.op-btn {
-    background-color: var(--bg-tertiary);
-    color: var(--accent-primary);
-}
-
-.calc-btn.op-btn:hover {
-    background-color: var(--accent-light);
-}
-
-/* Standard visual execution keys - colored rose / coral */
-.calc-btn.action-btn {
-    grid-column: span 2;
-    background-color: var(--accent-secondary);
-    border-color: var(--accent-secondary);
-    color: #ffffff;
-    font-family: var(--font-headline);
-    font-weight: 700;
+.operation-group h4 {
+    margin: 16px 0 8px;
+    font-family: var(--font-body);
     font-size: 0.95rem;
-    box-shadow: 0 4px 12px rgba(244, 63, 94, 0.15);
+    font-weight: 600;
+    letter-spacing: normal;
+    color: var(--text-secondary);
 }
 
-.calc-btn.action-btn:hover {
-    background-color: var(--accent-secondary);
-    opacity: 0.9;
-    transform: translateY(-1px);
+.operation-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
-.calc-btn.action-btn:active {
-    transform: translateY(1px);
-}
-
-/* Custom visual layout adjustments for mobile */
-@media (max-width: 480px) {
-    .categories-grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
-    }
-
-    .operations-keys-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
-    }
+.operation-buttons button {
+    min-height: 44px;
+    padding: 8px 14px;
+    box-shadow: none;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 500;
 }

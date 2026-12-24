@@ -9,17 +9,11 @@ import { logger } from '../../utils/logger';
 const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) => {
     // State
     const [magicInput, setMagicInput] = React.useState("");
-    const [nameInput, setNameInput] = React.useState(() => localStorage.getItem("studentName") || "");
     const [isTranscribing, setIsTranscribing] = React.useState(false);
     const [statusMessage, setStatusMessage] = React.useState("");
     const [isDragActive, setIsDragActive] = React.useState(false);
     const [showWebcam, setShowWebcam] = React.useState(false);
 
-    React.useEffect(() => {
-        if (nameInput) {
-            localStorage.setItem("studentName", nameInput);
-        }
-    }, [nameInput]);
 
     // File input refs
     const fileInputRef = React.useRef(null);
@@ -28,7 +22,7 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) =
 
     const handleMagicSubmit = async () => {
         if (!magicInput.trim()) return;
-        onSetupComplete({ action: "magic", query: magicInput, studentName: nameInput });
+        onSetupComplete({ action: "magic", query: magicInput });
     };
 
     const handleMicClick = async () => {
@@ -99,8 +93,7 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) =
             onSetupComplete({
                 action: "analyze-file",
                 fileData: reader.result,
-                mimeType,
-                studentName: nameInput
+                mimeType
             });
         };
         reader.readAsDataURL(processBlob);
@@ -152,17 +145,6 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) =
                 <h2>Ready to Work?</h2>
                 <p>Type a topic, equation, or paste problems below to get started.</p>
 
-                <div className="name-input-group" style={{ marginBottom: '1.5rem', width: '100%' }}>
-                    <input
-                        type="text"
-                        className="magic-input"
-                        style={{ fontSize: '1.1rem', padding: '0.8rem', width: '100%' }}
-                        placeholder="Enter Student Name (Optional)"
-                        value={nameInput}
-                        onChange={(e) => setNameInput(e.target.value)}
-                    />
-                </div>
-
                 <div className={`magic-input-wrapper ${isRecording ? 'recording' : ''}`}>
                     <textarea
                         className="magic-input"
@@ -194,7 +176,7 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) =
 
                 <button
                     className="primary-btn full-width"
-                    style={{ marginTop: '1rem', padding: '1rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}
+                    style={{ margin: '1rem 0', padding: '1rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}
                     onClick={handleMagicSubmit}
                     disabled={!magicInput.trim() || isProcessing}
                 >
@@ -243,7 +225,7 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) =
                 </button>
 
                 <div className="action-grid" style={{ marginTop: '1rem' }}>
-                    <button className="action-card primary-outline full-width" style={{ width: '100%', justifyContent: 'center' }} onClick={() => onSetupComplete({ action: "draw", studentName: nameInput })}>
+                    <button className="action-card primary-outline full-width" style={{ width: '100%', justifyContent: 'center' }} onClick={() => onSetupComplete({ action: "draw" })}>
                         <Pencil size={24} />
                         <span>Draw It</span>
                     </button>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChevronLeft, ChevronRight, Volume2, ChartLine, NotebookPen } from 'lucide-react';
 import './ProblemDisplay.css';
 import VisualDisplay from '../VisualDisplay/VisualDisplay';
 import KatexEquation from '../EquationDisplay/KatexEquation';
@@ -13,10 +14,13 @@ const OPERATION_LABELS = {
     prove: 'Prove:',
 };
 
-const ProblemDisplay = ({ problem, currentEquation, visualSettings }) => {
-    const displayEq = currentEquation || problem.initialEquation;
-    const operationLabel = OPERATION_LABELS[problem.operationType] || 'Current Problem:';
+/** The strip above the page: what to do, and moving between problems. */
+const ProblemDisplay = ({
+    problem, showEquation, position, total, onPrev, onNext, onSpeak, graphView, onToggleGraph, visualSettings,
+}) => {
+    const displayEq = problem.initialEquation;
     const isWordProblem = problem.type === 'word' || (problem.problemText && problem.problemText.length > 60);
+    const heading = (!isWordProblem && problem.problemText) || OPERATION_LABELS[problem.operationType] || 'Current Problem:';
 
     // Helper to render multiple equations (System)
     const renderSystem = (eqOrSystem) => {
@@ -121,31 +125,30 @@ const ProblemDisplay = ({ problem, currentEquation, visualSettings }) => {
     return (
         <div className="problem-display">
             <div className="problem-header">
-                <span className="problem-label">{operationLabel}</span>
-                <span className="problem-meta">
-                    {problem.topic} {problem.difficulty ? `\u2022 ${problem.difficulty}` : ''}
-                </span>
+                <span className="problem-label">{heading}</span>
+                {isWordProblem && (
+                    <button type="button" className="strip-btn" onClick={onSpeak} title="Read aloud" aria-label="Read aloud"><Volume2 size={20} /></button>
+                )}
+                {graphView !== null && (
+                    <button type="button" className="strip-btn" onClick={onToggleGraph}>
+                        {graphView ? <><NotebookPen size={18} /> Back to my work</> : <><ChartLine size={18} /> Graph</>}
+                    </button>
+                )}
+                {total > 1 && (
+                    <div className="problem-nav">
+                        <button type="button" className="strip-btn" onClick={onPrev} disabled={position === 1} title="Previous Problem" aria-label="Previous Problem"><ChevronLeft size={22} /></button>
+                        <span>{position} of {total}</span>
+                        <button type="button" className="strip-btn" onClick={onNext} disabled={position === total} title="Next Problem" aria-label="Next Problem"><ChevronRight size={22} /></button>
+                    </div>
+                )}
             </div>
-            {problem.problemText && (
-                <div className={`problem-instruction ${isWordProblem ? 'word-problem-text' : ''}`}>
-                    {problem.problemText.split('\n').map((line, i) => (
-                        <React.Fragment key={i}>
-                            {line}
-                            {i < problem.problemText.split('\n').length - 1 && <br />}
-                        </React.Fragment>
-                    ))}
-                </div>
-            )}
+            {isWordProblem && <div className="problem-instruction">{problem.problemText}</div>}
 
             {renderStemVisuals()}
 
             {problem.type === "visual" ? (
                 <VisualDisplay problem={problem} />
-            ) : displayEq === '?' ? (
-                <div className="problem-equation problem-equation-prompt">
-                    Set up your initial equation below
-                </div>
-            ) : (
+            ) : showEquation && displayEq !== '?' && (
                 <div className="problem-equation">
                     {problem.type === 'system_equation' || (typeof displayEq === 'object' && displayEq.equations)
                         ? renderSystem(displayEq)

@@ -82,20 +82,33 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] Session auto-saves every 2 seconds while working
 - [ ] Sessions older than 7 days are automatically cleared
 
-### Solving Workspace
-- [ ] Problem header shows topic and problem text
-- [ ] Initial equation displays in the steps area
-- [ ] Operations panel opens, and accepts terms like `2x` as well as numbers
-- [ ] Click-to-select: tapping `2x` in `2x = 10` offers "Divide both sides by 2"
-- [ ] Voice input records and executes math commands
-- [ ] Exponents and fractions display correctly in every step, with syntax highlighting on and off
+### Notebook (v3.19.0)
+- [ ] Equals signs line up from line to line
+- [ ] With many lines, the page scrolls and the problem stays at the top
+- [ ] Typing shows a typeset preview; typing "subtract 5" shows "Step: Subtract 5 from both sides"
+- [ ] "Copy last line", "Copy down" and the Up arrow each put a line in the box, with the cursor at the end
+- [ ] Pencil: the line opens in the line box; saving brings back anything half-typed
+- [ ] Tapping `2x` in `2x = 10` offers "Divide both sides by 2"
+- [ ] Steps panel: "Subtract ___" puts "subtract " in the box, ready for a number
+- [ ] Graph button draws both sides and returns to the work
+- [ ] Exponents and fractions display correctly in every line, with syntax highlighting on and off
+- [ ] Settings: "Check my lines: When I ask" shows no marks and no "Done" until "Check my work" is tapped
+- [ ] Settings: scratch work typed under a line is still there after reloading and resuming
+
+### Math Keypad (v3.19.0)
+- [ ] Opens by default on an iPad or phone, and the device keyboard stays away
+- [ ] "Keyboard" switches to the device keyboard; the choice is remembered
+- [ ] Every key types what it shows, at the cursor, without losing the cursor
+- [ ] Delete removes " + " in one press
+- [ ] A problem in `p` puts a `p` key first
+- [ ] Phone, iPad portrait and iPad landscape: nothing is cut off, and at least two lines of work show with the keypad open
 
 ### Student-Written Lines (v3.18.0)
 - [ ] For `2x + 5 = 15`, type `2x = 10` - line is added with no mark
 - [ ] Type `x = 5` - problem shows as solved
 - [ ] For `2x + 5 = 15`, type `2x = 20` - line is added and marked "Check this line"
 - [ ] Type `x = 10` after that - not marked against the line above, and not shown as solved
-- [ ] Tap the marked line, change it to `2x = 10`, save - its mark clears and the next line gets one
+- [ ] Tap the pencil on the marked line, change it to `2x = 10`, save - its mark clears and the next line gets one
 - [ ] For `x^2 = 9`, type `x = 3` - marked as missing a solution
 - [ ] For `x^2 = 9`, type `x = 3 or x = -3` - solved
 - [ ] Undo, then start a new problem - Redo is disabled
@@ -111,7 +124,6 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] `x^2 - 5x + 6 = 0`, "factor", "set each factor to zero", `x = 2 or x = 3` - solved
 - [ ] "divide by 0" and, on `2x = 5x`, "divide by x" - explained, nothing added
 - [ ] `-2x < 6`, "divide by -2" - gives `x > -3`
-- [ ] Operations panel: "Divide by negative" with 2 and with -2 give the same result
 
 ### Voice Command System (v3.8.0)
 
@@ -194,9 +206,6 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] Divide by 2 - inequality direction unchanged
 - [ ] Multiply both sides by -1 - inequality flips from < to >
 - [ ] Divide both sides by -2 - inequality flips appropriately
-- [ ] Operations panel shows "Inequality Operations" category
-- [ ] "Multiply by negative" operation available
-- [ ] "Divide by negative" operation available
 - [ ] All inequality symbols work: <, >, <=, >=
 
 ### Navigation & Keyboard Shortcuts
@@ -205,21 +214,18 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] Ctrl+Z triggers undo
 - [ ] Ctrl+Y or Ctrl+Shift+Z triggers redo
 - [ ] Ctrl+S opens settings modal
-- [ ] Ctrl+N goes to next problem
-- [ ] Ctrl+P goes to previous problem
-- [ ] "Mark Solved" marks problem complete and shows completion modal
-- [ ] Next problem advances to the next queued problem
-- [ ] Previous problem goes back to the last visited problem
-- [ ] Queue indicator shows remaining problem count
-- [ ] "Skip" button advances without solving
+- [ ] Ctrl+P opens the print window
+- [ ] With several problems, the arrows move between them and "2 of 3" updates
+- [ ] Going back and forth keeps the work on every problem
+- [ ] New, then close: still on the same problem. New, then a problem: it goes ahead of the ones waiting
+- [ ] "I'm done with this one" appears only for answers the app can't check, such as `2x + y = 5`
 
-### Session Completion
-- [ ] Completion modal shows with student name, topic, and explanation fields
-- [ ] "Finish & Download Report" generates session PDF with all problems
-- [ ] Session PDF includes student name, topic, date, and per-problem steps
-- [ ] Session PDF uses 2-column compact layout with status badges (SOLVED/IN PROGRESS/NOT STARTED)
-- [ ] "End Session" badge in header opens export modal with student name and topic
-- [ ] After export, session resets and setup modal appears
+### Printing (v3.19.0)
+- [ ] Print shows every problem with work, as typeset math, with name, title, date and explanation
+- [ ] The printed page has no buttons, marks or scratch work, and is black on white in dark mode
+- [ ] On an iPad: Print opens the system print window; saving it as a PDF works
+- [ ] "Download report" saves the compact PDF and keeps the session
+- [ ] "Start a new session" asks first, then clears everything
 
 ### Word Problems
 - [ ] Word problem text displays in a styled block

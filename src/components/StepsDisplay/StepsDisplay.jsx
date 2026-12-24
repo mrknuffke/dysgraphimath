@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pencil, Check, X, CircleAlert, CircleCheck } from 'lucide-react';
+import { Pencil, CopyPlus, CircleAlert, CircleCheck, ArrowRight, PlusCircle } from 'lucide-react';
 import SelectableEquation from '../EquationDisplay/SelectableEquation';
 import KatexEquation from '../EquationDisplay/KatexEquation';
+import { splitRelation } from '../../utils/mathInput';
 import './StepsDisplay.css';
 
 // Says where to look without giving the answer away.
@@ -10,143 +11,136 @@ const CHECK_MESSAGES = {
     gained: 'Check this line. It allows a solution the line above does not.',
     different: "Check this line. It doesn't match the line above.",
 };
+// The student wrote these, so there's nothing to explain about them.
+const OWN_LINE = new Set(['line', 'setup']);
 
-const StepsDisplay = ({ steps, currentEquation, isSolved, visualSettings, onOperation, onEditStep }) => {
-    const bottomRef = useRef(null);
-    const [editingStep, setEditingStep] = useState(null); // { index, field }
-    const [editValue, setEditValue] = useState("");
-    const editInputRef = useRef(null);
-    const hasFlaggedLine = steps.some(s => s.check?.status === 'mismatch');
+const PlainLine = ({ equation, highlight }) => {
+    const split = splitRelation(equation);
+    if (!split) return <div className="line-whole"><KatexEquation equation={equation} highlight={highlight} /></div>;
+    return (
+        <>
+            <div className="line-left"><KatexEquation equation={split.left} highlight={highlight} /></div>
+            <div className="line-op"><KatexEquation equation={split.op} highlight={highlight} /></div>
+            <div className="line-right"><KatexEquation equation={split.right} highlight={highlight} /></div>
+        </>
+    );
+};
 
+/** What the student sees after asking for their work to be checked. */
+function checkSummary(steps) {
+    const flagged = steps.filter(s => s.check?.status === 'mismatch').length;
+    if (flagged) return `${flagged} ${flagged === 1 ? 'line needs' : 'lines need'} another look.`;
+    if (steps.some(s => s.check?.status === 'unknown')) return "I didn't find a mistake, but I can't check every line here.";
+    return 'Every line follows from the one above it.';
+}
+
+const StepsDisplay = ({
+    startEquation, steps, isSolved, canMarkDone, editingIndex, visualSettings,
+    onOperation, onEditLine, onCopyLine, onEditStep, onMarkDone, onNext, hasNext,
+}) => {
+    const scrollRef = useRef(null);
+    const [checkedSteps, setCheckedSteps] = useState(null);
+    const highlight = visualSettings?.syntaxHighlighting;
+
+    const checkOnRequest = visualSettings?.checkMode === 'ask';
+    const showChecks = !checkOnRequest || checkedSteps === steps;
+    const showSolved = isSolved && showChecks;
+    const flaggedCount = steps.filter(s => s.check?.status === 'mismatch').length;
+
+    // Keep the newest line in view.
     useEffect(() => {
-        if (bottomRef.current) {
-            bottomRef.current.scrollIntoView({ behavior: 'smooth' });
-        }
-    }, [steps]);
+        const page = scrollRef.current;
+        if (page) page.scrollTop = page.scrollHeight;
+    }, [steps.length, showSolved]);
 
-    const startEdit = (index, field, currentValue) => {
-        setEditingStep({ index, field });
-        setEditValue(currentValue);
-        setTimeout(() => editInputRef.current?.focus(), 0);
-    };
-
-    const saveEdit = () => {
-        if (editingStep && onEditStep) {
-            onEditStep(editingStep.index, editingStep.field, editValue);
-        }
-        setEditingStep(null);
-        setEditValue("");
-    };
-
-    const cancelEdit = () => {
-        setEditingStep(null);
-        setEditValue("");
-    };
+    const start = typeof startEquation === 'string' && startEquation !== '?' ? startEquation : null;
+    const lastIndex = steps.length - 1;
+    const math = (equation, isLast) => (isLast && !showSolved
+        ? <SelectableEquation key={equation} equation={equation} onOperation={onOperation} highlight={highlight} />
+        : <PlainLine equation={equation} highlight={highlight} />);
 
     return (
-        <div className="steps-display">
-            <div className="steps-label">Your Work:</div>
-
-            <div className="steps-container">
-                {steps.length === 0 ? (
-                    <div className="empty-state">
-                        <div className="step-equation active initial-equation">
-                            {currentEquation ? <KatexEquation equation={currentEquation} highlight={visualSettings?.syntaxHighlighting} /> : "Loading..."}
+        <div className={`notebook bg-${visualSettings?.backgroundStyle ?? 'plain'}`} ref={scrollRef}>
+            <div className="notebook-lines">
+                {start && (
+                    <div className="notebook-line start-line">
+                        <span className="line-number" />
+                        {math(start, steps.length === 0)}
+                        <span className="line-note" />
+                        <div className="line-tools">
+                            <button type="button" onClick={() => onCopyLine(start)} title="Copy down" aria-label="Copy the problem down"><CopyPlus size={18} /></button>
                         </div>
-                        <p>Ready to start solving.</p>
-                        <p className="empty-hint">Type your next line below, or say a step like "subtract 5".</p>
                     </div>
-                ) : (
-                    steps.map((step, index) => (
-                        <div key={index} className="step-row fade-in">
-                            <div className="step-number">{index + 1}.</div>
-                            <div className="step-content">
-                                {editingStep?.index === index && editingStep?.field === 'equation' ? (
-                                    <div className="step-edit-row">
-                                        <input
-                                            ref={editInputRef}
-                                            className="step-edit-input equation-edit"
-                                            value={editValue}
-                                            onChange={(e) => setEditValue(e.target.value)}
-                                            onKeyDown={(e) => { if (e.key === 'Enter') saveEdit(); if (e.key === 'Escape') cancelEdit(); }}
-                                        />
-                                        <button className="step-edit-btn save" onClick={saveEdit} title="Save"><Check size={16} /></button>
-                                        <button className="step-edit-btn cancel" onClick={cancelEdit} title="Cancel"><X size={16} /></button>
-                                    </div>
-                                ) : (
-                                    <div className="step-equation" onClick={() => onEditStep && startEdit(index, 'equation', step.equation)}>
-                                        <KatexEquation equation={step.equation} highlight={visualSettings?.syntaxHighlighting} />
-                                        {onEditStep && <Pencil size={14} className="step-edit-icon" />}
-                                    </div>
-                                )}
-                                {editingStep?.index === index && editingStep?.field === 'description' ? (
-                                    <div className="step-edit-row">
-                                        <input
-                                            ref={editInputRef}
-                                            className="step-edit-input"
-                                            value={editValue}
-                                            onChange={(e) => setEditValue(e.target.value)}
-                                            onKeyDown={(e) => { if (e.key === 'Enter') saveEdit(); if (e.key === 'Escape') cancelEdit(); }}
-                                        />
-                                        <button className="step-edit-btn save" onClick={saveEdit} title="Save"><Check size={16} /></button>
-                                        <button className="step-edit-btn cancel" onClick={cancelEdit} title="Cancel"><X size={16} /></button>
-                                    </div>
-                                ) : (
-                                    <div className="step-description" onClick={() => onEditStep && startEdit(index, 'description', step.description)}>
-                                        → {step.description}
-                                        {onEditStep && <Pencil size={12} className="step-edit-icon" />}
-                                        {step.transcript && <div className="step-transcript">"{step.transcript}"</div>}
-                                    </div>
-                                )}
+                )}
 
-                                {step.check?.status === 'mismatch' && (
-                                    <div className="step-check">
-                                        <CircleAlert size={18} aria-hidden="true" />
-                                        <span>{CHECK_MESSAGES[step.check.reason] ?? CHECK_MESSAGES.different}</span>
-                                    </div>
-                                )}
-
-                                {/* Scratch space - show if enabled in settings */}
-                                {visualSettings?.showScratchSpace && (
-                                    <div className="step-scratch-space">
-                                        <div className="scratch-space-label">Scratch Work:</div>
-                                        <div className="scratch-space-content" contentEditable suppressContentEditableWarning>
-                                            {/* Empty area for scratch work */}
-                                        </div>
-                                    </div>
-                                )}
+                {steps.map((step, index) => {
+                    const flagged = showChecks && step.check?.status === 'mismatch';
+                    return (
+                        <div
+                            key={index}
+                            className={`notebook-line step-row ${flagged ? 'flagged' : ''} ${editingIndex === index ? 'being-edited' : ''}`}
+                        >
+                            <span className="line-number">{index + 1}</span>
+                            {math(step.equation, index === lastIndex)}
+                            <span className="line-note">{OWN_LINE.has(step.operation) ? '' : step.description}</span>
+                            <div className="line-tools">
+                                <button type="button" onClick={() => onEditLine(index)} title="Fix this line" aria-label={`Fix line ${index + 1}`}><Pencil size={18} /></button>
+                                <button type="button" onClick={() => onCopyLine(step.equation)} title="Copy down" aria-label={`Copy line ${index + 1} down`}><CopyPlus size={18} /></button>
                             </div>
+                            {flagged && (
+                                <div className="step-check line-under">
+                                    <CircleAlert size={18} aria-hidden="true" />
+                                    <span>{CHECK_MESSAGES[step.check.reason] ?? CHECK_MESSAGES.different}</span>
+                                </div>
+                            )}
+                            {visualSettings?.showScratchSpace && (
+                                <textarea
+                                    className="line-scratch line-under"
+                                    aria-label={`Scratch work for line ${index + 1}`}
+                                    placeholder="Scratch work"
+                                    rows={2}
+                                    value={step.note ?? ''}
+                                    onChange={e => onEditStep(index, 'note', e.target.value)}
+                                />
+                            )}
                         </div>
-                    ))
+                    );
+                })}
+
+                {steps.length === 0 && (
+                    <p className="notebook-hint">
+                        {start
+                            ? 'Write your next line below. You can also tap a term, or name a step like "subtract 5".'
+                            : 'Write an equation for this problem below.'}
+                    </p>
                 )}
 
-                {/* Always show the current state at the bottom if steps exist or if it's the initial state */}
-                {!isSolved && (
-                    <div className="step-row current-step">
-                        <div className="step-number">...</div>
-                        <div className="step-content" style={{ width: '100%' }}>
-                            <SelectableEquation
-                                equation={currentEquation || ""}
-                                onOperation={onOperation}
-                                visualSettings={visualSettings}
-                            />
-                        </div>
+                {checkOnRequest && steps.length > 0 && (
+                    <div className="notebook-footer" role="status">
+                        {showChecks
+                            ? <span>{checkSummary(steps)}</span>
+                            : <button type="button" onClick={() => setCheckedSteps(steps)}><CircleCheck size={18} /> Check my work</button>}
                     </div>
                 )}
 
-                {isSolved && (
-                    <div className="solution-indicator">
-                        <span className="checkmark"><CircleCheck size={40} aria-hidden="true" /></span>
-                        <div className="solution-text">{hasFlaggedLine ? 'This answer works.' : 'Looking good!'}</div>
-                        <div className="solution-subtext">
-                            {hasFlaggedLine
-                                ? 'One of your lines above still needs a look.'
-                                : 'You can keep working on this problem or move to the next one.'}
-                        </div>
-                        <div className="final-answer"><KatexEquation equation={currentEquation} highlight={visualSettings?.syntaxHighlighting} /></div>
+                {canMarkDone && (
+                    <div className="notebook-footer">
+                        <button type="button" onClick={onMarkDone}><CircleCheck size={18} /> I&rsquo;m done with this one</button>
                     </div>
                 )}
-                <div ref={bottomRef} />
+
+                {showSolved && (
+                    <div className="solution-indicator" role="status">
+                        <CircleCheck size={28} aria-hidden="true" />
+                        <span className="solution-text">
+                            {flaggedCount === 0 ? 'Done. Looking good!'
+                                : `This answer works. ${flaggedCount === 1 ? 'One line above still needs' : 'Some lines above still need'} a look.`}
+                        </span>
+                        <button type="button" className="primary-btn" onClick={onNext}>
+                            {hasNext ? <>Next problem <ArrowRight size={18} /></> : <><PlusCircle size={18} /> New problem</>}
+                        </button>
+                    </div>
+                )}
             </div>
         </div>
     );

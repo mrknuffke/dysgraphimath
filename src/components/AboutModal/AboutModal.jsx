@@ -58,25 +58,24 @@ const MODE_GUIDES = {
             {
                 heading: "Solving",
                 steps: [
-                    "Type your own next line, like \"2x = 10\". It goes on the page exactly as you wrote it",
-                    "Or name a step, like \"subtract 5\" or \"divide by 2\"",
-                    "A line marked \"Check this line\" doesn't match the one above it. Tap the line to fix it",
-                    "Use voice input — say \"take the square root of both sides\" or \"factor the equation\"",
-                    "Open the Operations panel for clickable math operations",
-                    "Use Undo (↺) to go back a step, Redo (↻) to restore it"
+                    "Type your next line, like \"2x = 10\". It shows up as neat math while you type",
+                    "Tap \"Copy last line\" and change only the part that's different",
+                    "Use the Keypad for exponents, roots, fractions, and signs like ≤ and ±",
+                    "Or name a step, like \"subtract 5\". You can type it, say it, or pick it from Steps",
+                    "Tap a term in the newest line to see steps that use it",
+                    "A line marked \"Check this line\" doesn't match the one above it. Tap the pencil to fix it"
                 ]
             },
             {
                 heading: "Features",
                 steps: [
-                    "Beautiful Math Notation: Formulas render with proper mathematical typesetting",
-                    "Multi-problem sessions: load many problems and navigate between them",
-                    "AI Math Tutor: tap 'Tutor' in the header to ask questions or get progressive hints — it will never give you the answer, but will guide you to it",
-                    "Built-in Calculator: tap 'Calc' in the header to use Desmos scientific or graphing calculators alongside your work",
-                    "Visual Settings: adjust font, spacing, and background to your needs",
-                    "PDF Customization: customize font family and print colors inside Settings for a personalized printed session report",
-                    "Reference Shelf: look up formulas while you work",
-                    "Session Reports: download a PDF of all your work when you finish"
+                    "Print: hand in all your work as a clean, typeset page, or save it as a PDF",
+                    "Several problems at once: move between them with the arrows, and your work stays put",
+                    "Graph: see both sides of an equation drawn as lines",
+                    "Tutor: ask questions or get hints. It won't give you the answer",
+                    "Calc: a Desmos scientific or graphing calculator beside your work",
+                    "Formulas: look things up while you work",
+                    "Settings: change the font, spacing, colors, and page background, or have lines checked only when you ask"
                 ]
             }
         ]

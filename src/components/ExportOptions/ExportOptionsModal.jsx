@@ -1,69 +1,55 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { FileText, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Printer, FileDown, X } from 'lucide-react';
 import './ExportOptionsModal.css';
 
-const ExportOptionsModal = ({ onExport, onCancel, studentName = '', defaultTopic = '' }) => {
+const ExportOptionsModal = ({ onPrint, onDownload, onStartOver, onClose, studentName = '', problemCount }) => {
     const [name, setName] = useState(studentName);
-    const [topic, setTopic] = useState(defaultTopic);
-    const topicRef = useRef(null);
+    const [topic, setTopic] = useState('');
+    const [explanation, setExplanation] = useState('');
+    const options = { studentName: name.trim(), topic: topic.trim(), explanation: explanation.trim() };
 
-    useEffect(() => {
-        // Focus topic input since name is likely pre-filled
-        if (topicRef.current) {
-            topicRef.current.focus();
-        }
-    }, []);
-
-    const handleExport = () => {
-        onExport({ studentName: name.trim(), topic: topic.trim() });
-    };
-
-    const handleKeyDown = (e) => {
-        if (e.key === 'Enter') handleExport();
-        if (e.key === 'Escape') onCancel();
+    const startOver = () => {
+        if (confirm('Clear this work and start a new session? Print or download it first if you need it.')) onStartOver();
     };
 
     return (
-        <div className="export-options-overlay" onClick={(e) => e.target === e.currentTarget && onCancel()}>
-            <div className="export-options-modal">
-                <button className="export-close-btn" onClick={onCancel} title="Cancel">
+        <div
+            className="export-options-overlay"
+            onClick={(e) => e.target === e.currentTarget && onClose()}
+            onKeyDown={(e) => e.key === 'Escape' && onClose()}
+        >
+            <form className="export-options-modal" onSubmit={(e) => { e.preventDefault(); onPrint(options); }}>
+                <button type="button" className="export-close-btn" onClick={onClose} title="Close" aria-label="Close">
                     <X size={18} />
                 </button>
                 <div className="export-options-header">
-                    <FileText size={24} />
-                    <h3>Export Options</h3>
+                    <Printer size={24} />
+                    <h3>Print {problemCount} {problemCount === 1 ? 'problem' : 'problems'}</h3>
                 </div>
                 <div className="export-options-fields">
                     <label className="export-field">
-                        <span>Student Name</span>
-                        <input
-                            type="text"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            onKeyDown={handleKeyDown}
-                            placeholder="Enter student name"
-                        />
+                        <span>Name</span>
+                        <input type="text" value={name} onChange={(e) => setName(e.target.value)} />
                     </label>
                     <label className="export-field">
-                        <span>Topic / Title</span>
-                        <input
-                            ref={topicRef}
-                            type="text"
-                            value={topic}
-                            onChange={(e) => setTopic(e.target.value)}
-                            onKeyDown={handleKeyDown}
-                            placeholder='e.g. "Chapter 5: Fractions"'
-                        />
+                        <span>Title (optional)</span>
+                        <input type="text" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Chapter 5: Fractions" autoFocus />
+                    </label>
+                    <label className="export-field">
+                        <span>Explain your thinking (optional)</span>
+                        <textarea rows={2} value={explanation} onChange={(e) => setExplanation(e.target.value)} />
                     </label>
                 </div>
                 <div className="export-options-actions">
-                    <button className="export-cancel-btn" onClick={onCancel}>Cancel</button>
-                    <button className="export-confirm-btn" onClick={handleExport}>
-                        <FileText size={16} />
-                        Export PDF
+                    <button type="button" className="export-cancel-btn" onClick={() => onDownload(options)}>
+                        <FileDown size={16} /> Download report
+                    </button>
+                    <button type="submit" className="export-confirm-btn">
+                        <Printer size={16} /> Print or save PDF
                     </button>
                 </div>
-            </div>
+                <button type="button" className="export-start-over" onClick={startOver}>Start a new session</button>
+            </form>
         </div>
     );
 };

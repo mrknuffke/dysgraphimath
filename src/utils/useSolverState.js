@@ -14,10 +14,10 @@
  *   - stopRecording : () => Promise<Blob>
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { executeOperation, StepError } from '../services/equationSolver';
 import { checkLine, isFinished, isAnswerForm } from '../math/check';
-import { parseLine, isExpression } from '../math/parse';
+import { parseLine, variablesOf } from '../math/parse';
 import { buildProblem, buildProblems, isWordProblem, readProblem } from '../math/problem';
 import { transcribeAudio } from '../services/operationParser';
 import { generateProblem } from '../services/problemGenerator';
@@ -26,6 +26,7 @@ import { generateSessionPDF } from '../services/SessionManager';
 import { useSessionPersistence } from './useSessionPersistence';
 import { loadSession, clearSession, hasActiveSession } from './sessionStorage';
 import { parseCommandToOperation, spokenToMath } from './commandParser';
+import { readWrittenLine } from './mathInput';
 import { extractEquation } from '../services/ocrService';
 import { logger } from './logger';
 
@@ -46,19 +47,19 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
         () => localStorage.getItem('studentName') || ''
     );
 
+    // ── The line being written ──────────────────────────────────────────────
+    const [draft, setDraft] = useState('');
+    // While fixing an earlier line: { index, previousDraft }
+    const [editing, setEditing] = useState(null);
+
     // ── UI Visibility State ─────────────────────────────────────────────────
     const [showSessionSetup, setShowSessionSetup] = useState(true);
     const [showCustomProblem, setShowCustomProblem] = useState(false);
     const [showDrawSolveModal, setShowDrawSolveModal] = useState(false);
-    const [showCompletionModal, setShowCompletionModal] = useState(false);
     const [showOperationPanel, setShowOperationPanel] = useState(false);
     const [showRefPanel, setShowRefPanel] = useState(false);
     const [showTutor, setShowTutor] = useState(false);
     const [showSessionSummary, setShowSessionSummary] = useState(false);
-    const [pinnedOps, setPinnedOps] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('pinnedOps')) || []; }
-        catch { return []; }
-    });
 
     // Custom problem pre-fill
     const [initialCustomValue, setInitialCustomValue] = useState('');
@@ -92,26 +93,34 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
+    /** Shows a problem, along with any work already done on it this session. */
     function loadProblem(problem) {
-        if (!problem) {
-            setCurrentProblem(null);
-            setCurrentEquation('');
-            setSteps([]);
-            setRedoStack([]);
-            setIsSolved(false);
-            setShowCustomProblem(false);
-            setShowCompletionModal(false);
-            setShowOperationPanel(false);
-            return;
-        }
-        setCurrentProblem(problem);
-        setCurrentEquation(problem.initialEquation);
-        setSteps([]);
+        const saved = problem && sessionProblems.find(p => p.problem.id === problem.id);
+        setCurrentProblem(problem ?? null);
+        setSteps(saved?.steps ?? []);
+        setCurrentEquation(saved?.finalEquation ?? problem?.initialEquation ?? '');
+        setIsSolved(saved?.isSolved ?? false);
         setRedoStack([]);
-        setIsSolved(false);
+        setDraft('');
+        setEditing(null);
+        setViewMode('steps');
         setShowCustomProblem(false);
-        setShowCompletionModal(false);
         setShowOperationPanel(false);
+    }
+
+    /** Saves the current work, then starts on new problems. Ones still waiting stay in line behind them. */
+    function openProblems(problems) {
+        leaveCurrentProblem();
+        setProblemQueue([...problems.slice(1), ...queueRef.current]);
+        loadProblem(problems[0]);
+        setShowSessionSetup(false);
+        if (problems.length > 1) toast.info(`Loaded ${problems.length} problems`);
+    }
+
+    function leaveCurrentProblem() {
+        if (!currentProblem) return;
+        saveCurrentToSession();
+        setProblemHistory(h => [...h, currentProblem]);
     }
 
     function saveToSession(workSteps, equation, solved) {
@@ -124,6 +133,8 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
             timestamp: Date.now(),
         };
         setSessionProblems(prev => {
+            // Nothing written means nothing to report.
+            if (workSteps.length === 0) return prev.filter(p => p.problem.id !== currentProblem.id);
             const exists = prev.some(p => p.problem.id === currentProblem.id);
             return exists ? prev.map(p => (p.problem.id === currentProblem.id ? entry : p)) : [...prev, entry];
         });
@@ -163,26 +174,33 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
      * Adds a line the student wrote themselves. It always goes on the page;
      * a line that doesn't follow is marked, never refused.
      */
-    function addWrittenLine(text, { description = 'My next line', transcript = null } = {}) {
-        const start = parseLine(currentEquation);
-        const line = parseLine(text);
-        let equation = text.trim().replace(/\s+/g, ' ');
-        // A bare number while solving means "x = 5".
-        if (start && !isExpression(start) && isExpression(line) && isAnswerForm(`x = ${text}`)) {
-            equation = `${currentProblem.variable || 'x'} = ${equation}`;
-        }
-        addStep({ equation, description, operation: 'line', transcript, check: checkLine(currentEquation, equation) });
+    function addWrittenLine(equation) {
+        addStep({ equation, description: 'My next line', operation: 'line', check: checkLine(currentEquation, equation) });
+    }
+
+    /** Brings a line on the page back into the line box to be fixed. */
+    function startEditing(index) {
+        setEditing(e => ({ index, previousDraft: e ? e.previousDraft : draft }));
+        setDraft(steps[index].equation);
+    }
+
+    function stopEditing() {
+        if (!editing) return;
+        setDraft(editing.previousDraft);
+        setEditing(null);
     }
 
     /** Edits a step in place and re-checks the lines that depend on it. */
     function editStep(index, field, value) {
-        const text = value.trim();
-        if (!text || steps[index]?.[field] === text) return;
+        const text = field === 'note' ? value : value.trim();
+        if ((!text && field !== 'note') || steps[index]?.[field] === text) return;
         const next = steps.map((s, i) => (i === index ? { ...s, [field]: text } : s));
         if (field !== 'equation') { setSteps(next); return; }
         for (const i of [index, index + 1]) {
             if (!next[i]) continue;
             const before = i ? next[i - 1].equation : currentProblem.initialEquation;
+            // Setting up a word problem has no line before it to follow from.
+            if (before === '?') continue;
             next[i] = { ...next[i], check: checkLine(before, next[i].equation) };
         }
         setRedoStack([]);
@@ -199,7 +217,8 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
         setRedoStack(savedSession.redoStack || []);
         setCurrentEquation(savedSession.currentEquation || '');
         setSessionProblems(savedSession.sessionProblems || []);
-        setProblemHistory(savedSession.problemHistory || []);
+        // Sessions saved before 3.19 kept the work in the history as well.
+        setProblemHistory((savedSession.problemHistory || []).map(h => h.problem ?? h));
         setIsSolved(savedSession.isSolved || false);
         setShowResumeModal(false);
         setShowSessionSetup(false);
@@ -217,58 +236,65 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
 
     function handleNextProblem() {
         const queue = queueRef.current;
-        saveCurrentToSession();
-        if (currentProblem) {
-            setProblemHistory(h => [...h, { problem: currentProblem, steps, equation: currentEquation, isSolved }]);
-        }
-        if (queue.length > 0) {
-            const nextProblem = queue[0];
-            setProblemQueue(queue.slice(1));
-            loadProblem(nextProblem);
-        } else {
-            setShowCompletionModal(false);
-            setIsSolved(false);
-            setSteps([]);
-            setCurrentProblem(null);
-            setCurrentEquation('');
+        if (queue.length === 0) {
             setShowSessionSetup(true);
+            return;
         }
+        leaveCurrentProblem();
+        setProblemQueue(queue.slice(1));
+        loadProblem(queue[0]);
     }
 
     function handlePrevProblem() {
         if (problemHistory.length === 0) return;
-        if (currentProblem) setProblemQueue(q => [currentProblem, ...q]);
-        const history = [...problemHistory];
-        const previous = history.pop();
-        setProblemHistory(history);
-        setCurrentProblem(previous.problem);
-        setSteps(previous.steps || []);
-        setCurrentEquation(previous.equation || previous.problem.initialEquation);
-        setIsSolved(previous.isSolved || false);
-        setShowCompletionModal(false);
+        if (currentProblem) {
+            saveCurrentToSession();
+            setProblemQueue(q => [currentProblem, ...q]);
+        }
+        setProblemHistory(problemHistory.slice(0, -1));
+        loadProblem(problemHistory[problemHistory.length - 1]);
     }
+
+    /** For answers the app can't check, such as systems. The student decides when it's done. */
+    const canMarkDone = useMemo(() => {
+        if (isSolved || steps.length === 0) return false;
+        const start = startingLine(steps);
+        const line = typeof start === 'string' ? parseLine(start) : null;
+        if (!line?.parts) return true;
+        // With two or more variables there's no single answer to recognize.
+        const several = variablesOf(...line.parts.flatMap(p => p.exprs)).size > 1;
+        const { status } = checkLine(start, currentEquation);
+        return status === 'unknown' || (several && status === 'ok');
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- startingLine only reads currentProblem and steps
+    }, [isSolved, steps, currentEquation, currentProblem]);
 
     function handleManualComplete() {
-        saveCurrentToSession();
+        if (!canMarkDone) return;
+        saveToSession(steps, currentEquation, true);
         setIsSolved(true);
-        setShowCompletionModal(true);
     }
 
-    function handleFinishSession(explanation, topic = '') {
-        if (explanation && sessionProblems.length > 0) {
-            const updatedProblems = [...sessionProblems];
-            updatedProblems[updatedProblems.length - 1].explanation = explanation;
-            generateSessionPDF(updatedProblems, studentName, topic);
-        } else {
-            generateSessionPDF(sessionProblems, studentName, topic);
+    /** The session so far, including the problem on screen, which may not be saved yet. */
+    function sessionWork(explanation = '') {
+        const work = sessionProblems
+            .map(p => (p.problem.id === currentProblem?.id ? { ...p, steps, finalEquation: currentEquation, isSolved } : p))
+            .filter(p => p.steps.length > 0);
+        if (steps.length > 0 && !work.some(p => p.problem.id === currentProblem.id)) {
+            work.push({ problem: currentProblem, steps, finalEquation: currentEquation, isSolved });
         }
+        return explanation ? work.map((p, i) => (i === work.length - 1 ? { ...p, explanation } : p)) : work;
+    }
+
+    function downloadReport({ studentName: name, topic, explanation }) {
+        generateSessionPDF(sessionWork(explanation), name, topic);
+    }
+
+    function startNewSession() {
         setSessionProblems([]);
-        setStudentName('');
-        setShowCompletionModal(false);
-        setCurrentProblem(null);
-        setCurrentEquation('');
-        setSteps([]);
-        setIsSolved(false);
+        setProblemQueue([]);
+        setProblemHistory([]);
+        loadProblem(null);
+        clearSession();
         setShowSessionSetup(true);
     }
 
@@ -276,25 +302,15 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
 
     function undoLastStep() {
         if (steps.length === 0) return;
+        if (editing?.index === steps.length - 1) stopEditing();
         setRedoStack(prev => [...prev, steps[steps.length - 1]]);
         commitSteps(steps.slice(0, -1));
-        setShowCompletionModal(false);
     }
 
     function redoStep() {
         if (redoStack.length === 0) return;
         setRedoStack(prev => prev.slice(0, -1));
         commitSteps([...steps, redoStack[redoStack.length - 1]]);
-    }
-
-    function resetProblem() {
-        if (confirm('Are you sure you want to start over?')) {
-            setRedoStack([]);
-            setSteps([]);
-            setCurrentEquation(currentProblem.initialEquation);
-            setIsSolved(false);
-            setShowCompletionModal(false);
-        }
     }
 
     // ── Core operation handler ────────────────────────────────────────────────
@@ -334,31 +350,45 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
 
     // ── Text / Voice command handler ──────────────────────────────────────────
 
+    /** The line box was submitted: a fixed line, or the next one. */
+    async function submitDraft() {
+        const text = draft.trim();
+        if (!text) return;
+        if (editing) {
+            const before = editing.index ? steps[editing.index - 1].equation : currentProblem.initialEquation;
+            editStep(editing.index, 'equation', readWrittenLine(text, before, currentProblem.variable) ?? text);
+            stopEditing();
+            return;
+        }
+        if (await handleCommand(text)) setDraft('');
+    }
+
+    /** @returns {Promise<boolean>} false when it wasn't understood, so the student's words can stay in the box */
     async function handleCommand(commandText) {
         const text = commandText?.trim();
-        if (!text) return;
+        if (!text) return false;
 
         // Word problem: the first line sets up the equation.
         if (currentEquation === '?') {
             addStep({ equation: parseLine(text) ? text : spokenToMath(text), description: 'Set up equation', operation: 'setup' });
-            return;
+            return true;
         }
 
         // 1. A named step the local engine can do
         const parsed = parseCommandToOperation(text);
-        if (parsed && handleManualOperation(parsed.opId, parsed.opValue, null, false)) return;
+        if (parsed && handleManualOperation(parsed.opId, parsed.opValue, null, false)) return true;
 
         // 2. The student's own next line
-        const written = [text, spokenToMath(text)].find(t => parseLine(t));
+        const written = readWrittenLine(text, currentEquation, currentProblem.variable);
         if (written) {
             addWrittenLine(written);
-            return;
+            return true;
         }
 
         // 3. Anything else goes to the AI
         if (!isOnline) {
             toast.info('I need the internet to understand that one. You can type the whole next line instead.', 6000);
-            return;
+            return false;
         }
         setIsProcessing(true);
         try {
@@ -376,6 +406,7 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
                 // Trust the AI's "solved" only where the local check can't tell.
                 const canCheck = checkLine(startingLine(steps), equation).status !== 'unknown';
                 addStep({ equation, description: result.explanation, operation: 'command' }, !canCheck && result.isSolved);
+                return true;
             }
         } catch (error) {
             logger.error('Command Error:', error);
@@ -383,6 +414,7 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
         } finally {
             setIsProcessing(false);
         }
+        return false;
     }
 
     async function handleVoiceStep() {
@@ -398,7 +430,8 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
                         return;
                     }
                     toast.info(`I heard: "${transcription.text}"`, 2000);
-                    await handleCommand(transcription.text);
+                    // What was heard goes in the box to be fixed if it wasn't understood.
+                    if (!(await handleCommand(transcription.text))) setDraft(transcription.text);
                 } catch (error) {
                     logger.error('Voice command error:', error);
                     toast.error('Error processing voice command.');
@@ -423,17 +456,11 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
 
         if (!intent) return;
 
-        const startProblems = (problems) => {
-            setProblemQueue(problems.slice(1));
-            loadProblem(problems[0]);
-            if (problems.length > 1) toast.info(`Loaded ${problems.length} problems`);
-        };
-
         if (intent.action === 'analyze-file') {
             setIsProcessing(true);
             try {
                 const problems = buildProblems(await extractEquation(intent.fileData, intent.mimeType));
-                if (problems.length > 1) startProblems(problems);
+                if (problems.length > 1) openProblems(problems);
                 else {
                     // One result is easy to misread, so let the student check it first.
                     setInitialCustomValue(problems[0] ? (problems[0].type === 'word' ? problems[0].problemText : problems[0].initialEquation) : '');
@@ -457,8 +484,8 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
             const query = intent.query.trim();
             const lines = query.split('\n').filter(l => l.trim());
             const asMath = [query, spokenToMath(query)].find(t => readProblem(t));
-            if (lines.length > 1) { startProblems(buildProblems(query)); return; }
-            if (asMath || isWordProblem(query)) { startProblems([buildProblem(asMath || query)]); return; }
+            if (lines.length > 1) { openProblems(buildProblems(query)); return; }
+            if (asMath || isWordProblem(query)) { openProblems([buildProblem(asMath || query)]); return; }
 
             setIsProcessing(true);
             try {
@@ -468,7 +495,7 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
                     toast.error("I couldn't reach the AI to make a problem. You can type one in instead, like 2x + 5 = 15.", 7000);
                     setShowSessionSetup(true);
                 } else {
-                    loadProblem(problem);
+                    openProblems([problem]);
                 }
             } catch (err) {
                 logger.error('AI Gen Error:', err);
@@ -478,19 +505,8 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
                 setIsProcessing(false);
             }
         } else if (intent.course) {
-            const problem = generateProblem(intent.course, intent.unit, intent.subtopic);
-            loadProblem(problem);
+            openProblems([generateProblem(intent.course, intent.unit, intent.subtopic)]);
         }
-    }
-
-    // ── Misc ──────────────────────────────────────────────────────────────────
-
-    function togglePinnedOp(opId) {
-        setPinnedOps(prev => {
-            const next = prev.includes(opId) ? prev.filter(id => id !== opId) : [...prev, opId];
-            localStorage.setItem('pinnedOps', JSON.stringify(next));
-            return next;
-        });
     }
 
     // ── Return public API ─────────────────────────────────────────────────────
@@ -503,25 +519,22 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
         showSessionSetup, setShowSessionSetup,
         showCustomProblem, setShowCustomProblem,
         showDrawSolveModal, setShowDrawSolveModal,
-        showCompletionModal, setShowCompletionModal,
         showOperationPanel, setShowOperationPanel,
         showRefPanel, setShowRefPanel,
         showTutor, setShowTutor,
         showSessionSummary, setShowSessionSummary,
-        pinnedOps,
         initialCustomValue, setInitialCustomValue,
         initialCustomMode, setInitialCustomMode,
         showResumeModal, setShowResumeModal,
         savedSession,
         // Handlers
-        loadProblem, saveCurrentToSession,
+        openProblems, sessionWork, downloadReport, startNewSession,
+        draft, setDraft, submitDraft, editing, startEditing, stopEditing,
         handleSetupComplete, handleCommand, handleVoiceStep,
         handleManualOperation, handleDrawSolve, editStep,
-        undoLastStep, redoStep, resetProblem,
+        undoLastStep, redoStep,
         handleNextProblem, handlePrevProblem,
-        handleManualComplete, handleFinishSession,
+        handleManualComplete, canMarkDone,
         handleResumeSession, handleDiscardSession,
-        togglePinnedOp,
-        setProblemQueue,
     };
 }

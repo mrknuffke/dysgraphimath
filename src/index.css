@@ -33,6 +33,12 @@
   --error: #ef4444;
   --warning: #f59e0b;
 
+  --on-accent: #ffffff;
+  --check-bg: #fef3c7;
+  --check-text: #713f12;
+  --done-bg: #dcfce7;
+  --done-text: #14532d;
+
   /* Premium Card Shadows */
   --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.04), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
   --shadow-button: 0 4px 6px -1px rgba(124, 58, 237, 0.1), 0 2px 4px -1px rgba(124, 58, 237, 0.06);
@@ -75,6 +81,12 @@ body.dark-mode, .dark-mode {
   --error: #fca5a5;
   --warning: #fbbf24;
 
+  --on-accent: #0f172a;
+  --check-bg: #422006;
+  --check-text: #fde68a;
+  --done-bg: #052e16;
+  --done-text: #bbf7d0;
+
   --shadow-card: 0 10px 30px -15px rgba(0, 0, 0, 0.3);
   --shadow-button: 0 4px 12px rgba(167, 139, 250, 0.15);
   --shadow-glow: 0 0 24px rgba(167, 139, 250, 0.08);
@@ -99,6 +111,8 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-body);
+  /* The body font draws "3x" as "3\00D7" otherwise, which changes the math. */
+  font-variant-ligatures: no-contextual;
   line-height: 1.6;
   transition: background-color 0.3s ease, color 0.3s ease;
   background-image: radial-gradient(rgba(100, 116, 139, 0.08) 1.5px, transparent 1.5px);
@@ -160,14 +174,12 @@ select,
 textarea, 
 .card, 
 .modal-content, 
-.session-badge, 
 .toast, 
 .dialog, 
 .btn, 
 .mode-card, 
 .logo-section,
 .cleanup-textarea,
-.step-row,
 .operation-panel,
 .command-bar,
 .calc-btn,
@@ -178,7 +190,7 @@ textarea,
 }
 
 /* Specific small overrides */
-.calc-btn, .sidebar-tab, .about-tab, .session-badge, .badge-block {
+.calc-btn, .sidebar-tab, .about-tab, .badge-block {
   border-radius: var(--radius-sm) !important;
 }
 

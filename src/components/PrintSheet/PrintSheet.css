@@ -1,0 +1,90 @@
+.print-sheet {
+    display: none;
+}
+
+@media print {
+    @page {
+        margin: 18mm;
+    }
+
+    body:has(> .print-sheet) {
+        display: block;
+        min-height: 0;
+        opacity: 1;
+    }
+
+    body:has(> .print-sheet) > #root {
+        display: none !important;
+    }
+
+    .print-sheet {
+        display: block;
+        color: #000;
+        font-family: var(--font-body);
+    }
+
+    .ps-head {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 1rem;
+        padding-bottom: 6pt;
+        margin-bottom: 14pt;
+        border-bottom: 1px solid #000;
+    }
+
+    .ps-head > :last-child {
+        text-align: right;
+    }
+
+    .ps-problem {
+        margin-bottom: 22pt;
+    }
+
+    .ps-prompt {
+        break-after: avoid;
+        margin-bottom: 6pt;
+    }
+
+    .ps-lines {
+        display: grid;
+        grid-template-columns: 1.2rem minmax(0, auto) auto minmax(0, auto) minmax(0, 1fr);
+        column-gap: 6pt;
+    }
+
+    .ps-line {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        align-items: center;
+        padding: 5pt 0;
+        break-inside: avoid;
+    }
+
+    .ps-line .katex {
+        font-size: 13.5pt;
+    }
+
+    .ps-left {
+        text-align: right;
+    }
+
+    /* Reaches into the flexible column so it can't stretch the aligned ones. */
+    .ps-whole {
+        grid-column: 2 / -1;
+    }
+
+    .ps-whole ~ .ps-note {
+        grid-column: 2 / -1;
+        padding-left: 0;
+    }
+
+    .ps-note {
+        padding-left: 18pt;
+        font-size: 9.5pt;
+        color: #444;
+    }
+
+    .ps-explanation {
+        margin: 6pt 0 0 1.2rem;
+    }
+}

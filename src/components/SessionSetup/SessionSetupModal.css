@@ -14,9 +14,11 @@
 
 .setup-modal {
     background: var(--bg-secondary);
-    padding: 2.5rem 2rem;
+    padding: 1.5rem 2rem;
     border-radius: 24px;
     width: 90%;
+    max-height: 96%;
+    overflow-y: auto;
     max-width: 520px;
     text-align: center;
     position: relative;
@@ -326,8 +328,9 @@
     background: var(--bg-tertiary);
     border: 1px solid var(--border-color);
     color: var(--text-secondary);
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     border-radius: 10px;
     display: flex;
     align-items: center;

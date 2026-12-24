@@ -74,6 +74,8 @@ const VALUED: Array<[RegExp, string]> = [
     [new RegExp(`^(?:subtract|sub|minus|take away|take off|remove)\\s+(.+?)(?:\\s+(?:from|on)\\s+${BOTH})?$`), 'subtract_both_sides'],
     [new RegExp(`^(?:times|mul)\\s+(.+?)(?:\\s+on\\s+${BOTH})?$`), 'multiply_both_sides'],
     [/^(?:divided by|div)\s+(.+)$/, 'divide_both_sides'],
+    [new RegExp(`^raise\\s+(?:${BOTH}\\s+)?to\\s+(?:the\\s+)?power\\s+(?:of\\s+)?(.+)$`), 'power_both_sides'],
+    [new RegExp(`^take root\\s+(.+?)(?:\\s+of\\s+${BOTH})?$`), 'root_both_sides'],
 ];
 
 export function parseCommandToOperation(text: string | null | undefined): ParsedOperation | null {

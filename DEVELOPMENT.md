@@ -108,9 +108,9 @@ The app uses a single-page conditional rendering approach (no router):
 Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live reference to `problemQueue` for event handlers, preventing stale closure issues during rapid state updates.
 
 ### Problem Navigation
-- `handleNextProblem`: pushes current problem to `problemHistory`, pops next from queue
-- `handlePrevProblem`: pushes current problem to front of queue, pops from `problemHistory`
-- `hasPrev` checks `problemHistory.length > 0` (works for both solved and unsolved problems)
+- `openProblems(problems)`: saves the current work, then loads new problems ahead of any still waiting
+- `handleNextProblem` / `handlePrevProblem`: move between `problemHistory`, the current problem and `problemQueue`
+- `loadProblem` brings back earlier work from `sessionProblems`, so moving around never loses any
 
 ## Key Components
 
@@ -126,11 +126,14 @@ Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live referen
 
 ### Mode 2: Solve Step-by-Step
 - **`CommandBar`** — Unified input for text/voice/draw commands
-- **`StepsDisplay`** — Shows equation steps with color-coded math notation
-- **`OperationPanel`** — Categorized clickable math operations (basic, powers, logs/trig, algebra)
+- **`StepsDisplay`** — The notebook page. Lines share grid columns so equals signs align; the newest line is a `SelectableEquation`
+- **`OperationPanel`** — All named steps on one screen, from `src/data/operations.js`. Steps with a blank put their `phrase` in the line box
+- **`MathKeypad`** — On-screen math keys. Typing rules are in `src/utils/mathInput.js`
+- **`PrintSheet`** — Typeset copy of the session, shown only when printing
+- **`AppHeader`** — Top bar shared by all modes; labels collapse to icons on narrow screens
 - **`ProblemDisplay`** — Problem header with equation display
 - **`SessionSetupModal`** — Entry point for all input methods (Magic, Draw, Scan, Type)
-- **`CompletionModal`** — Session completion with PDF export
+- **`CompletionModal`** — Unused since 3.19 (replaced by the banner in `StepsDisplay` and `ExportOptionsModal`)
 - **`SettingsModal`** — Visual accessibility settings (font, spacing, background, syntax highlighting)
 - **`ReferencePanel`** — Slide-out formula shelf matched to problem topic
 - **`SolveModal`** / **`DrawSolveModal`** — Explicit solve and draw-to-solve interfaces
@@ -151,7 +154,7 @@ Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live referen
 
 ### Shared
 - **`DesmosPanel`** — Side panel embedding Desmos scientific and graphing calculators via iframe. Toggle between types with header buttons. Available in cleanup, solver, and thinkout modes (not grid). Uses side-by-side layout with `content-with-desmos` flex wrapper. Calculator type preference persisted to localStorage.
-- **`ExportOptionsModal`** — Pre-export prompt for student name and topic/title, used by all PDF export flows
+- **`ExportOptionsModal`** — Name, title and explanation, then print, download the compact report, or start over (Solve mode)
 - **`AboutModal`** — About page with per-mode user guides (clickable), dysgraphia explainer view ("What is dysgraphia?" with misconceptions + external links), beta notice, contact/ko-fi links
 - **`ErrorBoundary`** — Catches React errors gracefully
 - **`ReloadPrompt`** — PWA update notification

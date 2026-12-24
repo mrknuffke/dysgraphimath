@@ -1,5 +1,41 @@
 # Changelog
 
+## [3.19.0] - 2026-12-24
+
+### Solve is now a notebook
+
+#### Added
+- **Notebook page:** every line stays visible, equals signs line up, and the problem stays at the top while the work scrolls under it.
+- **Live preview:** what you type shows as typeset math before it goes on the page.
+- **Copy last line** (button, or Up arrow in the empty box), and "Copy down" on every line.
+- **Math keypad** with exponents, roots, inequality signs, ± and "or". It opens by default on touch screens, in place of the device keyboard.
+- **Typeset printing:** the whole session as real math notation, to print or save as a PDF. The older compact report is still there as "Download report".
+- **Check when asked:** a setting that marks lines only after tapping "Check my work".
+- Page background setting: plain, grid or dots.
+- Graph and read-aloud buttons. Both features existed but nothing opened them.
+- "I'm done with this one" for answers the app can't check.
+
+#### Changed
+- Fixing a line happens in the line box, with the preview and keypad.
+- The Steps panel shows every step on one screen. Steps with a blank start in the line box.
+- The layout fits phones and iPads. The line box no longer covers the work.
+- Ctrl+P prints. It used to go to the previous problem.
+- Undo, redo and print shortcuts only act in Solve.
+
+#### Fixed
+- Going back to an earlier problem threw away the work on the current one.
+- "New Problem" dropped the problems still waiting, and cancelling it lost your place.
+- Text the app didn't understand was erased from the box.
+- Scratch work was never saved.
+- The body font drew "3x" as "3×" in step descriptions.
+- Downloading the report erased the session, even if the download failed.
+- The setup window was taller than some screens, hiding its close button.
+- Pinch zoom was blocked.
+
+#### Removed
+- The image button beside the line box, which replaced the current problem. New has the same upload.
+- Pinning steps (there was no toolbar to pin them to).
+
 ## [3.18.0] - 2026-12-24
 
 ### Repaired the solver and AI connection

@@ -38,12 +38,15 @@ src/
 │   ├── ModeSelector/        # Landing page with mode cards + student name
 │   ├── CleanupMode/         # Mode 1: upload → process → review workflow
 │   ├── GridMode/            # Mode 3: grid paper + worksheet maker
-│   ├── CommandBar/          # Mode 2: unified text/voice/draw input
-│   ├── StepsDisplay/        # Mode 2: equation steps with color coding
-│   ├── OperationPanel/      # Mode 2: clickable math operations
+│   ├── AppHeader/           # Shared: top bar for every mode
+│   ├── CommandBar/          # Mode 2: line box with preview, keypad, voice, draw
+│   ├── MathKeypad/          # Mode 2: on-screen math keys
+│   ├── PrintSheet/          # Mode 2: typeset work, visible only when printing
+│   ├── StepsDisplay/        # Mode 2: the notebook page (aligned lines, checks, copy/fix)
+│   ├── OperationPanel/      # Mode 2: list of named steps (data in src/data/operations.js)
 │   ├── ProblemDisplay/      # Mode 2: problem header + equation
 │   ├── SessionSetup/        # Mode 2: entry modal (Magic/Draw/Scan/Type)
-│   ├── CompletionModal/     # Mode 2: session end + PDF export
+│   ├── CompletionModal/     # Unused since 3.19
 │   ├── SettingsModal/       # Mode 2: visual accessibility settings
 │   ├── AboutModal/          # Shared: about page with per-mode user guides
 │   ├── DesmosPanel/         # Shared: side-by-side Desmos calculator (scientific + graphing)
@@ -67,6 +70,7 @@ src/
 │   └── problemGenerator.js  # Problem generation
 ├── utils/
 │   ├── useSolverState.js    # Custom hook: all solver state + handlers (v3.9.1+)
+│   ├── mathInput.js         # Keypad typing, reading a typed line, splitting at the equals sign
 │   ├── commandParser.ts     # Shared text-to-operation regex parser (v3.9.1+)
 │   └── pdfGenerator.js      # All other PDF generators (cleanup, grid, worksheet)
 ├── context/
@@ -98,7 +102,14 @@ src/
 - `body.dyslexic-font` — OpenDyslexic font
 - `body.no-syntax` — disables math color coding (`.math-var`, `.math-op`, `.math-func`)
 - `body.style.lineHeight` — line spacing
-- `bg-plain` / `bg-grid` / `bg-dots` — workspace background classes
+- `bg-plain` / `bg-grid` / `bg-dots` — notebook background classes
+- `checkMode` (`always` | `ask`) — when lines get marked
+
+**Notebook layout:** `StepsDisplay` is a CSS grid whose lines share columns through `subgrid` (number, left side, relation, right side, note, tools). `.app-container` is exactly as tall as the visible screen (`--app-height`, set by `useAppHeight` because on-screen keyboards cover the page), and only the notebook scrolls. Never use `position: fixed` for the line box.
+
+**Line box text** lives in the hook (`draft`, `editing`), so the page can copy lines into it. `submitDraft()` clears it only when the text was understood.
+
+**Printing** uses the browser: `PrintSheet` renders into `document.body` and `window.print()` runs in the same tap, which iPads require.
 
 **PDF generation** uses jsPDF with manual pagination. The session report in `SessionManager.js` uses a 2-column layout that tracks `yLeft`/`yRight` positions independently.
 

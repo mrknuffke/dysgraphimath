@@ -17,7 +17,9 @@
     border-radius: 16px;
     padding: 2rem;
     width: 90%;
-    max-width: 420px;
+    max-width: 500px;
+    max-height: 95%;
+    overflow-y: auto;
     box-shadow: var(--shadow-lg);
     position: relative;
 }
@@ -29,8 +31,9 @@
     background: var(--bg-secondary);
     border: 1px solid var(--border-color);
     border-radius: 10px;
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -132,4 +135,25 @@
 .export-confirm-btn:hover {
     background: var(--accent-hover);
     transform: translateY(-1px);
+}
+
+.export-field textarea {
+    width: 100%;
+    resize: vertical;
+}
+
+.export-start-over {
+    display: block;
+    margin: 0.75rem auto 0;
+    padding: 0.5rem;
+    border: none;
+    box-shadow: none;
+    background: none;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    text-decoration: underline;
+}
+
+.export-options-actions button {
+    padding-inline: 0.75rem;
 }

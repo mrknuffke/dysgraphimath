@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
-import { Moon, Sun, PlusCircle, Type, BookOpen, ArrowLeft, GraduationCap, Calculator } from 'lucide-react'
+import { flushSync } from 'react-dom'
+import { PlusCircle, BookOpen, GraduationCap, Calculator, Printer } from 'lucide-react'
 import ProblemDisplay from './components/ProblemDisplay/ProblemDisplay'
 import StepsDisplay from './components/StepsDisplay/StepsDisplay'
 import OperationPanel from "./components/OperationPanel/OperationPanel";
 import CustomProblemModal from './components/CustomProblem/CustomProblemModal'
 import GraphDisplay from './components/GraphDisplay/GraphDisplay'
+import { canGraph } from './components/GraphDisplay/graphData'
 import SessionSetupModal from './components/SessionSetup/SessionSetupModal'
-import CompletionModal from './components/CompletionModal/CompletionModal'
 import DrawSolveModal from './components/DrawSolveModal/DrawSolveModal'
 import SettingsModal from './components/SettingsModal/SettingsModal'
 import AboutModal from './components/AboutModal/AboutModal'
@@ -19,12 +20,15 @@ import { useToast } from './context/ToastContext'
 import { useKeyboardShortcuts } from './utils/useKeyboardShortcuts'
 import { useOnlineStatus } from './utils/useOnlineStatus'
 import { useSolverState } from './utils/useSolverState'
+import { useAppHeight } from './utils/useAppHeight'
 
 import { speakText } from './services/ttsService'
 import './App.css'
 import { logger } from './utils/logger'
 
 import ReferencePanel from './components/ReferencePanel/ReferencePanel'
+import AppHeader, { NavButton } from './components/AppHeader/AppHeader'
+import PrintSheet from './components/PrintSheet/PrintSheet'
 import ModeSelector from './components/ModeSelector/ModeSelector'
 import CleanupMode from './components/CleanupMode/CleanupMode'
 import GridMode from './components/GridMode/GridMode'
@@ -44,6 +48,7 @@ function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [showAboutDysgraphia, setShowAboutDysgraphia] = useState(false);
+  const [printJob, setPrintJob] = useState(null); // { work, name, title }
   const [showDesmos, setShowDesmos] = useState(false);
   const [desmosType, setDesmosType] = useState(() => localStorage.getItem('desmosType') || 'scientific');
   const [visualSettings, setVisualSettings] = useState(() => {
@@ -57,6 +62,7 @@ function App() {
           syntaxHighlighting: false,
           backgroundStyle: 'plain',
           showScratchSpace: false,
+          checkMode: 'always',
           pdfFontFamily: 'helvetica',
           pdfThemeColor: 'blue',
           ...parsed
@@ -71,6 +77,7 @@ function App() {
       syntaxHighlighting: false,
       backgroundStyle: 'plain',
       showScratchSpace: false,
+      checkMode: 'always',
       pdfFontFamily: 'helvetica',
       pdfThemeColor: 'blue'
     };
@@ -86,19 +93,44 @@ function App() {
   const { isRecording, startRecording, stopRecording } = useAudioRecorder();
   const toast = useToast();
   const isOnline = useOnlineStatus();
+  useAppHeight();
 
   // Solver State Hook (encapsulates all solver-specific state & handlers)
   const solver = useSolverState({ toast, isOnline, isRecording, startRecording, stopRecording });
 
   // Keyboard shortcuts
   useKeyboardShortcuts([
-    { key: 'z', ctrl: true, shift: false, alt: false, action: () => solver.undoLastStep() },
-    { key: 'y', ctrl: true, shift: false, alt: false, action: () => solver.redoStep() },
-    { key: 'z', ctrl: true, shift: true, alt: false, action: () => solver.redoStep() },
     { key: 's', ctrl: true, shift: false, alt: false, action: () => setShowSettings(true) },
-    { key: 'n', ctrl: true, shift: false, alt: false, action: () => solver.handleNextProblem() },
-    { key: 'p', ctrl: true, shift: false, alt: false, action: () => solver.handlePrevProblem() },
+    ...(activeMode !== 'solver' ? [] : [
+      { key: 'z', ctrl: true, shift: false, alt: false, action: () => solver.undoLastStep() },
+      { key: 'y', ctrl: true, shift: false, alt: false, action: () => solver.redoStep() },
+      { key: 'z', ctrl: true, shift: true, alt: false, action: () => solver.redoStep() },
+      { key: 'p', ctrl: true, shift: false, alt: false, action: () => openPrint() },
+    ]),
   ]);
+
+  const sessionWork = activeMode === 'solver' ? solver.sessionWork() : [];
+  const openPrint = () => {
+    if (sessionWork.length > 0) solver.setShowSessionSummary(true);
+    else toast.info('Nothing to print yet. Write a line first.');
+  };
+
+  const saveName = (name) => {
+    solver.setStudentName(name);
+    localStorage.setItem('studentName', name);
+  };
+
+  const printWork = ({ studentName, topic, explanation }) => {
+    // Rendered right away: iPads only allow printing as a direct result of a tap.
+    flushSync(() => {
+      saveName(studentName);
+      setPrintJob({ work: solver.sessionWork(explanation), name: studentName, title: topic });
+    });
+    const pageTitle = document.title;
+    document.title = topic || 'Math work'; // the file name when saving as a PDF
+    window.print();
+    document.title = pageTitle;
+  };
 
   // Handle cancel action in session setup - return to mode selector
   const handleSetupComplete = (intent) => {
@@ -135,6 +167,16 @@ function App() {
     }
   }, [activeMode, solver.currentProblem, solver.showSessionSetup, solver.isProcessing, solver]);
 
+  const showsNotebook = !['visual', 'geometry', 'graphing'].includes(solver.currentProblem?.type)
+    && !(solver.viewMode === 'graph' && canGraph(solver.currentEquation));
+
+  const headerProps = {
+    onHome: () => setActiveMode(null),
+    isDarkMode,
+    onToggleDarkMode: toggleDarkMode,
+    onShowSettings: () => setShowSettings(true),
+  };
+
   return (
     <div className={`app-container ${isDarkMode ? 'dark-mode' : ''} ${!isOnline ? 'offline' : ''}`}>
       <OfflineIndicator isOnline={isOnline} />
@@ -150,30 +192,14 @@ function App() {
           isDarkMode={isDarkMode}
           toggleDarkMode={toggleDarkMode}
           studentName={solver.studentName}
-          onStudentNameChange={(name) => {
-            solver.setStudentName(name);
-            localStorage.setItem("studentName", name);
-          }}
+          onStudentNameChange={saveName}
         />
       ) : activeMode === 'cleanup' ? (
         /* ===== Mode 1: Clean Up My Work ===== */
         <>
-          <header className="app-header">
-            <div className="logo-section" onClick={() => setActiveMode(null)} title="Back to Home">
-              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 0 }} /></span>
-              <h1>DysgraphiMath</h1>
-            </div>
-            <div className="header-controls">
-              <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
-                {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
-              </button>
-              <button className="nav-btn" onClick={() => setShowSettings(true)} title="Readability Settings"><Type size={16} /></button>
-              <button className={`nav-btn desmos-toggle-btn ${showDesmos ? 'active' : ''}`} onClick={() => setShowDesmos(prev => !prev)} title="Calculator"><Calculator size={16} /> Calc</button>
-              <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
-                <ArrowLeft size={16} /> Home
-              </button>
-            </div>
-          </header>
+          <AppHeader {...headerProps}>
+            <NavButton icon={Calculator} label="Calc" className={`desmos-toggle-btn ${showDesmos ? 'active' : ''}`} onClick={() => setShowDesmos(prev => !prev)} />
+          </AppHeader>
           <div className="content-with-desmos">
             <main className="main-content-centered">
               <CleanupMode studentName={solver.studentName} isOnline={isOnline} />
@@ -184,21 +210,7 @@ function App() {
       ) : activeMode === 'grid' ? (
         /* ===== Mode 3: Grid Paper ===== */
         <>
-          <header className="app-header">
-            <div className="logo-section" onClick={() => setActiveMode(null)} title="Back to Home">
-              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 0 }} /></span>
-              <h1>DysgraphiMath</h1>
-            </div>
-            <div className="header-controls">
-              <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
-                {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
-              </button>
-              <button className="nav-btn" onClick={() => setShowSettings(true)} title="Readability Settings"><Type size={16} /></button>
-              <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
-                <ArrowLeft size={16} /> Home
-              </button>
-            </div>
-          </header>
+          <AppHeader {...headerProps} />
           <main className="main-content-centered">
             <GridMode studentName={solver.studentName} isOnline={isOnline} />
           </main>
@@ -206,21 +218,9 @@ function App() {
       ) : activeMode === 'thinkout' ? (
         /* ===== Mode 4: Think Out Loud ===== */
         <>
-          <header className="app-header">
-            <div className="logo-section" onClick={() => setActiveMode(null)} title="Back to Home">
-              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 0 }} /></span>
-              <h1>DysgraphiMath</h1>
-            </div>
-            <div className="header-controls">
-              <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
-                {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
-              </button>
-              <button className={`nav-btn desmos-toggle-btn ${showDesmos ? 'active' : ''}`} onClick={() => setShowDesmos(prev => !prev)} title="Calculator"><Calculator size={16} /> Calc</button>
-              <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
-                <ArrowLeft size={16} /> Home
-              </button>
-            </div>
-          </header>
+          <AppHeader {...headerProps}>
+            <NavButton icon={Calculator} label="Calc" className={`desmos-toggle-btn ${showDesmos ? 'active' : ''}`} onClick={() => setShowDesmos(prev => !prev)} />
+          </AppHeader>
           <div className="content-with-desmos">
             <main className="main-content-centered">
               <ThinkOutLoud studentName={solver.studentName} isOnline={isOnline} />
@@ -231,36 +231,13 @@ function App() {
       ) : (
         /* ===== Mode 2: Solve Step-by-Step (existing solver) ===== */
         <>
-          <header className="app-header">
-            <div className="logo-section" onClick={() => setActiveMode(null)} title="Back to Home">
-              <span className="logo-icon"><img src="/favicon.png" alt="DysgraphiMath" style={{ width: 36, height: 36, borderRadius: 0 }} /></span>
-              <h1>DysgraphiMath</h1>
-            </div>
-            <div className="header-controls">
-              {solver.sessionProblems.length > 0 && (
-                <button className="nav-btn session-badge" onClick={() => solver.setShowSessionSummary(true)} title="End Session & Report">
-                  <span style={{ fontWeight: 'bold' }}>{solver.sessionProblems.length} {solver.sessionProblems.length === 1 ? 'Problem' : 'Problems'} (End)</span>
-                </button>
-              )}
-              <button className="theme-toggle" onClick={toggleDarkMode} title="Toggle Theme">
-                {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
-              </button>
-              <button className="nav-btn" onClick={() => setShowSettings(true)} title="Visual Settings"><Type size={16} /></button>
-              <button className="nav-btn" onClick={() => {
-                if (solver.currentProblem) {
-                  solver.saveCurrentToSession();
-                }
-                solver.loadProblem(null);
-                solver.setShowSessionSetup(true);
-              }}><PlusCircle size={16} /> New Problem</button>
-              <button className="nav-btn" onClick={() => solver.setShowRefPanel(true)} title="Formula Sheet"><BookOpen size={16} /> Ref</button>
-              <button className="nav-btn" onClick={() => solver.setShowTutor(true)} title="AI Math Tutor"><GraduationCap size={16} /> Tutor</button>
-              <button className={`nav-btn desmos-toggle-btn ${showDesmos ? 'active' : ''}`} onClick={() => setShowDesmos(prev => !prev)} title="Calculator"><Calculator size={16} /> Calc</button>
-              <button className="nav-btn" onClick={() => setActiveMode(null)} title="Back to Home">
-                <ArrowLeft size={16} /> Home
-              </button>
-            </div>
-          </header>
+          <AppHeader {...headerProps}>
+            <NavButton icon={PlusCircle} label="New" onClick={() => solver.setShowSessionSetup(true)} disabled={solver.isProcessing} />
+            <NavButton icon={Printer} label="Print" onClick={openPrint} />
+            <NavButton icon={BookOpen} label="Formulas" onClick={() => solver.setShowRefPanel(true)} />
+            <NavButton icon={GraduationCap} label="Tutor" onClick={() => solver.setShowTutor(true)} />
+            <NavButton icon={Calculator} label="Calc" className={`desmos-toggle-btn ${showDesmos ? 'active' : ''}`} onClick={() => setShowDesmos(prev => !prev)} />
+          </AppHeader>
 
           <DrawSolveModal
             isOpen={solver.showDrawSolveModal}
@@ -269,115 +246,67 @@ function App() {
             currentEquation={solver.currentEquation}
           />
 
-          {solver.showCompletionModal && (
-            <CompletionModal
-              problems={solver.sessionProblems}
-              onNextProblem={solver.handleNextProblem}
-              onFinishSession={solver.handleFinishSession}
-              onNext={solver.handleNextProblem}
-              onFinish={solver.handleFinishSession}
-              onClose={() => solver.setShowCompletionModal(false)}
-              studentName={solver.studentName}
-              setStudentName={solver.setStudentName}
-            />
-          )}
-
           <div className="content-with-desmos">
-          <main className="main-content-centered">
+          <main className={solver.currentProblem ? 'solver-main' : 'main-content-centered'}>
             {solver.currentProblem ? (
               <div className="workspace">
                 <ProblemDisplay
                   problem={solver.currentProblem}
-                  isSolved={solver.isSolved}
-                  viewMode={solver.viewMode}
-                  onToggleView={() => solver.setViewMode(solver.viewMode === 'steps' ? 'graph' : 'steps')}
-                  onSpeakProblem={() => speakText(solver.currentProblem?.problemText)}
+                  showEquation={!showsNotebook && solver.viewMode !== 'graph'}
+                  position={solver.problemHistory.length + 1}
+                  total={solver.problemHistory.length + 1 + solver.problemQueue.length}
+                  onPrev={solver.handlePrevProblem}
+                  onNext={solver.handleNextProblem}
+                  onSpeak={() => speakText(solver.currentProblem.problemText)}
+                  graphView={canGraph(solver.currentEquation) ? solver.viewMode === 'graph' : null}
+                  onToggleGraph={() => solver.setViewMode(solver.viewMode === 'graph' ? 'steps' : 'graph')}
                   visualSettings={visualSettings}
                 />
-
-                {solver.problemQueue.length > 0 && (
-                  <div className="queue-indicator" style={{
-                    marginBottom: '1rem',
-                    padding: '0.5rem',
-                    background: '#e9ecef',
-                    borderRadius: '8px',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    fontSize: '0.9rem',
-                    color: '#495057'
-                  }}>
-                    <span><strong>Next up:</strong> {solver.problemQueue.length} problem{solver.problemQueue.length !== 1 ? 's' : ''} remaining</span>
-                    <button
-                      onClick={() => {
-                        if (confirm("Skip current problem?")) {
-                          solver.saveCurrentToSession();
-                          const next = solver.problemQueue[0];
-                          solver.setProblemQueue(prev => prev.slice(1));
-                          solver.loadProblem(next);
-                        }
-                      }}
-                      style={{
-                        background: 'none',
-                        border: '1px solid #ced4da',
-                        borderRadius: '4px',
-                        padding: '2px 8px',
-                        cursor: 'pointer',
-                        fontSize: '0.8rem'
-                      }}
-                    >
-                      Skip →
-                    </button>
-                  </div>
-                )}
 
                 {(solver.currentProblem.type === 'visual' || solver.currentProblem.type === 'geometry') ? (
                   <VisualDisplay
                     problem={solver.currentProblem}
                     onUpdate={() => { }}
                   />
-                ) : (solver.currentProblem.type === 'graphing' || solver.viewMode === 'graph') ? (
-                  <GraphDisplay
-                    currentEquation={solver.currentEquation}
-                    history={solver.steps}
-                    problem={solver.currentProblem}
-                  />
+                ) : !showsNotebook ? (
+                  <GraphDisplay currentEquation={solver.currentEquation} />
                 ) : (
                   <StepsDisplay
+                    startEquation={solver.currentProblem.initialEquation}
                     steps={solver.steps}
-                    currentEquation={solver.currentEquation}
                     isSolved={solver.isSolved}
+                    canMarkDone={solver.canMarkDone}
+                    editingIndex={solver.editing?.index ?? null}
                     visualSettings={visualSettings}
                     onOperation={solver.handleManualOperation}
+                    onEditLine={solver.startEditing}
+                    onCopyLine={solver.setDraft}
                     onEditStep={solver.editStep}
+                    onMarkDone={solver.handleManualComplete}
+                    onNext={solver.handleNextProblem}
+                    hasNext={solver.problemQueue.length > 0}
                   />
                 )}
 
-                {solver.isProcessing && <div className="processing-indicator">Processing...</div>}
-
                 <CommandBar
-                  onCommand={solver.handleCommand}
+                  draft={solver.draft}
+                  onDraftChange={solver.setDraft}
+                  onSubmit={solver.submitDraft}
+                  editingIndex={solver.editing?.index ?? null}
+                  onCancelEdit={solver.stopEditing}
+                  currentEquation={solver.currentEquation}
+                  variable={solver.currentProblem.variable}
+                  onCopyLast={() => solver.setDraft(solver.currentEquation)}
                   onVoiceToggle={solver.handleVoiceStep}
                   isRecording={isRecording}
                   isProcessing={solver.isProcessing}
+                  isOnline={isOnline}
                   onDraw={() => solver.setShowDrawSolveModal(true)}
-                  onPhoto={() => { solver.setInitialCustomValue(""); solver.setInitialCustomMode("type"); solver.setShowCustomProblem(true); }}
                   onShowOperations={() => solver.setShowOperationPanel(true)}
                   onUndo={solver.undoLastStep}
                   canUndo={solver.steps.length > 0}
                   onRedo={solver.redoStep}
                   canRedo={solver.redoStack.length > 0}
-                  onNext={solver.handleNextProblem}
-                  onPrev={solver.handlePrevProblem}
-                  onMarkSolved={solver.handleManualComplete}
-                  hasPrev={solver.problemHistory.length > 0}
-                  hasNext={solver.problemQueue.length > 0}
-                  isLikelySolved={solver.isSolved}
-                  onFinish={() => {
-                    solver.saveCurrentToSession();
-                    solver.setShowSessionSummary(true);
-                  }}
-                  isOnline={isOnline}
                 />
               </div>
             ) : (
@@ -405,8 +334,7 @@ function App() {
             <OperationPanel
               onClose={() => solver.setShowOperationPanel(false)}
               onOperation={solver.handleManualOperation}
-              pinnedOps={solver.pinnedOps}
-              onTogglePin={solver.togglePinnedOp}
+              onStartStep={solver.setDraft}
             />
           )}
 
@@ -420,13 +348,12 @@ function App() {
                 solver.setInitialCustomValue("");
               }}
               onSubmit={(p) => {
-                solver.loadProblem(p);
-                solver.setShowCustomProblem(false);
+                solver.openProblems([p]);
               }}
             />
           )}
 
-          {solver.showSessionSetup && !solver.currentProblem && (
+          {solver.showSessionSetup && (
             <SessionSetupModal
               onSetupComplete={handleSetupComplete}
               onClose={() => solver.setShowSessionSetup(false)}
@@ -437,12 +364,17 @@ function App() {
           {solver.showSessionSummary && (
             <ExportOptionsModal
               studentName={solver.studentName}
-              onExport={({ studentName: name, topic }) => {
-                solver.setStudentName(name);
-                solver.handleFinishSession(null, topic);
-                solver.setShowSessionSummary(false);
+              problemCount={sessionWork.length}
+              onPrint={printWork}
+              onDownload={(options) => {
+                saveName(options.studentName);
+                solver.downloadReport(options);
               }}
-              onCancel={() => solver.setShowSessionSummary(false)}
+              onStartOver={() => {
+                solver.setShowSessionSummary(false);
+                solver.startNewSession();
+              }}
+              onClose={() => solver.setShowSessionSummary(false)}
             />
           )}
 
@@ -494,6 +426,7 @@ function App() {
         />
       )}
 
+      {printJob && <PrintSheet {...printJob} />}
       <ReloadPrompt />
       <Analytics />
     </div>

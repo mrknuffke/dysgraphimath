@@ -26,10 +26,11 @@
 
 ### Mode 2: Solve Step-by-Step
 - **Student-Written Lines**: Students type, say or draw their own next line; lines that don't follow are marked for checking ✓ **v3.18.0**
+- **Notebook Layout**: Aligned lines, live preview, copy down, math keypad, typeset printing, optional check-when-asked ✓ **v3.19.0**
 - **Stepwise Solver**: Local exact-math engine carries out named steps, with AI for phrasings it doesn't know
 - **Multi-Modal Input**: Unified Command Bar for Voice, Text, Drawing, and Photo input
 - **Multi-Problem Sessions**: Queue management for batch-processing assignments with back/forward navigation
-- **Operations Panel**: Categorized clickable math operations (basic, powers/roots, logs/trig, algebra including distribute and expand)
+- **Steps Panel**: Categorized clickable math operations (basic, powers/roots, logs/trig, algebra including distribute and expand)
 - **Visual Settings**: Dyslexia-friendly font, adjustable line spacing, syntax highlighting toggle, workspace backgrounds (plain/grid/dots)
 - **Reference Shelf**: Context-aware formula sheets
 - **AI Math Tutor**: Conversational tutor with progressive hints, accessible via "Tutor" button in the solver header
@@ -104,9 +105,8 @@
 ## Upcoming Features
 
 ### High Priority
-- **[Redesign] Notebook layout for Solve**: Keep earlier lines visible, copy the previous line down to edit, add a math keypad, and make it work on small screens
 - **[Security] Passcode for the AI endpoint**: `/api/gemini` is open to anyone who finds the URL
-- **[Cleanup] Unreachable code**: `problemGenerator.js` courses and unused components
+- **[Cleanup] Unreachable code**: `problemGenerator.js` courses and unused components (now including `CompletionModal`)
 
 ### Medium Priority
 - **[Feature] Step setup via voice**: "I want to set up my solution… 1st I want to do X" — deferred, needs new session state model

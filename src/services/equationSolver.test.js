@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { executeOperation, StepError, VALID_OPERATIONS, coefficientOf } from './equationSolver';
 import { parseCommandToOperation, spokenToMath } from '../utils/commandParser';
 import { checkLine } from '../math/check';
+import { OPERATION_CATEGORIES } from '../data/operations';
 import { parseLine } from '../math/parse';
 
 const step = (eq, command) => {
@@ -102,5 +103,15 @@ describe('commands', () => {
         expect(coefficientOf('x/3')).toBe('1/3');
         expect(coefficientOf('x')).toBeNull();
         expect(coefficientOf('7')).toBeNull();
+    });
+});
+
+describe('Steps panel', () => {
+    const operations = OPERATION_CATEGORIES.flatMap(c => c.operations);
+    it.each(operations.filter(o => o.phrase))('"$phrase" reads as $id', ({ id, phrase }) => {
+        expect(parseCommandToOperation(`${phrase}3`)).toEqual({ opId: id, opValue: '3' });
+    });
+    it('only offers steps the solver has', () => {
+        for (const { id } of operations) expect(VALID_OPERATIONS).toHaveProperty(id);
     });
 });
