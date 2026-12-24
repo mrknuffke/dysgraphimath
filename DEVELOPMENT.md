@@ -236,7 +236,7 @@ Problems can include `visualContent` array with tables, diagrams, and images tha
 - **`logger.js`** — Logging wrapper used throughout every component, utility, and service file. `logger.error()` always fires in all environments (production errors are always logged). `logger.log()`, `logger.warn()`, and `logger.debug()` are suppressed in production builds (`isDev` gate). **Do not use raw `console.*` calls anywhere in the codebase — use `logger` instead.**
 - **`commandParser.ts`** — Shared command-to-operation regex parser. Single source of truth for text commands. Written in TypeScript with explicit interfaces. Returns `{ opId, opValue }` or `null`. Used by `useSolverState`.
 - **`sessionStorage.js`** — Persist and resume solver sessions in localStorage. Sessions expire after 7 days.
-- **`useSessionPersistence.js`** — Auto-saves session state every 2 seconds when a problem is active.
+- **`useSessionPersistence.js`** — Saves the open session, including the half-written line, within 2 seconds of a change and at once when the page is hidden or closed.
 - **`heicConverter.js`** — HEIC to JPEG conversion (native browser canvas first, heic2any fallback).
 
 ## Future Maintenance

@@ -1,41 +1,46 @@
 import { useEffect, useRef } from 'react';
-import { saveSession, clearSession } from './sessionStorage';
+import { saveSession } from './sessionStorage';
+
+const SAVE_WITHIN_MS = 2000;
 
 /**
- * Custom hook to auto-save session state to localStorage
- * Saves whenever significant state changes occur
- *
- * @param {Object} sessionState - The current session state to persist
- * @param {boolean} enabled - Whether auto-save is enabled
- * @param {number} debounceMs - Debounce delay in milliseconds (default 2000)
+ * Keeps the open session in localStorage: within two seconds of a change, and at once
+ * when the page is hidden or closed.
+ * @param {Object | null} session null when there is nothing to save
  */
-export function useSessionPersistence(sessionState, enabled = true, debounceMs = 2000) {
-  const saveTimeoutRef = useRef(null);
+export function useSessionPersistence(session) {
+  const latest = useRef(null);
+  const timer = useRef(null);
+
+  // Runs after every render. A save that is already waiting picks up the newest session.
+  useEffect(() => {
+    latest.current = session;
+    if (session) {
+      timer.current ??= setTimeout(() => {
+        timer.current = null;
+        saveSession(latest.current);
+      }, SAVE_WITHIN_MS);
+    } else {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+  });
 
   useEffect(() => {
-    if (!enabled || !sessionState) {
-      return;
-    }
-
-    // Clear existing timeout
-    if (saveTimeoutRef.current) {
-      clearTimeout(saveTimeoutRef.current);
-    }
-
-    // Debounce the save operation
-    saveTimeoutRef.current = setTimeout(() => {
-      saveSession(sessionState);
-    }, debounceMs);
-
-    // Cleanup on unmount
-    return () => {
-      if (saveTimeoutRef.current) {
-        clearTimeout(saveTimeoutRef.current);
-      }
+    // Saves only what is still waiting, so closing an old tab can't replace newer work from another one.
+    const saveNow = () => {
+      if (timer.current === null) return;
+      clearTimeout(timer.current);
+      timer.current = null;
+      saveSession(latest.current);
     };
-  }, [sessionState, enabled, debounceMs]);
-
-  return {
-    clearSession
-  };
+    const onVisibilityChange = () => { if (document.hidden) saveNow(); };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pagehide', saveNow);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', saveNow);
+      saveNow();
+    };
+  }, []);
 }

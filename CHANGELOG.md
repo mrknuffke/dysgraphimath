@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.24.0] - 2026-12-24
+
+### Leaving the page
+
+#### Fixed
+- Work written just before closing the page could be lost, because every keystroke postponed the save. It now saves at once when the page is hidden or closed, and keeps the half-written line.
+- Resuming a session stayed on the home page. It now opens the notebook.
+
+#### Removed
+- The "Stay Focused!" popup after switching tabs, and the warning when closing the page.
+
 ## [3.23.0] - 2026-12-24
 
 ### Tutor

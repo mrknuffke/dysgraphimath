@@ -76,10 +76,12 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] Progress summary shows "X of Y problems completed"
 - [ ] Current problem name displays
 - [ ] Steps completed count displays
-- [ ] "Resume Session" button restores all state (problem, queue, steps, visual settings)
+- [ ] "Resume Session" opens Solve and restores all state (problem, queue, steps, visual settings)
 - [ ] "Start Fresh" button clears saved session and starts new
 - [ ] Cancel button closes modal and shows setup
-- [ ] Session auto-saves every 2 seconds while working
+- [ ] Work saves within 2 seconds, even while typing
+- [ ] Add a line, start another and close the tab right away: Resume brings back both, and closing shows no warning
+- [ ] Switching tabs or apps and coming back shows no popup
 - [ ] Sessions older than 7 days are automatically cleared
 
 ### Notebook (v3.19.0)

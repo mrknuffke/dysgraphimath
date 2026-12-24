@@ -77,8 +77,9 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
     const sessionState = currentProblem ? {
         currentProblem, problemQueue, steps, redoStack,
         currentEquation, sessionProblems, problemHistory, isSolved,
+        draft: editing ? editing.previousDraft : draft,
     } : null;
-    useSessionPersistence(sessionState, !!currentProblem);
+    useSessionPersistence(sessionState);
 
     // Check for saved session when a problem isn't yet loaded
     useEffect(() => {
@@ -220,6 +221,7 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
         // Sessions saved before 3.19 kept the work in the history as well.
         setProblemHistory((savedSession.problemHistory || []).map(h => h.problem ?? h));
         setIsSolved(savedSession.isSolved || false);
+        setDraft(savedSession.draft || '');
         setShowResumeModal(false);
         setShowSessionSetup(false);
         toast.success('Session resumed');

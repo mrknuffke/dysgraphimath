@@ -12,7 +12,6 @@ import DrawSolveModal from './components/DrawSolveModal/DrawSolveModal'
 import SettingsModal from './components/SettingsModal/SettingsModal'
 import AboutModal from './components/AboutModal/AboutModal'
 import CommandBar from './components/CommandBar/CommandBar'
-import FocusGuard from './components/FocusMode/FocusGuard'
 import VisualDisplay from './components/VisualDisplay/VisualDisplay';
 import { useAudioRecorder } from './utils/useAudioRecorder'
 import { useDarkMode } from './utils/useDarkMode'
@@ -385,8 +384,6 @@ function App() {
           )}
 
 
-          <FocusGuard />
-
           <ReferencePanel
             isOpen={solver.showRefPanel}
             onClose={() => solver.setShowRefPanel(false)}
@@ -426,7 +423,10 @@ function App() {
       {solver.showResumeModal && solver.savedSession && (
         <ResumeSessionModal
           session={solver.savedSession}
-          onResume={solver.handleResumeSession}
+          onResume={() => {
+            solver.handleResumeSession();
+            setActiveMode('solver');
+          }}
           onDiscard={solver.handleDiscardSession}
           onCancel={() => solver.setShowResumeModal(false)}
         />
