@@ -27,7 +27,7 @@ Generate printable grid or dot paper (A4/A3) with configurable cell sizes. Uploa
 - **Multi-Problem Sessions**: Queue up problems from a single upload and solve them one by one, or record multiple Think Out Loud problems in a row
 - **Accessible & Soft Premium Bento Design**: Modern rounded card style (`12px`) modeled after SciencePracticeApp with slate, amethyst-violet, and sunset-rose visual accents. Toggles light/dark modes with beautiful ambient shadow glows. Built-in modern readable typography (Outfit, Plus Jakarta Sans, JetBrains Mono) alongside togglable OpenDyslexic font support, line height controls, and dynamic math syntax highlighting.
 - **Session Reports**: Compact 2-column PDF reports of solver work or compiled Think Out Loud transcripts
-- **Scaffolded Learning**: Reference Shelf, Hint System, and AI Coach
+- **Scaffolded Learning**: Formula sheets, and a tutor that gives hints but not answers
 - **Built-in Calculators**: Integrated Desmos scientific and graphing calculators available alongside multiple modes
 - **Student Name**: Captured once on the landing page, used across all PDF outputs
 - **iPad Ready**: Installable as a PWA for a distraction-free experience

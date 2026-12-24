@@ -1,20 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { getTutorResponse } from '../../services/geminiTutor';
+import { getHint, getTutorResponse } from '../../services/geminiTutor';
 import { transcribeSpeech } from '../../services/speech';
 import { messageFor } from '../../utils/userError';
-import { getNextHint, resetHints } from '../../services/hintSystem';
-import { Mic, Send, Lightbulb } from 'lucide-react';
+import { Mic, Send, Lightbulb, X } from 'lucide-react';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import './TutorModal.css';
 import { logger } from '../../utils/logger';
 
-const TutorModal = ({ problem, steps, currentEquation, onClose, initialQuery }) => {
+const TutorModal = ({ problem, steps, currentEquation, onClose }) => {
     const [messages, setMessages] = useState([
         { role: 'assistant', content: "Hi! I'm here to help. Stuck on a step?" }
     ]);
     const [input, setInput] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [isTranscribing, setIsTranscribing] = useState(false);
+    const [moreHints, setMoreHints] = useState(false);
 
     const messagesEndRef = useRef(null);
     const { isRecording, startRecording, stopRecording } = useAudioRecorder();
@@ -27,65 +27,33 @@ const TutorModal = ({ problem, steps, currentEquation, onClose, initialQuery }) 
         scrollToBottom();
     }, [messages]);
 
-    // Handle initial "I'm stuck" query if provided
-    useEffect(() => {
-        if (initialQuery) {
-            setInput(initialQuery);
-            // Optionally auto-send? Let's just pre-fill for now or auto-send if it's "I'm stuck"
-            if (initialQuery === "I'm stuck") {
-                sendMessage("I'm stuck and need a hint.");
-            }
-        }
-    }, [initialQuery]);
-
-    async function sendMessage(textOverride) {
-        const textToSend = textOverride || input;
-        if (!textToSend.trim()) return;
-
-        const userMessage = { role: "user", content: textToSend };
-        setMessages(prev => [...prev, userMessage]);
-        setInput("");
+    async function answer(question, getReply) {
+        const work = { problem, steps, currentEquation };
+        const chat = messages.filter(m => !m.failed);
+        setMessages(prev => [...prev, { role: 'user', content: question }]);
         setIsLoading(true);
-
         try {
-            // Check if this is a hint request
-            const isHintRequest = /stuck|hint|help|next|what.*do|where.*start/i.test(textToSend);
-
-            if (isHintRequest) {
-                // Use structured hint system first
-                const problemId = problem.id || 'current';
-                const hintResult = getNextHint(problemId, currentEquation, problem, steps);
-
-                let response = hintResult.hint;
-
-                // Add hint level indicator
-                if (hintResult.level === 0) {
-                    response = "💡 " + response;
-                } else if (hintResult.level === 1) {
-                    response = "💡 " + response + "\n\n(Want a more specific hint? Ask again!)";
-                } else if (hintResult.level === 2) {
-                    response = "💡 " + response + "\n\n(Need more detail? Ask one more time!)";
-                } else if (hintResult.isMaxLevel) {
-                    response = "💡 " + response + "\n\n(This is the most detailed hint I can give. Give it a try!)";
-                }
-
-                setMessages(prev => [...prev, { role: "assistant", content: response }]);
-            } else {
-                // For other questions, use AI tutor
-                const response = await getTutorResponse(
-                    problem,
-                    steps,
-                    currentEquation,
-                    textToSend
-                );
-                setMessages(prev => [...prev, { role: "assistant", content: response }]);
-            }
-        } catch {
-            setMessages(prev => [...prev, { role: "assistant", content: "Sorry, I'm having trouble connecting right now." }]);
+            const content = await getReply(work, chat);
+            setMessages(prev => [...prev, { role: 'assistant', content }]);
+        } catch (error) {
+            logger.error('Tutor error:', error);
+            setMessages(prev => [...prev, { role: 'assistant', failed: true, content: messageFor(error, "I can't answer right now. Try again.") }]);
         }
-
         setIsLoading(false);
     }
+
+    const sendMessage = () => {
+        const question = input.trim();
+        if (!question || isLoading) return;
+        setInput('');
+        answer(question, (work, chat) => getTutorResponse(work, chat, question));
+    };
+
+    const askForHint = () => answer(moreHints ? 'Tell me more' : 'Give me a hint', async (work, chat) => {
+        const { text, more } = await getHint(work, chat);
+        setMoreHints(more);
+        return text;
+    });
 
     const handleMicClick = async () => {
         if (isRecording) {
@@ -109,7 +77,7 @@ const TutorModal = ({ problem, steps, currentEquation, onClose, initialQuery }) 
             <div className="tutor-modal">
                 <div className="tutor-header">
                     <h3>Math Tutor</h3>
-                    <button className="close-btn" onClick={onClose}>×</button>
+                    <button className="close-btn" onClick={onClose} aria-label="Close"><X size={20} /></button>
                 </div>
 
                 <div className="messages-area">
@@ -125,11 +93,11 @@ const TutorModal = ({ problem, steps, currentEquation, onClose, initialQuery }) 
                 <div className="hint-shortcuts">
                     <button
                         className="hint-btn"
-                        onClick={() => sendMessage("I'm stuck, give me a hint")}
+                        onClick={askForHint}
                         disabled={isLoading}
                     >
                         <Lightbulb size={16} />
-                        Get Hint
+                        {moreHints ? 'More help' : 'Get Hint'}
                     </button>
                 </div>
 
@@ -144,12 +112,12 @@ const TutorModal = ({ problem, steps, currentEquation, onClose, initialQuery }) 
                     <input
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
-                        onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
+                        onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
                         placeholder={isRecording ? "Listening..." : isTranscribing ? "Transcribing..." : "Ask a question..."}
                         disabled={isRecording || isTranscribing}
                         autoFocus
                     />
-                    <button onClick={() => sendMessage()} disabled={isLoading || (!input.trim() && !isRecording)}>
+                    <button onClick={sendMessage} aria-label="Send" disabled={isLoading || !input.trim()}>
                         <Send size={18} />
                     </button>
                 </div>

@@ -35,7 +35,7 @@
 - **Steps Panel**: Categorized clickable math operations (basic, powers/roots, logs/trig, algebra including distribute and expand)
 - **Visual Settings**: Dyslexia-friendly font, adjustable line spacing, syntax highlighting toggle, workspace backgrounds (plain/grid/dots)
 - **Reference Shelf**: Context-aware formula sheets
-- **AI Math Tutor**: Conversational tutor with progressive hints, accessible via "Tutor" button in the solver header
+- **AI Math Tutor**: Answers questions and gives hints that start small and get more specific, accessible via "Tutor" button in the solver header
 - **Session Reports**: Compact 2-column A4 PDF with all problems, steps, and topic/title headers
 - **Step Editing**: Click-to-edit equations and descriptions inline with pencil icon
 - **Camera Capture**: Dedicated "Take Photo" button for mobile/iPad camera access in session setup

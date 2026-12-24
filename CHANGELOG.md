@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.23.0] - 2026-12-24
+
+### Tutor
+
+#### Fixed
+- Hints gave wrong advice on quadratics, two-variable equations, fractions and equations like 10 = 2x. They now come from the AI, which sees the student's lines and which ones were marked.
+- Messages containing words like "help" or "next" got a canned hint instead of an answer.
+- The tutor forgot the conversation after every message.
+
+#### Changed
+- Hints start small on each new line, then get more specific. They need an internet connection.
+- A reply that states the answer is hidden.
+
+#### Removed
+- `hintSystem.js`.
+
 ## [3.22.0] - 2026-12-24
 
 ### Built-in practice problems removed

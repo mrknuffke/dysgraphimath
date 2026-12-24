@@ -19,6 +19,7 @@ DysgraphiMath is a React 19 + Vite single-page app that helps students with dysg
 - **Gemini model:** Set in one place, `api/_gemini.js`. The default is the `gemini-flash-latest` alias; `GEMINI_MODEL` in the environment pins a specific one. Never hard-code a dated model name: Google shut down `gemini-2.0-flash` on June 1, 2026 and every AI feature stopped.
 - **The passcode is optional:** `/api/gemini` only asks for one if `FAMILY_PASSCODE` is set. Don't make the AI depend on it.
 - **Never let the AI fix a student's math:** Prompts that read handwriting or speech must say to copy mistakes exactly. Show the student what was read or heard before it can be marked wrong.
+- **The tutor never gives the answer:** Replies go through `givesAnswerAway()` in `geminiTutor.js`. No canned hints: the old ones gave wrong advice on anything but simple linear equations.
 - **Never refuse a student's line:** Whatever they write goes on the page. If `checkLine()` returns `mismatch`, mark it. If it returns `unknown`, say nothing.
 - **No emoji in UI:** Use `lucide-react` icons for all UI elements. Never use raw emoji characters.
 - **No router:** This is a single-page conditional render app. Don't add react-router.
@@ -69,7 +70,7 @@ src/
 │   ├── geminiService.js     # AI steps, problem writing, Clean Up, coaching
 │   ├── equationSolver.js    # Named steps ("subtract 5") on top of src/math
 │   ├── SessionManager.js    # Session PDF generation (2-column A4 layout)
-│   └── geminiTutor.js       # Conversational tutor (via proxy)
+│   └── geminiTutor.js       # Tutor chat and hints, hides replies that give the answer away
 ├── utils/
 │   ├── useSolverState.js    # Custom hook: all solver state + handlers (v3.9.1+)
 │   ├── prepareFile.js       # Any photo or PDF -> a data URL small enough to upload

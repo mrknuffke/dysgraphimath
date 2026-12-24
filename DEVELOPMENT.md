@@ -206,8 +206,9 @@ Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live referen
 - `generateBlankGridPDF` — Simple grid (legacy)
 
 ### `geminiTutor.js`
-- `getTutorResponse(problem, steps, currentEquation, userMessage)` — Conversational tutor sidebar
-- **POLICY:** NEVER reveals the final answer under any circumstances. Deeply stuck students are redirected to their teacher.
+- `getTutorResponse(work, messages, question)` answers a question. `getHint(work, messages)` gives a hint that gets more specific on the same line and starts over on a new one. `work` is `{ problem, steps, currentEquation }`. Both throw `UserError`.
+- The prompt includes the student's lines, which ones `checkLine()` marked, and the recent chat.
+- **POLICY:** NEVER reveals the final answer. `givesAnswerAway()` checks each reply by substitution and hides it if it states a solution the student hasn't written. It can't catch answers to expressions, such as `5x`; only the prompt covers those.
 
 ### `geminiThinkOutLoud.js`
 - `organizeThinkOutLoud(rawTranscript, problemContext)` — Cleans a raw voice transcript and organizes mathematical reasoning into readable structure WITHOUT solving the problem. Falls back to raw transcript if AI fails.

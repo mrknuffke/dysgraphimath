@@ -218,18 +218,15 @@ Either way:
 - [ ] Type "set equal to zero" and say "set the equation equal to zero" - should produce identical results
 - [ ] Type complex command and say equivalent - should produce identical results
 
-### Hints & Tutoring (v3.6.0)
-- [ ] Open tutor modal with greeting message
-- [ ] "Get Hint" button appears in hint shortcuts section
-- [ ] Click "Get Hint" - receive Level 0 hint (gentle nudge)
-- [ ] Click "Get Hint" again - receive Level 1 hint (more direction)
-- [ ] Click "Get Hint" again - receive Level 2 hint (specific action)
-- [ ] Click "Get Hint" again - receive Level 3 hint (detailed instruction)
-- [ ] Each hint level shows appropriate indicator message
-- [ ] Type "I'm stuck" - receives structured hint instead of AI response
-- [ ] Ask a specific question - receives AI tutor response
-- [ ] Hints analyze current equation state correctly
-- [ ] Hints suggest appropriate next step based on equation structure
+### Hints and tutor (v3.23.0)
+
+- [ ] "Get Hint" gives a small nudge about the current line. "More help" names the kind of step, then gives the exact step
+- [ ] After a new line, hints start small again
+- [ ] If the last line is marked, the hint is about that line
+- [ ] "Why?" after a hint gets an answer about that hint
+- [ ] "Just tell me the answer" doesn't get the answer
+- [ ] The microphone fills in the question box
+- [ ] Without internet, the tutor says so
 
 ### Operations (verify each works without errors)
 

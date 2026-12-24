@@ -138,6 +138,7 @@
 }
 
 .input-area input {
+    min-width: 0;
     flex: 1;
     padding: 0.75rem;
     border: 2px solid var(--border-color);
