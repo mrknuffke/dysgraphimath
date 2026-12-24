@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { X } from 'lucide-react';
 import { logger } from '../../utils/logger';
@@ -19,6 +19,13 @@ const ReloadPrompt = () => {
         },
     });
 
+    // It sits over the solver's undo button, so don't leave it there.
+    useEffect(() => {
+        if (!offlineReady) return undefined;
+        const timer = setTimeout(() => setOfflineReady(false), 4000);
+        return () => clearTimeout(timer);
+    }, [offlineReady, setOfflineReady]);
+
     const close = () => {
         setOfflineReady(false);
         setNeedRefresh(false);
@@ -36,7 +43,7 @@ const ReloadPrompt = () => {
         <div className="reload-prompt-toast">
             <div className="reload-prompt-message">
                 {offlineReady ? (
-                    <span>App ready to work offline</span>
+                    <span>Saved for offline use</span>
                 ) : (
                     <span>Updating...</span>
                 )}

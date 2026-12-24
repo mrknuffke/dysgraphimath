@@ -4,11 +4,11 @@
 - **Framework:** React 19 + Vite
 - **Styling:** Vanilla CSS with CSS custom properties (design system via `index.css`)
 - **PDF Generation:** `jspdf`
-- **Math Engine:** `mathjs`
+- **Math Engine:** `src/math` (in-house, exact fractions, no dependencies)
 - **Icons:** `lucide-react`
 - **PWA:** `vite-plugin-pwa` (manifest + service worker generation)
 - **Accessibility:** OpenDyslexic font (CDN for web viewport, offline base64 TrueType fonts for printed/saved PDFs), configurable backgrounds, syntax highlighting toggle
-- **AI:** Google Gemini 2.0-flash via `@google/generative-ai`
+- **AI:** Google Gemini Flash (model set in `api/_gemini.js`) via `@google/generative-ai`
 - **Image Conversion:** `heic2any` (dynamic import, HEIC to JPEG conversion for iPhone photos)
 - **TypeScript:** Supported gradually (configured compiler via `tsconfig.json`) to allow progressive type safety across services and utilities
 
@@ -42,16 +42,17 @@ The visual identity of DysgraphiMath is built on the principles of a **Soft Prem
 This project uses Google's Gemini models via the `@google/generative-ai` SDK.
 
 ### Current Model Usage
-- **Math Solver (`src/services/geminiService.js`):** Uses `gemini-2.0-flash`.
-  - **CRITICAL:** Do not downgrade this model. 1.5-flash causes 404 errors.
+The model is chosen on the server in `api/_gemini.js`, never in client code. It defaults to the `gemini-flash-latest` alias, which Google keeps pointed at a current model. Set `GEMINI_MODEL` to pin one. The alias can change behavior or price without a code change, so re-test the AI modes if results shift.
+
+- **Math Solver (`src/services/geminiService.js`):**
   - Core engine for `classifyProblem`, `executeMathStep`, `coachStudent`, and `cleanupHandwriting`.
-- **Intent Parsing (`src/services/intentParser.js`):** Uses `gemini-2.0-flash`.
+- **Intent Parsing (`src/services/intentParser.js`):**
   - Used for "Magic Start" to interpret natural language requests.
   - Used for Audio Transcription (Solver voice, CleanupMode dictation, TutorModal voice, ThinkOutLoud recording).
-- **Tutor (`src/services/geminiTutor.js`):** Uses `gemini-2.0-flash`.
+- **Tutor (`src/services/geminiTutor.js`):**
   - Conversational tutor sidebar.
   - **POLICY:** NEVER reveals the final answer. Redirects deeply stuck students to their teacher.
-- **Think Out Loud (`src/services/geminiThinkOutLoud.js`):** Uses `gemini-2.0-flash`.
+- **Think Out Loud (`src/services/geminiThinkOutLoud.js`):**
   - Cleans and organizes raw voice transcripts without solving the math problem.
   - Falls back to raw transcript if AI is unavailable.
 
@@ -63,6 +64,8 @@ To protect credentials, DysgraphiMath implements a **zero-exposure key architect
 Ensure `.env` contains:
 ```env
 GEMINI_API_KEY=your_api_key_here
+# Optional: pin a model instead of using gemini-flash-latest
+# GEMINI_MODEL=
 ```
 
 ## Application Architecture
@@ -98,7 +101,7 @@ The app uses a single-page conditional rendering approach (no router):
 **Command Parsing:** Shared regex-to-operation parsing logic lives in `src/utils/commandParser.ts`:
 - Single source of truth for text commands like "divide by 3", "add 5", "simplify"
 - Typed with the `ParsedOperation` interface for static contract reliability
-- Used by both App.jsx (CommandBar) and StepsDisplay.jsx (inline input)
+- Used by `handleCommand()` in `useSolverState` for typed and spoken steps
 - Returns `{ opId, opValue }` or `null` for consistent handling
 
 ### Multi-Problem Queue
@@ -165,19 +168,24 @@ Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live referen
 - `coachStudent(problem, steps, currentEquation)` — Coaching hints
 - `cleanupHandwriting(base64Data, mimeType)` — Full-page handwriting OCR (dysgraphia-aware, mixed content support)
 
-### `equationSolver.js`
-- `executeOperation(currentEquation, operation)` — Local mathjs-based step execution
-- `checkSolved(equation, expectedSolution)` — Solution verification
-- `VALID_OPERATIONS` — Canonical map of all supported operations (exported, used by documentation/UI)
-- Operations: add/subtract/multiply/divide both sides, distribute, combine like terms, simplify, factor, expand, powers, roots, logs, trig, inequality operations
+### `src/math` (local math engine)
+- `parseLine(text)` reads one line: equations, inequalities, chains (`-3 < x < 5`), alternatives (`x = 2 or x = 3`, `x = ±3`), and "no solution".
+- `checkLine(before, after)` returns `ok`, `mismatch` (with a reason) or `unknown`. With one variable it compares full solution sets; with several it compares polynomials up to a constant factor. `unknown` must never be shown as an error.
+- `isFinished(start, current, operationType)` compares against the starting line, so an answer built on an earlier mistake doesn't count as solved.
+- Limits: trig is only confirmed, never marked wrong (degrees or radians is ambiguous); systems and substitutions come back `unknown`.
 
-### `operationParser.js` (v3.8.0)
-- `transcribeAudio(audioBlob)` — Stage 1: Converts spoken audio to text with deterministic math-symbol normalization
-- **Architecture Note:** Voice commands use a two-tier pipeline in `handleCommand()` in `App.jsx`:
-  1. **Tier 1 (fast path):** Regex pattern matching → attempts local mathjs execution via `handleManualOperation()`. If local engine succeeds, done.
-  2. **Tier 2 (Gemini fallback):** If local engine fails (throws), the command falls through to Gemini's `executeMathStep()` for natural language interpretation. This handles complex or ambiguous phrasings that the local engine can't process.
-  - `handleManualOperation()` accepts an optional `showErrorToast` parameter (default `true`). When `handleCommand` calls it, `showErrorToast=false` suppresses the toast so failures fall through silently to Gemini. Direct button-click calls use the default (`true`) to show the toast.
-- **Deprecated Functions:** `parseVoiceCommand()` and `parseTextIntent()` are kept for reference but no longer exported or used
+### `equationSolver.js`
+- `executeOperation(currentEquation, operation)` carries out one named step and changes as little as possible. Subtracting 5 from `3x + 2x + 5` leaves `3x + 2x` for the student to combine.
+- Throws `StepError` with a message for the student when the step can't be done.
+- `VALID_OPERATIONS` is the canonical list of operations.
+- `equationSolver.test.js` checks that no operation changes an equation's solutions. Add new operations to it.
+
+### `operationParser.js`
+- `transcribeAudio(audioBlob)` converts speech to text, then normalizes math words.
+- `handleCommand()` in `useSolverState` handles voice and text the same way:
+  1. A named step, done by the local engine.
+  2. The student's own next line, added as written and marked if it doesn't follow.
+  3. Gemini's `executeMathStep()`. The result is checked locally and dropped if it doesn't follow from the current line.
 
 ### `SessionManager.js`
 - `generateSessionPDF(sessionProblems, studentName, topic)` — Compact 2-column A4 session report with optional topic header
@@ -218,13 +226,13 @@ Problems can include `visualContent` array with tables, diagrams, and images tha
 
 ## Utilities
 - **`logger.js`** — Logging wrapper used throughout every component, utility, and service file. `logger.error()` always fires in all environments (production errors are always logged). `logger.log()`, `logger.warn()`, and `logger.debug()` are suppressed in production builds (`isDev` gate). **Do not use raw `console.*` calls anywhere in the codebase — use `logger` instead.**
-- **`commandParser.ts`** — Shared command-to-operation regex parser. Single source of truth for text commands. Written in TypeScript with explicit interfaces. Returns `{ opId, opValue }` or `null`. Used by both CommandBar (via `useSolverState`) and StepsDisplay inline input.
+- **`commandParser.ts`** — Shared command-to-operation regex parser. Single source of truth for text commands. Written in TypeScript with explicit interfaces. Returns `{ opId, opValue }` or `null`. Used by `useSolverState`.
 - **`sessionStorage.js`** — Persist and resume solver sessions in localStorage. Sessions expire after 7 days.
 - **`useSessionPersistence.js`** — Auto-saves session state every 2 seconds when a problem is active.
 - **`heicConverter.js`** — HEIC to JPEG conversion (native browser canvas first, heic2any fallback).
 
 ## Future Maintenance
-- **Model Upgrades:** When upgrading Gemini models, check `geminiService.js`, `intentParser.js`, and `geminiTutor.js`.
+- **Model Upgrades:** Change `api/_gemini.js` or set `GEMINI_MODEL`.
 - **PDF Formatting:** Pagination logic is manually handled in `pdfGenerator.js` and `SessionManager.js`. If layout breaks, check `yPos` checks.
 - **Reference Data:** To add formula sheets for new topics, extend `src/data/referenceData.js`. The `getReferencesForProblem()` fuzzy router maps subtopic keywords to reference sheet keys.
 - **New Content Types:** Follow checklists in `PLAYBOOK.md`. Place curriculum materials in `curriculum/` directory.

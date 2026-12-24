@@ -4,6 +4,7 @@ import { extractEquationFromImage } from '../../services/ocrService';
 import DrawingCanvas from '../DrawingCanvas/DrawingCanvas';
 import WebcamCapture from '../WebcamCapture/WebcamCapture';
 import { useToast } from '../../context/ToastContext';
+import { buildProblem } from '../../math/problem';
 import './CustomProblemModal.css';
 import { logger } from '../../utils/logger';
 
@@ -62,12 +63,16 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
         try {
             const reader = new FileReader();
             reader.onloadend = async () => {
-                const base64String = reader.result;
-                const equation = await extractEquationFromImage(base64String);
-                setInput(equation);
-                setMode('type');
-                setIsProcessing(false);
-                toast.success("Image scanned successfully!");
+                try {
+                    setInput(await extractEquationFromImage(reader.result));
+                    setMode('type');
+                    toast.success("Image scanned. Check that I read it correctly.");
+                } catch (error) {
+                    logger.error(error);
+                    toast.error("I couldn't read that image. You can type the problem instead.");
+                } finally {
+                    setIsProcessing(false);
+                }
             };
             reader.readAsDataURL(file);
         } catch (error) {
@@ -111,16 +116,7 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
     const handleSubmit = () => {
         if (!input.trim()) return;
 
-        // Create a custom problem object
-        const customProblem = {
-            id: `custom-${Date.now()}`,
-            topic: "Custom",
-            subtopic: "User Entry",
-            difficulty: "custom",
-            problemText: "Solve the equation:",
-            initialEquation: input.trim(),
-            solution: null // Solver will determine correctness by simplifying
-        };
+        const customProblem = buildProblem(input);
 
         if (typeof onSubmit === 'function') {
             onSubmit(customProblem);

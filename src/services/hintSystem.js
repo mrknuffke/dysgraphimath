@@ -4,7 +4,6 @@
  */
 
 import { VALID_OPERATIONS } from './equationSolver';
-import * as math from 'mathjs';
 import { logger } from '../utils/logger';
 
 /**

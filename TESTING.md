@@ -1,5 +1,7 @@
 # DysgraphiMath Testing Guide
 
+Run the automated tests first: `npm test -- --run`. They cover the solver, line checking, command parsing, equation drawing and the AI endpoint.
+
 Comprehensive walkthrough checklist for verifying all features work correctly. Test on both desktop and mobile/iPad for full coverage.
 
 ---
@@ -81,15 +83,35 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] Sessions older than 7 days are automatically cleared
 
 ### Solving Workspace
-- [ ] Problem header shows topic, subtopic, and problem text
+- [ ] Problem header shows topic and problem text
 - [ ] Initial equation displays in the steps area
-- [ ] Command bar accepts text input for operations
-- [ ] Operations panel opens and shows categorized operations
-- [ ] Click-to-select: tapping an equation term shows contextual actions
-- [ ] Step editing: clicking a step equation or description opens inline edit
+- [ ] Operations panel opens, and accepts terms like `2x` as well as numbers
+- [ ] Click-to-select: tapping `2x` in `2x = 10` offers "Divide both sides by 2"
 - [ ] Voice input records and executes math commands
-- [ ] Voice transcription window shows enlarged (12rem height) with amber border
-- [ ] Transcription text is readable and scrollable if long
+- [ ] Exponents and fractions display correctly in every step, with syntax highlighting on and off
+
+### Student-Written Lines (v3.18.0)
+- [ ] For `2x + 5 = 15`, type `2x = 10` - line is added with no mark
+- [ ] Type `x = 5` - problem shows as solved
+- [ ] For `2x + 5 = 15`, type `2x = 20` - line is added and marked "Check this line"
+- [ ] Type `x = 10` after that - not marked against the line above, and not shown as solved
+- [ ] Tap the marked line, change it to `2x = 10`, save - its mark clears and the next line gets one
+- [ ] For `x^2 = 9`, type `x = 3` - marked as missing a solution
+- [ ] For `x^2 = 9`, type `x = 3 or x = -3` - solved
+- [ ] Undo, then start a new problem - Redo is disabled
+- [ ] Paste three problems, one per line - all three load
+- [ ] Paste a word problem - it asks for an equation, then checks later lines against it
+
+### Without the AI (v3.18.0)
+- [ ] Turn off the network: typing equations, lines and named steps still works
+- [ ] With the AI failing, asking for a topic shows an error and keeps the setup box open
+- [ ] With the AI failing, an unrecognized step suggests typing the next line
+
+### Solver Edge Cases (v3.18.0)
+- [ ] `x^2 - 5x + 6 = 0`, "factor", "set each factor to zero", `x = 2 or x = 3` - solved
+- [ ] "divide by 0" and, on `2x = 5x`, "divide by x" - explained, nothing added
+- [ ] `-2x < 6`, "divide by -2" - gives `x > -3`
+- [ ] Operations panel: "Divide by negative" with 2 and with -2 give the same result
 
 ### Voice Command System (v3.8.0)
 
@@ -348,8 +370,7 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] Session resume works via hook
 
 ### Command Parsing Deduplication
-- [ ] `parseCommandToOperation()` in `src/utils/commandParser.js` handles all text commands
-- [ ] StepsDisplay inline input uses shared parser
+- [ ] `parseCommandToOperation()` in `src/utils/commandParser.ts` handles all text commands
 - [ ] CommandBar uses shared parser
 - [ ] No duplicate regex patterns across files
 - [ ] Local operations (add, subtract, etc.) parse correctly via shared utility

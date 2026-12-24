@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
-import { evaluate } from 'mathjs';
+import { parseExpr } from '../../math/parse';
+import { evaluate } from '../../math/check';
 import './GraphDisplay.css';
 
 const GraphDisplay = ({ currentEquation }) => {
@@ -28,13 +29,9 @@ const GraphDisplay = ({ currentEquation }) => {
 
         // Helper to evaluate expression safely
         const safeEval = (expr, x) => {
-            try {
-                // simple replace x with (x) to handle multipliers
-                const f = expr.replace(/x/g, `(${x})`);
-                return evaluate(f);
-            } catch (_) { // usage of _ to indicate unused
-                return null;
-            }
+            const node = parseExpr(expr);
+            const value = node ? evaluate(node, { x }) : NaN;
+            return Number.isFinite(value) ? value : null;
         };
 
         for (let x = -range; x <= range; x++) {

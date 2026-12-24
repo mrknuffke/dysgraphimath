@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import KatexEquation from './KatexEquation';
+import { coefficientOf } from '../../services/equationSolver';
 import './SelectableEquation.css';
+
+const RELATIONS = ['=', '<', '>', '<=', '>='];
+const OPERATORS = [...RELATIONS, '+', '-', 'or', 'and'];
 
 const SelectableEquation = ({ equation, onOperation, visualSettings }) => {
     const [tokens, setTokens] = useState([]);
@@ -22,11 +26,17 @@ const SelectableEquation = ({ equation, onOperation, visualSettings }) => {
 
         for (let i = 0; i < equation.length; i++) {
             const char = equation[i];
-            if (char === '(') { if (depth === 0) pushBuffer(); depth++; buffer += char; }
-            else if (char === ')') { buffer += char; depth--; if (depth === 0) pushBuffer(); }
-            else if (['+', '-', '='].includes(char) && depth === 0) {
+            if (char === '(') { depth++; buffer += char; }
+            else if (char === ')') { buffer += char; depth--; }
+            else if (depth === 0 && /[-+=<>]/.test(char) && !(/[-+]/.test(char) && /[\^*/]\s*$/.test(buffer))) {
                 pushBuffer();
-                newTokens.push({ id: `tok-${newTokens.length}`, text: char });
+                const text = /[<>]/.test(char) && equation[i + 1] === '=' ? equation.slice(i, ++i + 1) : char;
+                newTokens.push({ id: `tok-${newTokens.length}`, text });
+            } else if (depth === 0 && /^\s(or|and)\s/.test(equation.slice(i, i + 5))) {
+                pushBuffer();
+                const text = equation.slice(i).trim().split(/\s/)[0];
+                newTokens.push({ id: `tok-${newTokens.length}`, text });
+                i += text.length + 1;
             } else { buffer += char; }
         }
         pushBuffer();
@@ -35,29 +45,17 @@ const SelectableEquation = ({ equation, onOperation, visualSettings }) => {
         setSelectedIndex(null);
     }, [equation]);
 
-    const equalsIndex = tokens.findIndex(t => t.text === '=');
-    const hasEquals = equalsIndex !== -1;
+    const hasEquals = tokens.some(t => RELATIONS.includes(t.text));
 
     const handleTokenClick = (index) => {
         const token = tokens[index];
-        const isOp = ['=', '+', '-'].includes(token.text);
-        if (isOp) return;
+        if (OPERATORS.includes(token.text)) return;
 
         if (selectedIndex === index) {
             setSelectedIndex(null);
             return;
         }
         setSelectedIndex(index);
-    };
-
-    const getTokenSide = (index) => {
-        if (!hasEquals) return 'left';
-        return index < equalsIndex ? 'left' : 'right';
-    };
-
-    const getTokenSign = (index) => {
-        if (index > 0 && tokens[index - 1].text === '-') return '-';
-        return '+';
     };
 
     const handleAction = (action, customValue) => {
@@ -92,15 +90,15 @@ const SelectableEquation = ({ equation, onOperation, visualSettings }) => {
     };
 
     const selectedToken = selectedIndex !== null ? tokens[selectedIndex] : null;
-    const selectedSide = selectedIndex !== null ? getTokenSide(selectedIndex) : null;
-    const otherSide = selectedSide === 'left' ? 'right' : 'left';
+    // Dividing 2x = 10 by "2x" helps nobody; by 2 does.
+    const divisor = selectedToken ? coefficientOf(selectedToken.text) ?? selectedToken.text : null;
     const isParenGroup = selectedToken && selectedToken.text.includes('(');
 
     return (
         <div className="selectable-equation-wrapper">
             <div className="selectable-equation">
                 {tokens.map((token, index) => {
-                    const isOp = ['=', '+', '-'].includes(token.text);
+                    const isOp = OPERATORS.includes(token.text);
                     const isSelected = selectedIndex === index;
                     return (
                         <span
@@ -114,7 +112,9 @@ const SelectableEquation = ({ equation, onOperation, visualSettings }) => {
                             onClick={() => handleTokenClick(index)}
                             title={!isOp ? 'Tap to select this term' : ''}
                         >
-                            <KatexEquation equation={token.text} highlight={visualSettings?.syntaxHighlighting} />
+                            {/^(or|and)$/.test(token.text)
+                                ? token.text
+                                : <KatexEquation equation={token.text} highlight={visualSettings?.syntaxHighlighting} />}
                         </span>
                     );
                 })}
@@ -134,8 +134,8 @@ const SelectableEquation = ({ equation, onOperation, visualSettings }) => {
                             <button className="eq-action-btn" onClick={() => handleAction('multiply_both_sides')}>
                                 Multiply both sides by {selectedToken.text}
                             </button>
-                            <button className="eq-action-btn" onClick={() => handleAction('divide_both_sides')}>
-                                Divide both sides by {selectedToken.text}
+                            <button className="eq-action-btn" onClick={() => handleAction('divide_both_sides', divisor)}>
+                                Divide both sides by {divisor}
                             </button>
                         </>
                     )}

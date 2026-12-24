@@ -15,7 +15,7 @@ const genAI = new GoogleGenerativeAI("proxy");
  * @returns {Promise<string>} The organized, cleaned transcript
  */
 export const organizeThinkOutLoud = async (rawTranscript, problemContext = "") => {
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+    const model = genAI.getGenerativeModel();
 
     const prompt = `You are a supportive assistant for a student with dysgraphia who has just spoken their mathematical thinking out loud.
 

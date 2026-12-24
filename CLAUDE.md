@@ -16,7 +16,8 @@ DysgraphiMath is a React 19 + Vite single-page app that helps students with dysg
 
 ## Critical Rules
 
-- **Gemini model:** Always use `gemini-2.0-flash`. Do NOT downgrade to 1.5-flash — it causes 404 errors.
+- **Gemini model:** Set in one place, `api/_gemini.js`. The default is the `gemini-flash-latest` alias; `GEMINI_MODEL` in the environment pins a specific one. Never hard-code a dated model name: Google shut down `gemini-2.0-flash` on June 1, 2026 and every AI feature stopped.
+- **Never refuse a student's line:** Whatever they write goes on the page. If `checkLine()` returns `mismatch`, mark it. If it returns `unknown`, say nothing.
 - **No emoji in UI:** Use `lucide-react` icons for all UI elements. Never use raw emoji characters.
 - **No router:** This is a single-page conditional render app. Don't add react-router.
 - **CSS approach:** Vanilla CSS with CSS custom properties defined in `src/index.css`. No CSS-in-JS, no Tailwind.
@@ -26,6 +27,7 @@ DysgraphiMath is a React 19 + Vite single-page app that helps students with dysg
 
 ```
 api/
+├── _gemini.js               # Shared request handler + model name (used by gemini.js and the Vite dev proxy). Vercel deploys every other file in api/, so keep tests out
 └── gemini.js                # Vercel serverless function -- proxies Gemini API calls server-side
 src/
 ├── App.jsx                  # Main component: app-level state, mode routing, thin render shell
@@ -46,10 +48,18 @@ src/
 │   ├── AboutModal/          # Shared: about page with per-mode user guides
 │   ├── DesmosPanel/         # Shared: side-by-side Desmos calculator (scientific + graphing)
 │   └── ErrorBoundary/       # Shared: React error boundary
+├── math/                    # Local math engine, no dependencies, exact fractions
+│   ├── parse.js             # Student notation -> tree (parseExpr, parseLine)
+│   ├── terms.js             # Term-by-term edits, so a step changes only what it should
+│   ├── poly.js, rational.js # Exact polynomials and fractions
+│   ├── factor.js            # Factoring and simplifying
+│   ├── check.js             # checkLine(), isFinished()
+│   ├── latex.js             # Student notation -> LaTeX
+│   └── problem.js           # Typed/scanned text -> problem objects
 ├── services/
 │   ├── geminiProxy.js       # Client-side adapter: calls /api/gemini instead of Google SDK
 │   ├── geminiService.js     # All Gemini API calls (solver, OCR, coaching) via proxy
-│   ├── equationSolver.js    # Local mathjs-based equation operations
+│   ├── equationSolver.js    # Named steps ("subtract 5") on top of src/math
 │   ├── SessionManager.js    # Session PDF generation (2-column A4 layout)
 │   ├── geminiTutor.js       # Conversational tutor (via proxy)
 │   ├── intentParser.js      # NL intent parsing + audio transcription (via proxy)
@@ -57,9 +67,8 @@ src/
 │   └── problemGenerator.js  # Problem generation
 ├── utils/
 │   ├── useSolverState.js    # Custom hook: all solver state + handlers (v3.9.1+)
-│   ├── commandParser.js     # Shared text-to-operation regex parser (v3.9.1+)
-│   ├── pdfGenerator.js      # All other PDF generators (cleanup, grid, worksheet)
-│   └── colorCoder.jsx       # Math syntax highlighting
+│   ├── commandParser.ts     # Shared text-to-operation regex parser (v3.9.1+)
+│   └── pdfGenerator.js      # All other PDF generators (cleanup, grid, worksheet)
 ├── context/
 │   └── AppContext.jsx        # React context (student name, dark mode)
 └── data/
@@ -79,16 +88,15 @@ src/
   - Returns ~40 properties/handlers as a clean API
 
 **Command Parsing (v3.9.1+):**
-- Single source of truth in `src/utils/commandParser.js`
+- Single source of truth in `src/utils/commandParser.ts`
 - `parseCommandToOperation(text)` returns `{ opId, opValue }` or `null`
-- Used by both App.jsx (CommandBar) and StepsDisplay.jsx (inline input)
-- Eliminates duplicate regex patterns across components
+- Returns `null` when the value isn't readable math, so the text can be tried as a written line or sent to the AI
 
 **Multi-problem queue** uses a `queueRef` (useRef, internal to hook) alongside `problemQueue` state to avoid stale closures in event handlers.
 
 **Visual settings** are applied via body classes and CSS variables in a `useEffect`:
 - `body.dyslexic-font` — OpenDyslexic font
-- `body.no-syntax` — disables math color coding
+- `body.no-syntax` — disables math color coding (`.math-var`, `.math-op`, `.math-func`)
 - `body.style.lineHeight` — line spacing
 - `bg-plain` / `bg-grid` / `bg-dots` — workspace background classes
 
@@ -96,13 +104,13 @@ src/
 
 **Gemini API proxy:** The API key is never exposed client-side. All Gemini calls go through `geminiProxy.js` which POSTs to `/api/gemini`. In production, Vercel serves the serverless function at `api/gemini.js`. In local dev, a Vite plugin in `vite.config.js` intercepts `/api/gemini` and calls the SDK directly using `GEMINI_API_KEY` from `.env`.
 
-**Voice command architecture:** Voice commands use the same pipeline as text input. Audio is transcribed via `transcribeAudio()` in `operationParser.js`, then passed to `handleCommand()` which runs regex parsing first, then falls back to Gemini's `executeMathStep()` for natural language intents. This unified approach allows voice to handle strategic commands like "set equal to zero" that don't map to fixed operations.
+**Voice command architecture:** Voice commands use the same pipeline as text input. Audio is transcribed via `transcribeAudio()` in `operationParser.js`, then passed to `handleCommand()`, which tries in order: a named step (`commandParser.ts` -> `equationSolver.js`), the student's own next line (`parseLine` -> `checkLine`), then Gemini's `executeMathStep()`. AI results are checked locally and dropped if they don't follow from the current line.
 
 ## Before Committing
 
 **IMPORTANT:** Follow this checklist exactly before every commit:
 
-1. **Run `npm run build`** and verify it succeeds with no errors
+1. **Run `npm test -- --run` and `npm run build`** and verify both succeed with no errors
 2. **Update `DEVELOPMENT.md`** if you changed architecture or added technologies
 3. **Update `ROADMAP.md`** if you completed or added features
 4. **Update `CHANGELOG.md`** with a summary of changes (use semantic versioning)
@@ -123,7 +131,7 @@ src/
 
 ## Common Pitfalls
 
-- **Distribute operation** in `equationSolver.js` uses `math.rationalize()`, not `math.simplify()`. The latter doesn't expand products.
+- **`StepError`** in `equationSolver.js` is for problems with the step itself (dividing by zero, nothing to factor). Its message is shown to the student as is, so word it for them. Any other error means the engine couldn't read the line, and the text falls through to the AI.
 - **SessionManager.js** signature is `generateSessionPDF(sessionProblems, studentName)` where `sessionProblems` is `Array<{problem, steps, finalEquation, explanation}>`. Don't swap the arguments.
 - **Modal close patterns:** Modals use click-on-overlay-to-close (`e.target === e.currentTarget` check). Make sure the overlay div has the click handler, not the modal content div.
 - **PWA service worker** (`vite-plugin-pwa`) generates files in `dev-dist/` during dev. This directory is gitignored.

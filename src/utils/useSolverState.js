@@ -15,16 +15,18 @@
  */
 
 import { useState, useEffect, useRef } from 'react';
-import { executeOperation, checkSolved } from '../services/equationSolver';
+import { executeOperation, StepError } from '../services/equationSolver';
+import { checkLine, isFinished, isAnswerForm } from '../math/check';
+import { parseLine, isExpression } from '../math/parse';
+import { buildProblem, buildProblems, isWordProblem, readProblem } from '../math/problem';
 import { transcribeAudio } from '../services/operationParser';
 import { generateProblem } from '../services/problemGenerator';
 import { generateSessionPDF } from '../services/SessionManager';
 
 import { useSessionPersistence } from './useSessionPersistence';
 import { loadSession, clearSession, hasActiveSession } from './sessionStorage';
-import { parseCommandToOperation } from './commandParser';
+import { parseCommandToOperation, spokenToMath } from './commandParser';
 import { extractEquation } from '../services/ocrService';
-import * as math from 'mathjs';
 import { logger } from './logger';
 
 export function useSolverState({ toast, isOnline, isRecording, startRecording, stopRecording }) {
@@ -48,7 +50,6 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
     const [showSessionSetup, setShowSessionSetup] = useState(true);
     const [showCustomProblem, setShowCustomProblem] = useState(false);
     const [showDrawSolveModal, setShowDrawSolveModal] = useState(false);
-    const [showSolveModal, setShowSolveModal] = useState(false);
     const [showCompletionModal, setShowCompletionModal] = useState(false);
     const [showOperationPanel, setShowOperationPanel] = useState(false);
     const [showRefPanel, setShowRefPanel] = useState(false);
@@ -91,81 +92,101 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    function detectVariable(equation) {
-        if (!equation) return 'x';
-        const knownNonVars = new Set(['e', 'i', 'f', 'g']);
-        const varMatches = [];
-        const regex = /\b([a-z])\b(?!\s*\()/gi;
-        let m;
-        while ((m = regex.exec(equation)) !== null) {
-            const letter = m[1].toLowerCase();
-            if (!knownNonVars.has(letter)) varMatches.push(letter);
-        }
-        for (const pref of ['x', 'y', 'z', 'n', 'a', 'b', 'c']) {
-            if (varMatches.includes(pref)) return pref;
-        }
-        return varMatches[0] || 'x';
-    }
-
     function loadProblem(problem) {
         if (!problem) {
             setCurrentProblem(null);
             setCurrentEquation('');
             setSteps([]);
+            setRedoStack([]);
             setIsSolved(false);
             setShowCustomProblem(false);
             setShowCompletionModal(false);
             setShowOperationPanel(false);
-            setShowSolveModal(false);
             return;
         }
-        if (!problem.variable) problem.variable = detectVariable(problem.initialEquation);
         setCurrentProblem(problem);
         setCurrentEquation(problem.initialEquation);
         setSteps([]);
+        setRedoStack([]);
         setIsSolved(false);
         setShowCustomProblem(false);
         setShowCompletionModal(false);
         setShowOperationPanel(false);
-        setShowSolveModal(false);
     }
 
-    function saveCurrentToSession() {
+    function saveToSession(workSteps, equation, solved) {
         if (!currentProblem) return;
         const entry = {
             problem: currentProblem,
-            steps,
-            finalEquation: currentEquation || currentProblem.initialEquation,
+            steps: workSteps,
+            finalEquation: equation || currentProblem.initialEquation,
+            isSolved: solved,
             timestamp: Date.now(),
         };
         setSessionProblems(prev => {
-            const exists = prev.find(p => p.problem.id === currentProblem.id);
-            if (exists) return prev.map(p => p.problem.id === currentProblem.id ? entry : p);
-            return [...prev, entry];
+            const exists = prev.some(p => p.problem.id === currentProblem.id);
+            return exists ? prev.map(p => (p.problem.id === currentProblem.id ? entry : p)) : [...prev, entry];
         });
     }
 
-    function createCustomProblem(equation, options = {}) {
-        const hasEquals = equation.includes('=');
-        const operationType = options.operationType || (hasEquals ? 'solve' : 'simplify');
-        const defaultText = {
-            solve: 'Solve the equation:',
-            simplify: 'Simplify the expression:',
-            evaluate: 'Evaluate:',
-            determine: 'Determine the value:',
-            factor: 'Factor the expression:',
-        }[operationType] || 'Solve:';
-        return {
-            id: `custom-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-            topic: 'Custom',
-            subtopic: 'User Entry',
-            difficulty: 'custom',
-            problemText: options.fullText || defaultText,
-            initialEquation: equation,
-            operationType,
-            type: options.type || (options.fullText ? 'word' : 'equation'),
-            solution: null,
-        };
+    const saveCurrentToSession = () => saveToSession(steps, currentEquation, isSolved);
+
+    /** The line answers are checked against: the problem, or the equation the student set up for a word problem. */
+    function startingLine(workSteps) {
+        return currentProblem?.initialEquation === '?' ? workSteps[0]?.equation : currentProblem?.initialEquation;
+    }
+
+    function isWorkFinished(workSteps) {
+        const start = startingLine(workSteps);
+        const last = workSteps[workSteps.length - 1]?.equation;
+        if (typeof start !== 'string' || typeof last !== 'string') return false;
+        if (start === last) return isAnswerForm(last);
+        return isFinished(start, last, currentProblem?.operationType);
+    }
+
+    /** Puts a new list of steps on the page and works out everything that depends on it. */
+    function commitSteps(workSteps, forceSolved = false) {
+        const last = workSteps.length ? workSteps[workSteps.length - 1].equation : currentProblem.initialEquation;
+        const solved = workSteps.length > 0 && (forceSolved || isWorkFinished(workSteps));
+        setSteps(workSteps);
+        setCurrentEquation(last);
+        setIsSolved(solved);
+        if (solved) saveToSession(workSteps, last, true);
+    }
+
+    function addStep(step, forceSolved) {
+        setRedoStack([]);
+        commitSteps([...steps, { timestamp: Date.now(), ...step }], forceSolved);
+    }
+
+    /**
+     * Adds a line the student wrote themselves. It always goes on the page;
+     * a line that doesn't follow is marked, never refused.
+     */
+    function addWrittenLine(text, { description = 'My next line', transcript = null } = {}) {
+        const start = parseLine(currentEquation);
+        const line = parseLine(text);
+        let equation = text.trim().replace(/\s+/g, ' ');
+        // A bare number while solving means "x = 5".
+        if (start && !isExpression(start) && isExpression(line) && isAnswerForm(`x = ${text}`)) {
+            equation = `${currentProblem.variable || 'x'} = ${equation}`;
+        }
+        addStep({ equation, description, operation: 'line', transcript, check: checkLine(currentEquation, equation) });
+    }
+
+    /** Edits a step in place and re-checks the lines that depend on it. */
+    function editStep(index, field, value) {
+        const text = value.trim();
+        if (!text || steps[index]?.[field] === text) return;
+        const next = steps.map((s, i) => (i === index ? { ...s, [field]: text } : s));
+        if (field !== 'equation') { setSteps(next); return; }
+        for (const i of [index, index + 1]) {
+            if (!next[i]) continue;
+            const before = i ? next[i - 1].equation : currentProblem.initialEquation;
+            next[i] = { ...next[i], check: checkLine(before, next[i].equation) };
+        }
+        setRedoStack([]);
+        commitSteps(next);
     }
 
     // ── Session resume handlers ───────────────────────────────────────────────
@@ -255,29 +276,20 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
 
     function undoLastStep() {
         if (steps.length === 0) return;
-        const removed = steps[steps.length - 1];
-        const newSteps = steps.slice(0, -1);
-        setRedoStack(prev => [...prev, removed]);
-        setSteps(newSteps);
-        setCurrentEquation(
-            newSteps.length === 0 ? currentProblem.initialEquation : newSteps[newSteps.length - 1].equation
-        );
-        setIsSolved(false);
+        setRedoStack(prev => [...prev, steps[steps.length - 1]]);
+        commitSteps(steps.slice(0, -1));
         setShowCompletionModal(false);
     }
 
     function redoStep() {
         if (redoStack.length === 0) return;
-        const next = redoStack[redoStack.length - 1];
         setRedoStack(prev => prev.slice(0, -1));
-        const newSteps = [...steps, next];
-        setSteps(newSteps);
-        setCurrentEquation(next.equation);
-        if (checkSolved(next.equation, currentProblem?.solution)) setIsSolved(true);
+        commitSteps([...steps, redoStack[redoStack.length - 1]]);
     }
 
     function resetProblem() {
         if (confirm('Are you sure you want to start over?')) {
+            setRedoStack([]);
             setSteps([]);
             setCurrentEquation(currentProblem.initialEquation);
             setIsSolved(false);
@@ -288,201 +300,86 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
     // ── Core operation handler ────────────────────────────────────────────────
 
     /**
-     * Executes a local mathjs operation.
-     * @param {string}  opId           Operation ID
-     * @param {string|null} value      Operand value
-     * @param {string|null} transcript Original transcription (stored on step)
-     * @param {boolean} showErrorToast Show toast on failure (default: true for buttons)
-     * @returns {boolean} true = success, false = failure (caller may retry via Gemini)
+     * Carries out a named step ("subtract 5") with the local engine.
+     * @returns {boolean} true when the request was dealt with, including by
+     *   explaining why the step can't be done. False means the engine couldn't
+     *   read the line, so the caller may try the AI.
      */
     function handleManualOperation(opId, value, transcript = null, showErrorToast = true) {
         try {
             const result = executeOperation(currentEquation, { operation: opId, value });
-            const newStep = {
-                equation: result.newEquation,
-                description: result.description,
-                operation: opId,
-                timestamp: Date.now(),
-                transcript,
-            };
-            const newSteps = [...steps, newStep];
-            setSteps(newSteps);
-            setRedoStack([]);
-            setCurrentEquation(result.newEquation);
-
-            if (checkSolved(result.newEquation, currentProblem?.solution)) {
-                setIsSolved(true);
-                const solvedProblem = { problem: currentProblem, steps: newSteps, finalEquation: result.newEquation, timestamp: Date.now() };
-                setSessionProblems(prev => {
-                    const exists = prev.find(p => p.problem.id === currentProblem.id);
-                    if (exists) return prev.map(p => p.problem.id === currentProblem.id ? solvedProblem : p);
-                    return [...prev, solvedProblem];
-                });
-            }
+            addStep({ equation: result.newEquation, description: result.description, operation: opId, transcript });
             return true;
         } catch (error) {
-            logger.error('Manual Op Error (will retry via Gemini if from voice/text):', error);
-            if (showErrorToast) toast.error('Could not perform operation. Check your input.');
+            if (error instanceof StepError) {
+                toast.info(error.message, 6000);
+                return true;
+            }
+            logger.warn('Local engine could not do this step:', error);
+            if (showErrorToast) toast.error("I can't do that step on this line. Try typing the next line yourself.");
             return false;
         }
     }
 
-    // ── Explicit solve (SolveModal / DrawSolve) ───────────────────────────────
-
-    function handleExplicitSolve(value, explanation, transcript = null) {
-        if (!currentProblem) return;
-
-        // Non-solve problem types: trust value directly
-        if (currentProblem.operationType && currentProblem.operationType !== 'solve') {
-            const finalEquation = String(value);
-            const newStep = { equation: finalEquation, description: explanation || `Final answer: ${value}`, operation: currentProblem.operationType, timestamp: Date.now() };
-            const newSteps = [...steps, newStep];
-            setSteps(newSteps);
-            setCurrentEquation(finalEquation);
-            setShowSolveModal(false);
-            setIsSolved(true);
-            const solvedProblem = { problem: currentProblem, steps: newSteps, finalEquation, timestamp: Date.now() };
-            setSessionProblems(prev => {
-                const exists = prev.find(p => p.problem.id === currentProblem.id);
-                if (exists) return prev.map(p => p.problem.id === currentProblem.id ? solvedProblem : p);
-                return [...prev, solvedProblem];
-            });
-            return;
+    /** A drawn step, already turned into text by OCR. Returns false if it isn't math. */
+    const handleDrawSolve = (text) => {
+        if (currentEquation !== '?' && !parseLine(text)) {
+            toast.warning(`I read "${text}", which I can't use as a line of math. Try drawing it again.`, 6000);
+            return false;
         }
-
-        let userValue;
-        try {
-            userValue = math.evaluate(String(value));
-        } catch {
-            toast.error('Invalid number or expression.');
-            return;
-        }
-
-        let isCorrect = false;
-        const variable = currentProblem.variable || detectVariable(currentProblem.initialEquation);
-
-        if (currentProblem.solution !== null && currentProblem.solution !== undefined) {
-            isCorrect = Math.abs(userValue - currentProblem.solution) < 0.01;
-        } else {
-            try {
-                const origEquation = currentProblem.initialEquation;
-                const sides = origEquation.split('=');
-                if (sides.length === 2) {
-                    const scope = { [variable]: userValue };
-                    const cleanSide = s => s.trim().replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/');
-                    isCorrect = Math.abs(math.evaluate(cleanSide(sides[0]), scope) - math.evaluate(cleanSide(sides[1]), scope)) < 0.01;
-                }
-            } catch {
-                try {
-                    const curSides = currentEquation.split('=');
-                    if (curSides.length === 2) {
-                        const scope = { [variable]: userValue };
-                        isCorrect = Math.abs(
-                            math.evaluate(curSides[0].trim().replace(/−/g, '-'), scope) -
-                            math.evaluate(curSides[1].trim().replace(/−/g, '-'), scope)
-                        ) < 0.01;
-                    }
-                } catch {
-                    if (checkSolved(`${variable} = ${value}`, null)) {
-                        isCorrect = true;
-                    } else {
-                        toast.warning('Could not verify. Try using the step-by-step tools to reach the answer.');
-                        return;
-                    }
-                }
-            }
-        }
-
-        if (isCorrect) {
-            const finalEquation = `${variable} = ${value}`;
-            const newStep = { equation: finalEquation, description: explanation ? `Solved: ${explanation}` : 'Solved explicitly', operation: 'solve', timestamp: Date.now(), transcript };
-            const newSteps = [...steps, newStep];
-            setSteps(newSteps);
-            setCurrentEquation(finalEquation);
-            setShowSolveModal(false);
-            setIsSolved(true);
-            const solvedProblem = { problem: currentProblem, steps: newSteps, finalEquation, timestamp: Date.now() };
-            setSessionProblems(prev => {
-                const exists = prev.find(p => p.problem.id === currentProblem.id);
-                if (exists) return prev.map(p => p.problem.id === currentProblem.id ? solvedProblem : p);
-                return [...prev, solvedProblem];
-            });
-        } else {
-            toast.error("That doesn't seem right. Try checking your work.");
-        }
-    }
-
-    const handleDrawSolve = (equation, explanation) => {
-        handleExplicitSolve(equation, explanation);
+        handleCommand(text);
         setShowDrawSolveModal(false);
+        return true;
     };
 
     // ── Text / Voice command handler ──────────────────────────────────────────
 
     async function handleCommand(commandText) {
-        if (!commandText) return;
+        const text = commandText?.trim();
+        if (!text) return;
 
-        // Word problem setup mode
+        // Word problem: the first line sets up the equation.
         if (currentEquation === '?') {
-            const newStep = { equation: commandText.trim(), description: 'Set up equation', operation: 'setup', timestamp: Date.now() };
-            setSteps(prev => [...prev, newStep]);
-            setCurrentEquation(commandText.trim());
+            addStep({ equation: parseLine(text) ? text : spokenToMath(text), description: 'Set up equation', operation: 'setup' });
             return;
         }
 
-        const lower = commandText.trim().toLowerCase();
+        // 1. A named step the local engine can do
+        const parsed = parseCommandToOperation(text);
+        if (parsed && handleManualOperation(parsed.opId, parsed.opValue, null, false)) return;
 
-        // Tier 1: Try local regex → local mathjs engine
-        const parsed = parseCommandToOperation(lower);
-        if (parsed) {
-            const succeeded = handleManualOperation(parsed.opId, parsed.opValue, null, false);
-            if (succeeded) return;
-            // else: local engine failed silently → fall through to Gemini
-        }
-
-        // Explicit equation entry (contains =)
-        if (commandText.includes('=')) {
-            const eqParts = commandText.split('=').map(s => s.trim());
-            if (eqParts.length === 2 && eqParts[1]) {
-                handleExplicitSolve(eqParts[1], `Entered: ${commandText}`);
-            }
+        // 2. The student's own next line
+        const written = [text, spokenToMath(text)].find(t => parseLine(t));
+        if (written) {
+            addWrittenLine(written);
             return;
         }
 
-        // Tier 2: Gemini natural language fallback
+        // 3. Anything else goes to the AI
+        if (!isOnline) {
+            toast.info('I need the internet to understand that one. You can type the whole next line instead.', 6000);
+            return;
+        }
         setIsProcessing(true);
         try {
             const { executeMathStep } = await import('../services/geminiService');
-            const result = await executeMathStep({ equation: currentEquation }, commandText, currentProblem?.type || 'linear_equation');
+            const result = await executeMathStep({ equation: currentEquation }, text, currentProblem?.type || 'linear_equation');
+            const equation = result.newState?.equation ?? result.newState;
 
-            if (result.isValid) {
-                const newStep = {
-                    equation: result.newState.equation || result.newState,
-                    description: result.explanation,
-                    operation: 'command',
-                    timestamp: Date.now(),
-                };
-                const newSteps = [...steps, newStep];
-                setSteps(newSteps);
-                setCurrentEquation(newStep.equation);
-
-                if (result.isSolved || checkSolved(newStep.equation, currentProblem?.solution)) {
-                    setIsSolved(true);
-                    if (currentProblem) {
-                        const solvedProblem = { problem: currentProblem, steps: newSteps, finalEquation: newStep.equation, timestamp: Date.now() };
-                        setSessionProblems(prev => {
-                            const exists = prev.find(p => p.problem.id === currentProblem.id);
-                            if (exists) return prev.map(p => p.problem.id === currentProblem.id ? solvedProblem : p);
-                            return [...prev, solvedProblem];
-                        });
-                    }
-                }
+            if (result.unavailable) {
+                toast.info("I didn't recognize that, and the AI helper isn't available. Try typing the whole next line instead.", 6000);
+            } else if (!result.isValid || !equation) {
+                toast.info("I didn't understand that step. Try rewording it, or type the whole next line.", 6000);
+            } else if (checkLine(currentEquation, equation).status === 'mismatch') {
+                toast.warning("The AI's version of that step didn't check out, so I left your work alone. Try typing the next line.", 7000);
             } else {
-                toast.error("I couldn't understand that command. Try rephrasing.");
+                // Trust the AI's "solved" only where the local check can't tell.
+                const canCheck = checkLine(startingLine(steps), equation).status !== 'unknown';
+                addStep({ equation, description: result.explanation, operation: 'command' }, !canCheck && result.isSolved);
             }
         } catch (error) {
             logger.error('Command Error:', error);
-            toast.error('Something went wrong executing that command.');
+            toast.error('Something went wrong with that step. Your work is still here.');
         } finally {
             setIsProcessing(false);
         }
@@ -526,100 +423,60 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
 
         if (!intent) return;
 
-        if (intent.action === 'custom' || intent.action === 'analyze-file') {
-            const inputData = intent.initialValue || intent.fileData || '';
-            const lines = inputData.split(/\n/).map(l => l.trim()).filter(l => l.length > 0);
+        const startProblems = (problems) => {
+            setProblemQueue(problems.slice(1));
+            loadProblem(problems[0]);
+            if (problems.length > 1) toast.info(`Loaded ${problems.length} problems`);
+        };
 
-            if (lines.length > 1 && intent.skipModal) {
-                const problems = lines.map(line => createCustomProblem(line));
-                setProblemQueue(problems.slice(1));
-                loadProblem(problems[0]);
-                return;
-            }
-
-            if (intent.action === 'custom') {
-                if (intent.skipModal && intent.initialValue) {
-                    const potentialMulti = intent.initialValue.split('\n').filter(l => l.trim().length > 0);
-                    if (potentialMulti.length > 1) {
-                        const problems = potentialMulti.map(l => createCustomProblem(l, { operationType: intent.operationType, fullText: intent.fullText }));
-                        setProblemQueue(problems.slice(1));
-                        loadProblem(problems[0]);
-                        return;
-                    }
-                    const problem = createCustomProblem(intent.initialValue, {
-                        operationType: intent.operationType,
-                        fullText: intent.fullText,
-                        type: intent.problemType === 'word_problem' ? 'word' : undefined,
-                    });
-                    loadProblem(problem);
-                } else {
-                    setInitialCustomValue(intent.initialValue || '');
+        if (intent.action === 'analyze-file') {
+            setIsProcessing(true);
+            try {
+                const problems = buildProblems(await extractEquation(intent.fileData, intent.mimeType));
+                if (problems.length > 1) startProblems(problems);
+                else {
+                    // One result is easy to misread, so let the student check it first.
+                    setInitialCustomValue(problems[0] ? (problems[0].type === 'word' ? problems[0].problemText : problems[0].initialEquation) : '');
                     setInitialCustomMode('type');
                     setShowCustomProblem(true);
                 }
-            } else if (intent.action === 'analyze-file') {
-                if (intent.mimeType === 'text/plain') {
-                    setInitialCustomValue(intent.fileData || '');
-                    setInitialCustomMode('type');
-                    setShowCustomProblem(true);
-                    return;
-                }
-                setIsProcessing(true);
-                try {
-                    const equationsText = await extractEquation(intent.fileData, intent.mimeType);
-                    const equations = equationsText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-                    if (equations.length > 1) {
-                        const problems = equations.map(eq => createCustomProblem(eq));
-                        setProblemQueue(problems.slice(1));
-                        loadProblem(problems[0]);
-                        toast.info(`Loaded ${equations.length} problems from file`);
-                    } else {
-                        setInitialCustomValue(equations[0] || '');
-                        setShowCustomProblem(true);
-                    }
-                } catch (error) {
-                    toast.error('Could not analyze file. Please try again or type manually.');
-                    logger.error('File analysis error:', error);
-                    setInitialCustomValue('');
-                    setShowCustomProblem(true);
-                } finally {
-                    setIsProcessing(false);
-                }
+            } catch (error) {
+                logger.error('File analysis error:', error);
+                toast.error("I couldn't read that file. You can type the problem instead.");
+                setInitialCustomValue('');
+                setInitialCustomMode('type');
+                setShowCustomProblem(true);
+            } finally {
+                setIsProcessing(false);
             }
         } else if (intent.action === 'draw') {
             setInitialCustomValue('');
             setInitialCustomMode('draw');
             setShowCustomProblem(true);
         } else if (intent.action === 'magic') {
+            const query = intent.query.trim();
+            const lines = query.split('\n').filter(l => l.trim());
+            const asMath = [query, spokenToMath(query)].find(t => readProblem(t));
+            if (lines.length > 1) { startProblems(buildProblems(query)); return; }
+            if (asMath || isWordProblem(query)) { startProblems([buildProblem(asMath || query)]); return; }
+
             setIsProcessing(true);
-            import('../services/geminiService').then(async ({ generateMathProblem }) => {
-                try {
-                    const trimmed = intent.query.trim();
-
-                    // Don't treat course prefixes as math expressions
-                    const isCoursePrefix = /^(IM-?\d|IM\s?\d|Integrated\s+Math\s+(II?|2)|Grade\s+\d+|Algebra\s+\d+|Geometry)/i.test(trimmed);
-
-                    const hasMathChars = /[\d=<>+\-*/^()]/.test(trimmed);
-                    const isEquation = trimmed.includes('=') && hasMathChars && !isCoursePrefix;
-                    const isMathExpression = hasMathChars && /^[\d\w\s+\-*/^().]+$/.test(trimmed) && trimmed.length < 30 && !isCoursePrefix;
-
-                    if (isEquation || isMathExpression) {
-                        handleSetupComplete({ action: 'custom', initialValue: trimmed, skipModal: true, operationType: trimmed.includes('=') ? 'solve' : 'simplify' });
-                        setIsProcessing(false);
-                        return;
-                    }
-                    const problem = await generateMathProblem(intent.query);
-                    if (problem.id?.startsWith('fallback-')) {
-                        toast.info('AI unavailable — loaded a practice problem instead', 4000);
-                    }
+            try {
+                const { generateMathProblem } = await import('../services/geminiService');
+                const problem = await generateMathProblem(query);
+                if (problem.id?.startsWith('fallback-')) {
+                    toast.error("I couldn't reach the AI to make a problem. You can type one in instead, like 2x + 5 = 15.", 7000);
+                    setShowSessionSetup(true);
+                } else {
                     loadProblem(problem);
-                } catch (err) {
-                    logger.error('AI Gen Error:', err);
-                    toast.error('Could not generate problem. Please try again.');
-                } finally {
-                    setIsProcessing(false);
                 }
-            });
+            } catch (err) {
+                logger.error('AI Gen Error:', err);
+                toast.error('Could not make a problem. Please try again.');
+                setShowSessionSetup(true);
+            } finally {
+                setIsProcessing(false);
+            }
         } else if (intent.course) {
             const problem = generateProblem(intent.course, intent.unit, intent.subtopic);
             loadProblem(problem);
@@ -627,12 +484,6 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
     }
 
     // ── Misc ──────────────────────────────────────────────────────────────────
-
-    function handleHint() {
-        if (!currentProblem) return;
-        const hints = currentProblem.hints || ['Try to isolate the variable.', 'Check your arithmetic.'];
-        toast.info(`💡 Hint: ${hints[Math.floor(Math.random() * hints.length)]}`, 5000);
-    }
 
     function togglePinnedOp(opId) {
         setPinnedOps(prev => {
@@ -652,7 +503,6 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
         showSessionSetup, setShowSessionSetup,
         showCustomProblem, setShowCustomProblem,
         showDrawSolveModal, setShowDrawSolveModal,
-        showSolveModal, setShowSolveModal,
         showCompletionModal, setShowCompletionModal,
         showOperationPanel, setShowOperationPanel,
         showRefPanel, setShowRefPanel,
@@ -666,12 +516,12 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
         // Handlers
         loadProblem, saveCurrentToSession,
         handleSetupComplete, handleCommand, handleVoiceStep,
-        handleManualOperation, handleExplicitSolve, handleDrawSolve,
+        handleManualOperation, handleDrawSolve, editStep,
         undoLastStep, redoStep, resetProblem,
         handleNextProblem, handlePrevProblem,
         handleManualComplete, handleFinishSession,
         handleResumeSession, handleDiscardSession,
-        handleHint, togglePinnedOp,
+        togglePinnedOp,
         setProblemQueue,
     };
 }

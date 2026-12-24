@@ -16,8 +16,7 @@ export const extractEquation = async (fileBase64, mimeType = "image/png") => {
     // Clean base64 just in case, though caller should handle it
     const cleanBase64 = fileBase64.replace(/^data:.+;base64,/, "");
 
-    // Use 2.0-flash as per operationParser.js which is known to work
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+    const model = genAI.getGenerativeModel();
 
     const prompt = `
     Analyze this file and extract mathematical content.

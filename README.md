@@ -17,7 +17,7 @@ A voice scratchpad for externalizing mathematical reasoning. Students speak thei
 Upload a photo of handwritten math work and get a clean, editable digital version. AI-powered handwriting recognition preserves layout, diagrams, and crossed-out work. Export as PDF or copy to clipboard.
 
 ### Solve Step-by-Step
-An AI-driven stepwise solver. Students drive the logic via natural language commands ("subtract 5", "divide by 2") while the engine handles formatting and arithmetic. Supports voice, text, drawing, and photo input.
+A digital math notebook. Students write their own next line, or name a step ("subtract 5", "divide by 2") and let the app write it. Lines that don't follow from the one above are marked for checking. Works without AI for typed math; voice, drawing, and photo input use Gemini.
 
 ### Grid Paper
 Generate printable grid or dot paper (A4/A3) with configurable cell sizes. Upload a problem set to create gridded worksheets with one problem per page and work space below.

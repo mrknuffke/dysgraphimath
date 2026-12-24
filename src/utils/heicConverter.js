@@ -1,5 +1,6 @@
-/**
 import { logger } from './logger';
+
+/**
  * Converts a HEIC/HEIF file to JPEG.
  * Strategy: Try native browser decoding first (Safari/Chrome support HEIC),
  * then fall back to heic2any library.

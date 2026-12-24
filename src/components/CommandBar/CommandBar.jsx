@@ -45,9 +45,13 @@ const CommandBar = ({
                         <input
                             ref={inputRef}
                             type="text"
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            aria-label="Next line or step"
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
-                            placeholder={isRecording ? "Listening..." : "Type a step..."}
+                            placeholder={isRecording ? "Listening..." : "Type your next line or a step"}
                             disabled={isProcessing || isRecording}
                             className={isRecording ? "recording-input" : ""}
                         />

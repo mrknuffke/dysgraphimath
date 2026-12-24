@@ -1,10 +1,12 @@
-/**
 import { logger } from '../utils/logger';
+
+/**
  * Client-side proxy to call the Vercel serverless function.
  * This replaces direct calls to GoogleGenerativeAI on the client.
+ * The server picks the model (see api/_gemini.js).
  */
 export const geminiProxy = {
-    getGenerativeModel: ({ model }) => {
+    getGenerativeModel: () => {
         return {
             generateContent: async (contents) => {
                 try {
@@ -14,8 +16,7 @@ export const geminiProxy = {
                             'Content-Type': 'application/json',
                         },
                         body: JSON.stringify({
-                            contents,
-                            model
+                            contents
                         })
                     });
 
@@ -48,7 +49,7 @@ export class GoogleGenerativeAIProxy {
         this.apiKey = apiKey;
     }
 
-    getGenerativeModel(config) {
-        return geminiProxy.getGenerativeModel(config);
+    getGenerativeModel() {
+        return geminiProxy.getGenerativeModel();
     }
 }

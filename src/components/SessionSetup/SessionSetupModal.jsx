@@ -164,13 +164,21 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) =
                 </div>
 
                 <div className={`magic-input-wrapper ${isRecording ? 'recording' : ''}`}>
-                    <input
-                        type="text"
+                    <textarea
                         className="magic-input"
-                        placeholder={isRecording ? "Listening..." : isTranscribing ? "Transcribing..." : "Type, paste, or speak problems..."}
+                        rows={2}
+                        style={{ resize: 'none', fontFamily: 'inherit' }}
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        aria-label="Problems, one per line"
+                        placeholder={isRecording ? "Listening..." : isTranscribing ? "Transcribing..." : "2x + 5 = 15, a topic, or several problems, one per line"}
                         value={magicInput}
                         onChange={(e) => setMagicInput(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handleMagicSubmit()}
+                        onKeyDown={(e) => {
+                            if (e.key !== 'Enter' || e.shiftKey) return;
+                            e.preventDefault();
+                            handleMagicSubmit();
+                        }}
                         disabled={isRecording || isTranscribing}
                     />
                     <button
@@ -188,11 +196,10 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) =
                     className="primary-btn full-width"
                     style={{ marginTop: '1rem', padding: '1rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}
                     onClick={handleMagicSubmit}
-                    disabled={!magicInput.trim() || isProcessing || !isOnline}
-                    title={!isOnline ? "AI problem generation requires internet" : ""}
+                    disabled={!magicInput.trim() || isProcessing}
                 >
                     {isProcessing ? <Sparkles size={20} className="spin" /> : <Rocket size={20} />}
-                    <span>Start Working{!isOnline ? " (Offline)" : ""}</span>
+                    <span>Start Working</span>
                 </button>
                 {isProcessing && <div className="processing-indicator">Setting up your problem...</div>}
                 {statusMessage && <div className="status-message">{statusMessage}</div>}

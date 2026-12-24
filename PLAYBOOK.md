@@ -307,6 +307,7 @@ Each step should show:
 ### Implementation in Code
 
 These rules are enforced in:
+- `src/math/terms.js`: How terms, fractions and signs are written
 - `src/services/equationSolver.js`: Each operation's description and equation transformation
 - `src/services/geminiService.js`: AI step execution prompts should follow these guidelines
 - `src/services/intentParser.js`: Voice command interpretation should align with expected output

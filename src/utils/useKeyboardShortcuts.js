@@ -10,6 +10,8 @@ export const useKeyboardShortcuts = (shortcuts) => {
 
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
         if (!ctrl) return;
+        // While there's text in the box, undo and redo belong to the text.
+        if ((key === 'z' || key === 'y') && e.target.value) return;
       }
 
       for (const shortcut of shortcuts) {

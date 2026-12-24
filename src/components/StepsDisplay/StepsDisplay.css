@@ -115,6 +115,22 @@ body.dark-mode .step-row.current-step .step-content {
     font-size: 0.95rem;
 }
 
+.step-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-left: 4px solid var(--warning, #b45309);
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+.step-check svg {
+    flex-shrink: 0;
+}
+
 /* Editable steps interaction */
 .step-equation,
 .step-description {

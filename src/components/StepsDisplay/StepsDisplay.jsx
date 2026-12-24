@@ -1,46 +1,28 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Mic, Square, ArrowRight, Sparkles, Pencil, Check, X } from 'lucide-react';
+import { Pencil, Check, X, CircleAlert, CircleCheck } from 'lucide-react';
 import SelectableEquation from '../EquationDisplay/SelectableEquation';
 import KatexEquation from '../EquationDisplay/KatexEquation';
-import { transcribeAudio } from '../../services/operationParser';
-import { useAudioRecorder } from '../../utils/useAudioRecorder';
-import { parseCommandToOperation } from '../../utils/commandParser';
 import './StepsDisplay.css';
 
-const StepsDisplay = ({ steps, currentEquation, isSolved, problem, visualSettings, onOperation, onEditStep }) => {
+// Says where to look without giving the answer away.
+const CHECK_MESSAGES = {
+    lost: 'Check this line. A solution from the line above is missing.',
+    gained: 'Check this line. It allows a solution the line above does not.',
+    different: "Check this line. It doesn't match the line above.",
+};
+
+const StepsDisplay = ({ steps, currentEquation, isSolved, visualSettings, onOperation, onEditStep }) => {
     const bottomRef = useRef(null);
-    const [inputValue, setInputValue] = useState("");
-    const [isTranscribing, setIsTranscribing] = useState(false);
     const [editingStep, setEditingStep] = useState(null); // { index, field }
     const [editValue, setEditValue] = useState("");
     const editInputRef = useRef(null);
-
-    // Local audio recorder for this input
-    const { isRecording, startRecording, stopRecording } = useAudioRecorder();
+    const hasFlaggedLine = steps.some(s => s.check?.status === 'mismatch');
 
     useEffect(() => {
         if (bottomRef.current) {
             bottomRef.current.scrollIntoView({ behavior: 'smooth' });
         }
     }, [steps]);
-
-    const handleMicClick = async () => {
-        if (isRecording) {
-            // Stop
-            setIsTranscribing(true);
-            const blob = await stopRecording();
-            if (blob) {
-                const result = await transcribeAudio(blob);
-                if (result.text) {
-                    setInputValue(result.text);
-                }
-            }
-            setIsTranscribing(false);
-        } else {
-            // Start
-            await startRecording();
-        }
-    };
 
     const startEdit = (index, field, currentValue) => {
         setEditingStep({ index, field });
@@ -61,31 +43,6 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, visualSetting
         setEditValue("");
     };
 
-    const handleManualSubmit = () => {
-        if (!inputValue.trim()) return;
-
-        const val = inputValue.trim();
-
-        // Use shared command parser
-        const parsed = parseCommandToOperation(val);
-        if (parsed) {
-            onOperation(parsed.opId, parsed.opValue);
-            setInputValue("");
-            return;
-        }
-
-        // Check for explicit solve/step (contains =)
-        if (val.includes('=')) {
-            onOperation('solve', val);
-            setInputValue("");
-            return;
-        }
-
-        // Fallback: treat as solve attempt
-        onOperation('solve', val);
-        setInputValue("");
-    };
-
     return (
         <div className="steps-display">
             <div className="steps-label">Your Work:</div>
@@ -97,7 +54,7 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, visualSetting
                             {currentEquation ? <KatexEquation equation={currentEquation} highlight={visualSettings?.syntaxHighlighting} /> : "Loading..."}
                         </div>
                         <p>Ready to start solving.</p>
-                        <p className="empty-hint">Use the Action Bar below to solve step-by-step.</p>
+                        <p className="empty-hint">Type your next line below, or say a step like "subtract 5".</p>
                     </div>
                 ) : (
                     steps.map((step, index) => (
@@ -142,6 +99,13 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, visualSetting
                                     </div>
                                 )}
 
+                                {step.check?.status === 'mismatch' && (
+                                    <div className="step-check">
+                                        <CircleAlert size={18} aria-hidden="true" />
+                                        <span>{CHECK_MESSAGES[step.check.reason] ?? CHECK_MESSAGES.different}</span>
+                                    </div>
+                                )}
+
                                 {/* Scratch space - show if enabled in settings */}
                                 {visualSettings?.showScratchSpace && (
                                     <div className="step-scratch-space">
@@ -172,10 +136,14 @@ const StepsDisplay = ({ steps, currentEquation, isSolved, problem, visualSetting
 
                 {isSolved && (
                     <div className="solution-indicator">
-                        <span className="checkmark">★</span>
-                        <div className="solution-text">Looking good!</div>
-                        <div className="solution-subtext">You can keep working on this problem or move to the next one.</div>
-                        <div className="final-answer">{currentEquation}</div>
+                        <span className="checkmark"><CircleCheck size={40} aria-hidden="true" /></span>
+                        <div className="solution-text">{hasFlaggedLine ? 'This answer works.' : 'Looking good!'}</div>
+                        <div className="solution-subtext">
+                            {hasFlaggedLine
+                                ? 'One of your lines above still needs a look.'
+                                : 'You can keep working on this problem or move to the next one.'}
+                        </div>
+                        <div className="final-answer"><KatexEquation equation={currentEquation} highlight={visualSettings?.syntaxHighlighting} /></div>
                     </div>
                 )}
                 <div ref={bottomRef} />

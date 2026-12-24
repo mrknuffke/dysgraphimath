@@ -99,7 +99,7 @@ export const generateSessionPDF = (sessionProblems, studentName = "", topic = ""
 
     // Render each problem compactly
     sessionProblems.forEach((item, index) => {
-        const { problem, steps = [], finalEquation, explanation } = item;
+        const { problem, steps = [], finalEquation, explanation, isSolved } = item;
 
         // Pick the column with more remaining space
         col = yLeft <= yRight ? 0 : 1;
@@ -137,7 +137,6 @@ export const generateSessionPDF = (sessionProblems, studentName = "", topic = ""
         doc.text(topicText, x + 12, y + 6.5);
 
         // Status badge
-        const isSolved = finalEquation && /^[a-zA-Z]\s*=\s*-?\d/.test(finalEquation.replace(/\s+/g, ' '));
         const hasWork = steps && steps.length > 0;
         if (isSolved) {
             doc.setTextColor(64, 192, 87);
@@ -159,7 +158,7 @@ export const generateSessionPDF = (sessionProblems, studentName = "", topic = ""
         doc.setFont("courier", "bold");
         doc.setFontSize(9);
         doc.setTextColor(0);
-        const startEq = problem.initialEquation || "";
+        const startEq = problem.initialEquation === "?" ? problem.problemText : problem.initialEquation || "";
         const startLines = doc.splitTextToSize(startEq, colWidth - 6);
         startLines.forEach(line => {
             if (y > pageHeight - 15) { newPage(); y = yLeft; }

@@ -53,6 +53,7 @@ const OPERATION_CATEGORIES = [
             { id: "distribute", label: "Distribute", needsValue: false },
             { id: "combine_like_terms", label: "Combine like terms", needsValue: false },
             { id: "factor", label: "Factor", needsValue: false },
+            { id: "zero_product", label: "Set each factor equal to zero", needsValue: false },
             { id: "expand", label: "Expand", needsValue: false },
             { id: "simplify", label: "Simplify", needsValue: false }
         ]
@@ -79,8 +80,8 @@ const OperationPanel = ({ onOperation, onClose, pinnedOps = [], togglePinnedOp }
     }
 
     function handleSubmitValue() {
-        if (!inputValue) return;
-        onOperation(selectedOperation.id, parseFloat(inputValue));
+        if (!inputValue.trim()) return;
+        onOperation(selectedOperation.id, inputValue.trim());
         setSelectedOperation(null);
         setInputValue("");
         onClose();
@@ -156,16 +157,18 @@ const OperationPanel = ({ onOperation, onClose, pinnedOps = [], togglePinnedOp }
                         <h4>{selectedOperation.label}</h4>
                         <div className="input-group">
                             <input
-                                type="number"
+                                type="text"
+                                autoCapitalize="off"
+                                autoCorrect="off"
                                 value={inputValue}
                                 onChange={(e) => setInputValue(e.target.value)}
                                 autoFocus
-                                placeholder="Enter number"
+                                placeholder="A number or term, like 5 or 2x"
                                 onKeyPress={(e) => e.key === 'Enter' && handleSubmitValue()}
                             />
                         </div>
                         <div className="button-group">
-                            <button className="execute-btn" onClick={handleSubmitValue}>Execute</button>
+                            <button className="execute-btn" onClick={handleSubmitValue}>Do it</button>
                             <button className="back-btn" onClick={() => setSelectedOperation(null)}>Back</button>
                         </div>
                     </div>

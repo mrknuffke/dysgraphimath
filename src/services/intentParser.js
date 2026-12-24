@@ -7,7 +7,7 @@ let model;
 
 try {
     genAI = new GoogleGenerativeAI("dummy-key");
-    model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+    model = genAI.getGenerativeModel();
 } catch (e) {
     logger.error("Error initializing AI:", e);
 }

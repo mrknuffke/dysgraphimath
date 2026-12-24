@@ -1,5 +1,4 @@
 import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
-import { VALID_OPERATIONS } from "./equationSolver";
 import { logger } from '../utils/logger';
 
 const genAI = new GoogleGenerativeAI("dummy-key");
@@ -67,7 +66,7 @@ function normalizeMathSpeech(text) {
 // Gemini handles the bulk; normalizeMathSpeech() guarantees common cases.
 
 export async function transcribeAudio(audioBlob) {
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+    const model = genAI.getGenerativeModel();
     const mimeType = audioBlob.type || 'audio/webm';
 
     const prompt = `Transcribe the spoken audio exactly.
@@ -96,104 +95,4 @@ Return ONLY the transcribed text. No explanation.`;
         logger.error("Transcription error:", error);
         return { error: error.message || "Unknown transcription error" };
     }
-}
-
-
-// ─── Stage 2: Text-only semantic intent parsing ───────────────────────────────
-//
-// DEPRECATED: This function is no longer used in the main app flow.
-// Voice commands now use the same pipeline as text commands (handleCommand in App.jsx),
-// which includes regex parsing + Gemini fallback via executeMathStep.
-//
-// This function constrained voice to VALID_OPERATIONS, while text could do anything.
-// The new architecture unifies both input methods for consistency and flexibility.
-
-async function parseTextIntent(text, currentEquation) {
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-
-    // Build a human-readable operations reference from the canonical map
-    const operationsList = Object.entries(VALID_OPERATIONS)
-        .map(([id, desc]) => `  "${id}": ${desc}`)
-        .join('\n');
-
-    const prompt = `You are parsing a student's math command for solving this equation: ${currentEquation}
-
-Student said: "${text}"
-
-Match their intent to the BEST operation from the list below. Use your mathematical reasoning — do not require an exact phrase match.
-
-Valid operations:
-${operationsList}
-
-Special return rules:
-- For operations that need a number (add/subtract/multiply/divide/power/root), put it in "value".
-- For "solve", put the answer value in "value".
-- For "replace_term", use: "value": { "target": "old", "replacement": "new" }
-- For all others, "value" should be null.
-- NUMBER WORDS must be converted to digits.
-- Only set isValid=false if the command is completely unrelated to math or incomprehensible.
-
-Return ONLY valid JSON:
-{
-  "operation": "<operation_id>",
-  "value": <number | string | object | null>,
-  "isValid": true | false,
-  "reason": "<brief explanation>",
-  "transcript": "${text}"
-}`;
-
-    const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("Voice processing timed out")), 15000)
-    );
-
-    try {
-        const result = await Promise.race([
-            model.generateContent(prompt),
-            timeoutPromise
-        ]);
-        const responseText = result.response.text();
-        const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-        if (!jsonMatch) {
-            return { operation: null, value: null, isValid: false, reason: "Could not parse response.", transcript: text };
-        }
-        return JSON.parse(jsonMatch[0]);
-    } catch (error) {
-        logger.error("Intent parsing error:", error);
-        return {
-            operation: null,
-            value: null,
-            isValid: false,
-            reason: error.message === "Voice processing timed out"
-                ? "Processing took too long. Please try again."
-                : "Error communicating with AI service.",
-            transcript: text
-        };
-    }
-}
-
-// ─── Public API ───────────────────────────────────────────────────────────────
-//
-// DEPRECATED: parseVoiceCommand() is no longer used.
-// Voice commands now transcribe audio, then pass the text directly to handleCommand()
-// in App.jsx, which uses the same pipeline as typed text (regex + Gemini fallback).
-//
-// This eliminates the VALID_OPERATIONS bottleneck and allows voice to handle
-// strategic intents like "set equal to zero" that previously failed.
-
-// Old function kept for reference but no longer exported
-async function parseVoiceCommand_DEPRECATED(audioBlob, currentEquation) {
-    if (!genAI) {
-        return { operation: null, value: null, isValid: false, reason: "Gemini API Key is missing.", transcript: "" };
-    }
-
-    const transcription = await transcribeAudio(audioBlob);
-    if (transcription.error || !transcription.text) {
-        return {
-            operation: null, value: null, isValid: false,
-            reason: transcription.error || "Could not transcribe audio.",
-            transcript: ""
-        };
-    }
-
-    return parseTextIntent(transcription.text, currentEquation);
 }

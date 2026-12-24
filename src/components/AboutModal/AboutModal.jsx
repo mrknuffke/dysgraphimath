@@ -44,12 +44,13 @@ const MODE_GUIDES = {
         sections: [
             {
                 heading: "What It Does",
-                text: "A digital math workspace where you solve problems one step at a time. You tell it what to do, and the AI handles the writing and arithmetic."
+                text: "A digital math notebook. Write your own next line, or name a step like \"subtract 5\" and let the app write it. Lines that don't follow from the one above get marked so you can check them."
             },
             {
                 heading: "Getting Started",
                 steps: [
                     "Type or speak a problem (e.g. \"2x + 5 = 15\")",
+                    "Paste several problems, one per line, to load them all",
                     "Upload a photo of problems (up to 20 MB) to load them in batch",
                     "Describe a topic (e.g. \"algebra word problems\") to generate practice problems"
                 ]
@@ -57,7 +58,9 @@ const MODE_GUIDES = {
             {
                 heading: "Solving",
                 steps: [
-                    "Type commands like \"subtract 5\" or \"divide by 2\" in the command bar",
+                    "Type your own next line, like \"2x = 10\". It goes on the page exactly as you wrote it",
+                    "Or name a step, like \"subtract 5\" or \"divide by 2\"",
+                    "A line marked \"Check this line\" doesn't match the one above it. Tap the line to fix it",
                     "Use voice input — say \"take the square root of both sides\" or \"factor the equation\"",
                     "Open the Operations panel for clickable math operations",
                     "Use Undo (↺) to go back a step, Redo (↻) to restore it"

@@ -13,7 +13,7 @@ export const getTutorResponse = async (problem, steps, currentEquation, userMess
     if (!genAI) return "I'm sorry, my brain connection is missing (API Key).";
 
     try {
-        const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" }); // Use stable model
+        const model = genAI.getGenerativeModel();
 
         // Construct Context
         const context = `

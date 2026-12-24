@@ -25,7 +25,8 @@
 - **Camera Capture**: Dedicated "Take Photo" button for mobile/iPad camera access
 
 ### Mode 2: Solve Step-by-Step
-- **Stepwise Solver**: AI-driven engine that handles the mechanics of solving
+- **Student-Written Lines**: Students type, say or draw their own next line; lines that don't follow are marked for checking ✓ **v3.18.0**
+- **Stepwise Solver**: Local exact-math engine carries out named steps, with AI for phrasings it doesn't know
 - **Multi-Modal Input**: Unified Command Bar for Voice, Text, Drawing, and Photo input
 - **Multi-Problem Sessions**: Queue management for batch-processing assignments with back/forward navigation
 - **Operations Panel**: Categorized clickable math operations (basic, powers/roots, logs/trig, algebra including distribute and expand)
@@ -101,6 +102,11 @@
 ---
 
 ## Upcoming Features
+
+### High Priority
+- **[Redesign] Notebook layout for Solve**: Keep earlier lines visible, copy the previous line down to edit, add a math keypad, and make it work on small screens
+- **[Security] Passcode for the AI endpoint**: `/api/gemini` is open to anyone who finds the URL
+- **[Cleanup] Unreachable code**: `problemGenerator.js` courses and unused components
 
 ### Medium Priority
 - **[Feature] Step setup via voice**: "I want to set up my solution… 1st I want to do X" — deferred, needs new session state model

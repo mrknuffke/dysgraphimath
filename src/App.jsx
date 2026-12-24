@@ -7,7 +7,6 @@ import CustomProblemModal from './components/CustomProblem/CustomProblemModal'
 import GraphDisplay from './components/GraphDisplay/GraphDisplay'
 import SessionSetupModal from './components/SessionSetup/SessionSetupModal'
 import CompletionModal from './components/CompletionModal/CompletionModal'
-import SolveModal from './components/SolveModal/SolveModal'
 import DrawSolveModal from './components/DrawSolveModal/DrawSolveModal'
 import SettingsModal from './components/SettingsModal/SettingsModal'
 import AboutModal from './components/AboutModal/AboutModal'
@@ -23,6 +22,7 @@ import { useSolverState } from './utils/useSolverState'
 
 import { speakText } from './services/ttsService'
 import './App.css'
+import { logger } from './utils/logger'
 
 import ReferencePanel from './components/ReferencePanel/ReferencePanel'
 import ModeSelector from './components/ModeSelector/ModeSelector'
@@ -262,13 +262,6 @@ function App() {
             </div>
           </header>
 
-          <SolveModal
-            isOpen={solver.showSolveModal}
-            onClose={() => solver.setShowSolveModal(false)}
-            onSolve={solver.handleExplicitSolve}
-            problem={solver.currentProblem}
-          />
-
           <DrawSolveModal
             isOpen={solver.showDrawSolveModal}
             onClose={() => solver.setShowDrawSolveModal(false)}
@@ -298,7 +291,7 @@ function App() {
                   isSolved={solver.isSolved}
                   viewMode={solver.viewMode}
                   onToggleView={() => solver.setViewMode(solver.viewMode === 'steps' ? 'graph' : 'steps')}
-                  onSpeakProblem={() => speakText(solver.currentProblem?.text)}
+                  onSpeakProblem={() => speakText(solver.currentProblem?.problemText)}
                   visualSettings={visualSettings}
                 />
 
@@ -354,15 +347,9 @@ function App() {
                     steps={solver.steps}
                     currentEquation={solver.currentEquation}
                     isSolved={solver.isSolved}
-                    problem={solver.currentProblem}
                     visualSettings={visualSettings}
                     onOperation={solver.handleManualOperation}
-                    onEditStep={(index, field, value) => {
-                      const updatedSteps = solver.steps.map((s, i) =>
-                        i === index ? { ...s, [field]: value } : s
-                      );
-                      // Note: Step editing not in hook, would need to add setSteps to hook
-                    }}
+                    onEditStep={solver.editStep}
                   />
                 )}
 
@@ -385,10 +372,7 @@ function App() {
                   onMarkSolved={solver.handleManualComplete}
                   hasPrev={solver.problemHistory.length > 0}
                   hasNext={solver.problemQueue.length > 0}
-                  isLikelySolved={solver.currentEquation && (
-                    /^[a-zA-Z]\s*=\s*-?\d+(\.\d+)?$/.test(solver.currentEquation.replace(/\s+/g, ' '))
-                    || (solver.currentProblem?.operationType && solver.currentProblem.operationType !== 'solve' && solver.isSolved)
-                  )}
+                  isLikelySolved={solver.isSolved}
                   onFinish={() => {
                     solver.saveCurrentToSession();
                     solver.setShowSessionSummary(true);

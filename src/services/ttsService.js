@@ -1,5 +1,6 @@
-/**
 import { logger } from '../utils/logger';
+
+/**
  * Simple wrapper for the Web Speech API's SpeechSynthesis functionality.
  */
 

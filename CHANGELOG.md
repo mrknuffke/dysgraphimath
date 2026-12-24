@@ -1,5 +1,45 @@
 # Changelog
 
+## [3.18.0] - 2026-12-24
+
+### Repaired the solver and AI connection
+
+#### Added
+- **Students can write their own next line.** Typing `2x = 10` under `2x + 5 = 15` used to be rejected as wrong. Lines now go on the page as written. One that doesn't follow from the line above is marked "Check this line", without giving the answer away.
+- **Local math engine** (`src/math`) with exact fractions, replacing `mathjs`. It factors, simplifies, compares solution sets, and reads student notation (`x²`, `3 × 4`, `x = ±3`, `-3 < x < 5`, "no solution").
+- **New step:** "set each factor equal to zero", so quadratics can be finished.
+- **More phrasings work without AI:** "take away five", "minus 5 from both sides", "divide by negative two".
+- Several problems can be pasted at once, one per line. Pasted word problems load as word problems.
+- Over 200 automated tests for the solver, checker, command parser, equation drawing and AI endpoint.
+
+#### Fixed
+- **AI features:** the app was tied to `gemini-2.0-flash`, which Google shut down on June 1, 2026. The model is now set in one place on the server and defaults to `gemini-flash-latest`.
+- Factoring did nothing but said "Factored".
+- Exponents disappeared from steps (`x ^ 2` showed as `x2`) and raw `\cdot` code appeared.
+- Turning on syntax highlighting made every equation show as red code.
+- Dividing by zero gave `Infinity`. Dividing by `x` could silently lose a solution.
+- "Divide by negative ___" gave a wrong answer when the number was typed without a minus sign.
+- The square root of `x^2 = 9` stopped at `sqrt(x^2) = sqrt(9)`. It now gives both solutions.
+- Editing a step discarded the edit.
+- Redo could paste steps from the previous problem into a new one.
+- Inequalities typed at setup were sent to the AI and could be replaced by an unrelated problem.
+- When the AI was down, a requested topic was swapped for `2x + 10 = 20`. It now says so and lets the student type a problem.
+- Drawn steps only worked for final answers.
+- The Operations panel accepted plain numbers only, so `2x` couldn't be subtracted.
+- The PDF marked any `x = number` line as SOLVED, right or wrong.
+- Ctrl+Z while typing removed a finished step instead of undoing the typing.
+- Three files called `logger` without importing it, so their error handling crashed.
+- The offline notice covered the Undo button. It now goes away by itself.
+
+#### Changed
+- AI steps are checked locally and dropped if they don't follow from the current line.
+- The AI endpoint ignores any model named by the browser and no longer returns internal error details.
+- Named steps no longer do extra simplifying.
+- Main bundle is about 20% smaller.
+
+#### Removed
+- `mathjs`, `SolveModal` (nothing opened it), `colorCoder.jsx`, and the unused voice intent parser.
+
 ## [3.17.0] - 2026-06-02
 
 ### Added

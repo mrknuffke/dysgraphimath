@@ -37,6 +37,8 @@ cd dysgraphimath
 Create a file named `.env` in the root of the project (this file is pre-configured in `.gitignore` and will never be committed to git):
 ```ini
 GEMINI_API_KEY=your_copied_api_key_here
+# Optional: pin a model. The default, gemini-flash-latest, follows Google's current Flash model.
+# GEMINI_MODEL=
 ```
 
 ### Step C: Run the Application

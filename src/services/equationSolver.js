@@ -1,10 +1,19 @@
-import * as math from 'mathjs';
-import { logger } from '../utils/logger';
+/**
+ * Carries out one named step ("subtract 5", "factor") on the current line.
+ * The maths lives in src/math; this file maps operation IDs onto it.
+ */
+import { parseExpr, parseLine, isExpression, variablesOf } from '../math/parse';
+import { ONE } from '../math/rational';
+import {
+    toTerms, formatTerms, negate, addTo, combineLike, scale, raise, distribute,
+    exactRoot, wrapFunction, isConstant, constantValue, makeQ,
+} from '../math/terms';
+import { factorTerms, simplifyTerms, variableFactors } from '../math/factor';
+import { evaluate } from '../math/check';
 
 /**
- * Canonical list of all supported operations.
- * This is the single source of truth used by the voice intent parser.
- * When adding a new operation to the switch below, add it here too.
+ * Canonical list of supported operations.
+ * When adding one to applyOperation below, add it here too.
  */
 export const VALID_OPERATIONS = {
     add_both_sides: "Add a number or expression to both sides",
@@ -13,11 +22,12 @@ export const VALID_OPERATIONS = {
     divide_both_sides: "Divide both sides by a number or expression",
     multiply_by_negative: "Multiply both sides by a negative number (flips inequality)",
     divide_by_negative: "Divide both sides by a negative number (flips inequality)",
-    distribute: "Distribute / expand a product across a sum (e.g. 2(x+3) → 2x+6)",
+    distribute: "Distribute a product across a sum (e.g. 2(x+3) -> 2x+6)",
     combine_like_terms: "Combine like terms on each side",
     simplify: "Simplify both sides",
-    factor: "Factor the expression (e.g. x²+5x+6 → (x+2)(x+3))",
+    factor: "Factor the expression (e.g. x^2+5x+6 -> (x+2)(x+3))",
     expand: "Expand / multiply out brackets",
+    zero_product: "Set each factor equal to zero",
     square_both_sides: "Square both sides (raise to power 2)",
     sqrt_both_sides: "Take the square root of both sides",
     power_both_sides: "Raise both sides to a given power",
@@ -30,345 +40,211 @@ export const VALID_OPERATIONS = {
     arcsin_both_sides: "Apply arcsin (inverse sine) to both sides",
     arccos_both_sides: "Apply arccos (inverse cosine) to both sides",
     arctan_both_sides: "Apply arctan (inverse tangent) to both sides",
-    solve: "Directly state the answer / solution value",
-    replace_term: "Replace a specific term or number with another value",
 };
 
+/** A problem with the step itself, worded for the student. Safe to show as is. */
+export class StepError extends Error {}
 
+const FLIP = { '<': '>', '>': '<', '<=': '>=', '>=': '<=', '=': '=' };
+const ORDINAL = { 2: 'square', 3: 'cube' };
 
-/**
- * Parse equation/inequality to extract left side, operator, and right side
- * @param {string} equation - e.g., "2x + 3 < 10" or "x = 5"
- * @returns {{ left: string, operator: string, right: string }}
- */
-function parseEquation(equation) {
-    // Match inequality or equality operators
-    const match = equation.match(/^(.+?)(<=|>=|<|>|=)(.+)$/);
-    if (!match) {
-        throw new Error("Invalid equation format");
+function readValue(value) {
+    const node = value === null || value === undefined ? null : parseExpr(String(value));
+    if (!node) throw new StepError('What number or term should I use? Try something like "subtract 5".');
+    try {
+        return { node, terms: combineLike(toTerms(node)), text: String(value).trim() };
+    } catch {
+        throw new StepError("That would divide by zero, which isn't defined.");
     }
+}
+
+/** Dividing by x quietly throws away x = 0, so stop when that would happen. */
+function guardDivisor(part, v) {
+    const vars = [...variablesOf(v.node)];
+    if (vars.length !== 1 || variablesOf(...part.exprs).size !== 1) return;
+    const [name] = vars;
+    const line = parseLine(formatTerms(v.terms));
+    const bases = line && toTerms(line.parts[0].exprs[0]);
+    const roots = bases.length === 1 && variableFactors(bases)?.includes(name) ? [0] : linearRoot(bases, name);
+    for (const r of roots) {
+        const sides = part.exprs.map(e => evaluate(e, { [name]: r }));
+        if (sides.every(s => Math.abs(s - sides[0]) < 1e-9)) {
+            throw new StepError(`Dividing by ${v.text} would lose a solution. Try moving everything to one side and factoring.`);
+        }
+    }
+}
+
+function linearRoot(terms, name) {
+    const x = terms.find(t => t.bases.size === 1 && t.bases.get(name)?.exp === 1);
+    const rest = terms.filter(t => t !== x);
+    return x && isConstant(rest) ? [constantValue(rest).neg().div(x.c).toNumber()] : [];
+}
+
+function scaleSides(part, sides, v, power) {
+    const isConst = isConstant(v.terms);
+    if (v.terms.length === 0) {
+        throw new StepError(power < 0
+            ? "You can't divide by zero."
+            : 'Multiplying by zero turns both sides into 0 and loses the equation.');
+    }
+    const isInequality = part.ops.some(op => op !== '=');
+    if (!isConst && isInequality) {
+        throw new StepError(`We don't know if ${v.text} is positive or negative, so we can't tell whether the sign flips.`);
+    }
+    if (!isConst && power < 0) guardDivisor(part, v);
+    const flips = isInequality && constantValue(v.terms).sign < 0;
     return {
-        left: match[1].trim(),
-        operator: match[2],
-        right: match[3].trim()
+        sides: sides.map(s => scale(s, v.terms, power)),
+        ops: flips ? part.ops.map(op => FLIP[op]) : part.ops,
+        flips,
     };
 }
 
-/**
- * Reconstruct equation string from parts
- */
-function buildEquation(left, operator, right) {
-    return `${left} ${operator} ${right}`;
+function rootOf(part, sides, k) {
+    if (!Number.isInteger(k) || k < 2) throw new StepError('Which root? Use a whole number like 2 or 3.');
+    if (part.ops.some(op => op !== '=')) {
+        throw new StepError('Roots of an inequality need two cases. Type the next line yourself.');
+    }
+    const name = k === 2 ? 'sqrt' : k === 3 ? 'cbrt' : 'nthRoot';
+    const root = s => (k > 3 ? wrapFunction(name, s, k) : wrapFunction(name, s));
+    if (k % 2 === 0 && sides.length === 2) {
+        const at = sides.findIndex(s => !isConstant(s) && exactRoot(s, k));
+        const other = sides[1 - at];
+        if (at >= 0 && isConstant(other)) {
+            const c = constantValue(other);
+            if (c.sign < 0) {
+                throw new StepError(`The other side is negative, and no real number ${k === 2 ? 'squared' : `to the power ${k}`} is negative.`);
+            }
+            const base = exactRoot(sides[at], k);
+            if (c.isZero) return [[base, []]];
+            const r = root([{ c, bases: new Map() }]);
+            return [[base, r], [base, negate(r)]];
+        }
+    }
+    return [sides.map(s => exactRoot(s, k) && k % 2 ? exactRoot(s, k) : root(s))];
 }
 
-/**
- * Flip inequality operator (for multiply/divide by negative)
- */
-function flipOperator(operator) {
-    const flips = {
-        '<': '>',
-        '>': '<',
-        '<=': '>=',
-        '>=': '<=',
-        '=': '='  // Equality doesn't flip
-    };
-    return flips[operator] || operator;
+const REWRITES = {
+    distribute: ['Distributed', distribute, "There's nothing to distribute here."],
+    expand: ['Expanded', s => combineLike(distribute(s)), "There's nothing to expand here."],
+    combine_like_terms: ['Combined like terms', combineLike, 'There are no like terms to combine on the same side.'],
+    simplify: ['Simplified', simplifyTerms, 'This is already simplified.'],
+    factor: ['Factored', factorTerms, "I can't factor this with whole numbers."],
+};
+
+const WRAPPERS = {
+    log_both_sides: ['log', 'Took log of both sides'],
+    ln_both_sides: ['ln', 'Took natural log of both sides'],
+    sin_both_sides: ['sin', 'Took sine of both sides'],
+    cos_both_sides: ['cos', 'Took cosine of both sides'],
+    tan_both_sides: ['tan', 'Took tangent of both sides'],
+    arcsin_both_sides: ['arcsin', 'Took arcsin of both sides'],
+    arccos_both_sides: ['arccos', 'Took arccos of both sides'],
+    arctan_both_sides: ['arctan', 'Took arctan of both sides'],
+};
+
+/** Returns { results: [{ sides, ops }], description } for one part of the line. */
+function applyOperation(id, value, part, sides) {
+    const keep = (next, description, ops = part.ops) => ({ results: [{ sides: next, ops }], description });
+    switch (id) {
+        case 'add_both_sides': {
+            const v = readValue(value);
+            return keep(sides.map(s => addTo(s, v.terms)), `Added ${v.text} to both sides`);
+        }
+        case 'subtract_both_sides': {
+            const v = readValue(value);
+            return keep(sides.map(s => addTo(s, negate(v.terms))), `Subtracted ${v.text} from both sides`);
+        }
+        case 'multiply_both_sides':
+        case 'divide_both_sides':
+        case 'multiply_by_negative':
+        case 'divide_by_negative': {
+            let v = readValue(value);
+            if (id.endsWith('negative') && isConstant(v.terms) && constantValue(v.terms).sign > 0) {
+                v = readValue(`-${/^[\d.]+$/.test(v.text) ? v.text : `(${v.text})`}`);
+            }
+            const divide = id.startsWith('divide');
+            const r = scaleSides(part, sides, v, divide ? -1 : 1);
+            const verb = divide ? 'Divided' : 'Multiplied';
+            return keep(r.sides, `${verb} both sides by ${v.text}${r.flips ? ' and flipped the inequality sign' : ''}`, r.ops);
+        }
+        case 'square_both_sides':
+        case 'power_both_sides': {
+            const v = id === 'square_both_sides' ? 2 : Number(value);
+            if (!Number.isInteger(v) || v < 2 || v > 12) throw new StepError('Which power? Use a whole number like 2 or 3.');
+            if (part.ops.some(op => op !== '=')) {
+                throw new StepError('Raising an inequality to a power can change its direction. Type the next line yourself.');
+            }
+            return keep(sides.map(s => raise(s, v)), v === 2 ? 'Squared both sides' : `Raised both sides to the power ${v}`);
+        }
+        case 'sqrt_both_sides':
+        case 'root_both_sides': {
+            const k = id === 'sqrt_both_sides' ? 2 : Number(value);
+            const results = rootOf(part, sides, k).map(s => ({ sides: s, ops: part.ops }));
+            return { results, description: `Took the ${ORDINAL[k] ?? `${k}th`} root of both sides` };
+        }
+        case 'zero_product': {
+            const at = sides.findIndex(s => s.length === 0);
+            const factors = sides.length === 2 && part.ops[0] === '=' && at >= 0 && variableFactors(sides[1 - at]);
+            if (!factors) throw new StepError('One side has to be 0 and the other side has to be factored first.');
+            return {
+                results: factors.map(f => ({ sides: [toTerms(parseExpr(f)), []], ops: part.ops })),
+                description: 'Set each factor equal to zero',
+            };
+        }
+        default: {
+            const wrapper = WRAPPERS[id];
+            if (!wrapper) throw new StepError("I don't know that step.");
+            return keep(sides.map(s => wrapFunction(wrapper[0], s)), wrapper[1]);
+        }
+    }
 }
 
 export function executeOperation(currentEquation, operation) {
-    // Parse equation into left side, operator, and right side
-    const { left: leftStr, operator, right: rightStr } = parseEquation(currentEquation);
+    const line = parseLine(currentEquation);
+    if (!line || line.special) throw new Error('Could not read the current line.');
+    const { operation: id, value = null } = operation;
+    const rewrite = REWRITES[id];
 
-    let newLeft, newRight, newOperator = operator, description;
-
-    try {
-        switch (operation.operation) {
-            case "add_both_sides":
-                newLeft = math.simplify(`(${leftStr}) + ${operation.value}`).toString();
-                newRight = math.simplify(`(${rightStr}) + ${operation.value}`).toString();
-                description = `Added ${operation.value} to both sides`;
-                break;
-
-            case "subtract_both_sides":
-                newLeft = math.simplify(`(${leftStr}) - ${operation.value}`).toString();
-                newRight = math.simplify(`(${rightStr}) - ${operation.value}`).toString();
-                description = `Subtracted ${operation.value} from both sides`;
-                break;
-
-            case "multiply_both_sides":
-                // Wrap in parens to ensure precedence
-                newLeft = math.simplify(`(${leftStr}) * ${operation.value}`).toString();
-                newRight = math.simplify(`(${rightStr}) * ${operation.value}`).toString();
-                description = `Multiplied both sides by ${operation.value}`;
-                break;
-
-            case "divide_both_sides":
-                // Simplify division often leaves fractions. 
-                // We try normal simplify, then maybe rationalization if it remains complex?
-                // For algebra 1, standard simplify usually handles (ax+b)/c
-                newLeft = math.simplify(`(${leftStr}) / ${operation.value}`).toString();
-                newRight = math.simplify(`(${rightStr}) / ${operation.value}`).toString();
-
-                // Extra pass: sometimes mathjs leaves format like "1 / 3 * (3 * x + 6)"
-                // We can try to format it cleaner or stringify differently?
-                // Let's rely on standard simplify for now but ensure input strings are clean.
-                description = `Divided both sides by ${operation.value}`;
-                break;
-
-            case "multiply_by_negative":
-                // Multiply by negative number and flip inequality
-                newLeft = math.simplify(`(${leftStr}) * ${operation.value}`).toString();
-                newRight = math.simplify(`(${rightStr}) * ${operation.value}`).toString();
-                newOperator = flipOperator(operator);
-                description = `Multiplied both sides by ${operation.value} and flipped inequality`;
-                break;
-
-            case "divide_by_negative":
-                // Divide by negative number and flip inequality
-                newLeft = math.simplify(`(${leftStr}) / ${operation.value}`).toString();
-                newRight = math.simplify(`(${rightStr}) / ${operation.value}`).toString();
-                newOperator = flipOperator(operator);
-                description = `Divided both sides by ${operation.value} and flipped inequality`;
-                break;
-
-            case "distribute": {
-                // Use rationalize to expand products (e.g., 2(x+3) -> 2x+6)
-                const expandExpr = (expr) => {
-                    try {
-                        return math.rationalize(expr).toString();
-                    } catch {
-                        try {
-                            return math.simplify(expr).toString();
-                        } catch {
-                            return expr;
-                        }
-                    }
-                };
-                newLeft = expandExpr(leftStr);
-                newRight = expandExpr(rightStr);
-                description = "Distributed";
-                break;
-            }
-
-            case "combine_like_terms":
-                newLeft = math.simplify(leftStr).toString();
-                newRight = math.simplify(rightStr).toString();
-                description = "Combined like terms";
-                break;
-
-            case "simplify":
-                // If user explicitly asks to simplify, we can try rationalize for fraction cleanup
-                try {
-                    newLeft = math.simplify(leftStr).toString();
-                    newRight = math.simplify(rightStr).toString();
-                } catch {
-                    newLeft = math.simplify(leftStr).toString();
-                    newRight = math.simplify(rightStr).toString();
-                }
-                description = "Simplified";
-                break;
-
-            case "square_both_sides":
-                newLeft = `(${leftStr})^2`;
-                newRight = `(${rightStr})^2`;
-                description = "Squared both sides";
-                break;
-
-            case "sqrt_both_sides":
-                newLeft = `sqrt(${leftStr})`;
-                newRight = `sqrt(${rightStr})`;
-                description = "Took square root of both sides";
-                break;
-
-            case "power_both_sides":
-                newLeft = `(${leftStr})^${operation.value}`;
-                newRight = `(${rightStr})^${operation.value}`;
-                description = `Raised both sides to power ${operation.value}`;
-                break;
-
-            case "root_both_sides":
-                // nthRoot(x, n) is mathjs syntax
-                newLeft = `nthRoot(${leftStr}, ${operation.value})`;
-                newRight = `nthRoot(${rightStr}, ${operation.value})`;
-                description = `Took ${operation.value} root of both sides`;
-                break;
-
-            case "log_both_sides":
-                newLeft = `log10(${leftStr})`;
-                newRight = `log10(${rightStr})`;
-                description = "Took log of both sides";
-                break;
-
-            case "ln_both_sides":
-                newLeft = `log(${leftStr})`; // In mathjs log(x) is natural log by default unless base is specified
-                newRight = `log(${rightStr})`;
-                description = "Took natural log of both sides";
-                break;
-
-            case "sin_both_sides":
-                newLeft = `sin(${leftStr})`;
-                newRight = `sin(${rightStr})`;
-                description = "Took sine of both sides";
-                break;
-
-            case "cos_both_sides":
-                newLeft = `cos(${leftStr})`;
-                newRight = `cos(${rightStr})`;
-                description = "Took cosine of both sides";
-                break;
-
-            case "tan_both_sides":
-                newLeft = `tan(${leftStr})`;
-                newRight = `tan(${rightStr})`;
-                description = "Took tangent of both sides";
-                break;
-
-            case "arcsin_both_sides":
-                newLeft = `asin(${leftStr})`;
-                newRight = `asin(${rightStr})`;
-                description = "Took arcsin of both sides";
-                break;
-
-            case "arccos_both_sides":
-                newLeft = `acos(${leftStr})`;
-                newRight = `acos(${rightStr})`;
-                description = "Took arccos of both sides";
-                break;
-
-            case "arctan_both_sides":
-                newLeft = `atan(${leftStr})`;
-                newRight = `atan(${rightStr})`;
-                description = "Took arctan of both sides";
-                break;
-
-            case "factor":
-                try {
-                    // mathjs doesn't have a robust polynomial factor function out of the box
-                    // But we can try to wrap it or use simplify to clean up
-                    // For now, we wrap in a hypothetical factor call or just leave it as is 
-                    // expecting user to manually factorize via text edit if needed.
-                    // Actually, let's just mark it as "factored" description but keep equation same or try simplify
-                    // A real CAS is needed for factoring properly.
-                    // Attempting simple simplification
-                    newLeft = math.simplify(leftStr).toString();
-                    newRight = math.simplify(rightStr).toString();
-                    description = "Factored (Simp)";
-                } catch {
-                    newLeft = leftStr;
-                    newRight = rightStr;
-                    description = "Factored";
-                }
-                break;
-
-            case "expand":
-                // math.rationalize handles expansion often
-                try {
-                    newLeft = math.rationalize(leftStr).toString();
-                    newRight = math.rationalize(rightStr).toString();
-                    description = "Expanded";
-                } catch {
-                    newLeft = leftStr;
-                    newRight = rightStr;
-                    description = "Expanded";
-                }
-                break;
-
-            case "replace_term": {
-                // Value is expected to be { target: string, replacement: string }
-                // or just a string if we are replacing the whole equation (unlikely via this flow)
-                // But from parser we likely get value: { target, replacement }
-
-                // Safety check
-                if (!operation.value || !operation.value.target || !operation.value.replacement) {
-                    throw new Error("Invalid replacement data");
-                }
-
-                const { target, replacement } = operation.value;
-                // Simple string replace for now. 
-                // sophisticated replacement would use mathjs tree, but text edit is often what's wanted ("oops I meant 5")
-                newLeft = leftStr.replaceAll(target, replacement);
-                newRight = rightStr.replaceAll(target, replacement);
-                description = `Changed ${target} to ${replacement}`;
-                break;
-            }
-
-            default:
-                throw new Error("Unknown operation");
-        }
-
-        // Format the new equation with the (possibly updated) operator
-        // Mathjs sometimes puts parenthesis where not strictly needed for display, but useful for correctness.
-        // We might want to clean up spaces.
-        const newEquation = buildEquation(newLeft, newOperator, newRight);
-
-        return {
-            newEquation,
-            description
-        };
-
-    } catch (error) {
-        logger.error("Equation execution error:", error);
-        throw new Error("Could not execute this operation. Please try again.");
+    if (isExpression(line) && !rewrite) {
+        throw new StepError("There's no equals sign, so there aren't two sides to work on.");
     }
+
+    const decimals = /\d*\.\d/.test(`${currentEquation} ${value ?? ''}`);
+    const show = s => formatTerms(s, decimals);
+    const write = ({ sides, ops }) => sides.map(show).reduce((l, r, i) => `${l} ${ops[i - 1]} ${r}`);
+
+    const allSides = line.parts.map(p => p.exprs.map(toTerms));
+
+    if (rewrite) {
+        const [description, fn, unchanged] = rewrite;
+        const flat = allSides.flat();
+        const next = flat.map(fn);
+        let i = 0;
+        const parts = line.parts.map(p => write({ sides: p.exprs.map(() => next[i++]), ops: p.ops }));
+        const newEquation = joinParts(parts, line.joins);
+        // Reading 10/2 already turns it into 5, so for tidying steps compare what was written.
+        const tidies = id === 'simplify' || id === 'combine_like_terms';
+        const changed = tidies
+            ? squash(newEquation) !== squash(currentEquation)
+            : next.some((s, k) => formatTerms(s) !== formatTerms(flat[k]));
+        if (!changed) throw new StepError(unchanged);
+        return { newEquation, description };
+    }
+
+    const outcomes = line.parts.map((p, i) => applyOperation(id, value, p, allSides[i]));
+    const parts = outcomes.map(o => o.results.map(write).join(' or '));
+    return { newEquation: joinParts(parts, line.joins), description: outcomes[0].description };
 }
 
-export function checkSolved(equation, expectedSolution) {
-    try {
-        // Parse the equation
-        const parts = equation.split('=');
-        if (parts.length !== 2) return false;
+const squash = s => s.replace(/[\s()*]/g, '');
+const joinParts = (parts, joins) => parts.reduce((l, r, i) => `${l} ${joins[i - 1]} ${r}`);
 
-        const left = parts[0].trim();
-        const right = parts[1].trim();
-
-        // Check if left side is just a variable (like "x" or "y")
-        const variablePattern = /^[a-z]$/i;
-
-        // --- Null-solution fallback (custom problems) ---
-        // If no expected solution, check if equation is in solved form: var = number
-        // Must be strictly: single variable on one side, pure number on other
-        if (expectedSolution === null || expectedSolution === undefined) {
-            try {
-                if (variablePattern.test(left)) {
-                    // Ensure right side is a pure number (no variables)
-                    const rightParsed = math.parse(right);
-                    const rightVars = rightParsed.filter(node => node.isSymbolNode && !['e', 'pi', 'i'].includes(node.name));
-                    if (rightVars.length > 0) return false; // Contains variables, not solved
-                    const val = math.evaluate(right);
-                    return typeof val === 'number' && isFinite(val);
-                }
-                if (variablePattern.test(right)) {
-                    // Ensure left side is a pure number (no variables)
-                    const leftParsed = math.parse(left);
-                    const leftVars = leftParsed.filter(node => node.isSymbolNode && !['e', 'pi', 'i'].includes(node.name));
-                    if (leftVars.length > 0) return false; // Contains variables, not solved
-                    const val = math.evaluate(left);
-                    return typeof val === 'number' && isFinite(val);
-                }
-            } catch {
-                // Not evaluable — not solved yet
-            }
-            return false;
-        }
-
-        if (variablePattern.test(left)) {
-            const value = math.evaluate(right);
-
-            if (typeof expectedSolution === 'object') {
-                return false;
-            }
-
-            return Math.abs(value - expectedSolution) < 0.01;
-        }
-
-        // Also check if it's "5 = x" format
-        if (variablePattern.test(right)) {
-            const value = math.evaluate(left);
-            return Math.abs(value - expectedSolution) < 0.01;
-        }
-
-        return false;
-    } catch {
-        return false;
-    }
+// Exported for the term picker, which offers "divide by the coefficient".
+export function coefficientOf(text) {
+    const node = parseExpr(text);
+    const terms = node && toTerms(node);
+    if (!terms || terms.length !== 1 || !terms[0].bases.size) return null;
+    const c = terms[0].c;
+    return c.eq(ONE) ? null : formatTerms([{ c: makeQ(c.n).div(makeQ(c.d)), bases: new Map() }]);
 }

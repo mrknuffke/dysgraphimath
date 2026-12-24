@@ -3,8 +3,7 @@ import { logger } from '../utils/logger';
 
 // API key is handled server-side via /api/gemini proxy
 const genAI = new GoogleGenerativeAI("proxy");
-// DO NOT CHANGE: gemini-2.0-flash is required. 1.5-flash is deprecated/404s.
-const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+const model = genAI.getGenerativeModel();
 
 export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
     // If no API key or init failed, return fallback immediately
@@ -361,6 +360,7 @@ export const executeMathStep = async (currentState, command, problemType) => {
         return {
             newState: currentState,
             explanation: "Connection or API error. Please try again.",
+            unavailable: true,
             isValid: false
         };
     }
