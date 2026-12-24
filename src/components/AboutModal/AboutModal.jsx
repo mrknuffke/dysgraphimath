@@ -27,7 +27,7 @@ const MODE_GUIDES = {
                 heading: "Tips",
                 steps: [
                     "Works best with clear photos in good lighting",
-                    "Supports photos (JPG, PNG, HEIC) and scanned PDFs up to 20 MB",
+                    "Supports photos (JPG, PNG, HEIC) of any size, and scanned PDFs up to 3 MB",
                     "Crossed-out work appears with strikethrough so you can see changes",
                     "Diagrams are described in [brackets]",
                     "Highlight any text to use the AI 'Fix selection' toolbar for targeted corrections",
@@ -51,7 +51,7 @@ const MODE_GUIDES = {
                 steps: [
                     "Type or speak a problem (e.g. \"2x + 5 = 15\")",
                     "Paste several problems, one per line, to load them all",
-                    "Upload a photo of problems (up to 20 MB) to load them in batch",
+                    "Upload a photo of problems to load them in batch",
                     "Describe a topic (e.g. \"algebra word problems\") to generate practice problems"
                 ]
             },

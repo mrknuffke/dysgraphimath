@@ -18,7 +18,7 @@ function geminiDevProxy() {
           res.setHeader('Content-Type', 'application/json');
           res.end(JSON.stringify(body));
         };
-        if (req.method !== 'POST') return reply(405, { error: 'Method Not Allowed' });
+        if (req.method !== 'POST') return reply(405, { code: 'bad_request' });
 
         const chunks = [];
         for await (const chunk of req) chunks.push(chunk);
@@ -26,9 +26,10 @@ function geminiDevProxy() {
         try {
           body = JSON.parse(Buffer.concat(chunks).toString());
         } catch {
-          return reply(400, { error: 'Invalid JSON' });
+          return reply(400, { code: 'bad_request' });
         }
-        const result = await handleGeminiRequest(body, env);
+        // On your own computer the passcode is only asked for if .env sets one.
+        const result = await handleGeminiRequest(body, env, { needsPasscode: !!env.FAMILY_PASSCODE });
         return reply(result.status, result.body);
       });
     }

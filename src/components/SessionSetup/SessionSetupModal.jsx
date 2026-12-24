@@ -2,7 +2,9 @@ import React from 'react';
 import { Pencil, Mic, Rocket, FileText, Camera, FileDown, Sparkles, Library, Calculator, TrendingUp, Brain, CaseSensitive, X } from 'lucide-react';
 import './SessionSetupModal.css';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
-import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
+import { prepareFile } from '../../utils/prepareFile';
+import { messageFor } from '../../utils/userError';
+import { transcribeSpeech } from '../../services/speech';
 import WebcamCapture from '../WebcamCapture/WebcamCapture';
 import { logger } from '../../utils/logger';
 
@@ -29,34 +31,14 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) =
         setStatusMessage("");
         if (isRecording) {
             const blob = await stopRecording();
-            if (blob && blob.size > 0) {
-                setIsTranscribing(true);
-                try {
-                    const { transcribeAudio, isAIReady } = await import('../../services/intentParser');
-
-                    if (!isAIReady()) {
-                        setStatusMessage("transcription not available without key");
-                        setIsTranscribing(false);
-                        return;
-                    }
-
-                    const result = await transcribeAudio(blob);
-                    if (result.error) {
-                        setStatusMessage("AI Error: " + result.error);
-                    } else if (result.text) {
-                        setMagicInput(result.text);
-                        setStatusMessage("");
-                    } else {
-                        setStatusMessage("Could not understand audio. Try speaking clearly.");
-                    }
-                } catch (error) {
-                    logger.error(error);
-                    setStatusMessage("Error: " + error.message);
-                } finally {
-                    setIsTranscribing(false);
-                }
-            } else {
-                setStatusMessage("Error: No audio recorded.");
+            setIsTranscribing(true);
+            try {
+                setMagicInput(await transcribeSpeech(blob));
+            } catch (error) {
+                logger.error(error);
+                setStatusMessage(messageFor(error, "I couldn't use that recording. Try again."));
+            } finally {
+                setIsTranscribing(false);
             }
         } else {
             await startRecording();
@@ -66,37 +48,13 @@ const SessionSetupModal = ({ onSetupComplete, isProcessing, isOnline = true }) =
     const handleFile = async (file) => {
         if (!file) return;
 
-        const MAX_MB = 20;
-        if (file.size > MAX_MB * 1024 * 1024) {
-            setStatusMessage(`File too large (max ${MAX_MB}MB). Please compress or crop your image.`);
-            return;
+        setStatusMessage('Opening your file...');
+        try {
+            onSetupComplete({ action: "analyze-file", fileData: await prepareFile(file) });
+        } catch (err) {
+            logger.error('Could not open file:', err);
+            setStatusMessage(messageFor(err, "I couldn't open that file. Try another one."));
         }
-
-        let processBlob = file;
-        let mimeType = file.type || 'image/jpeg';
-
-        if (isHeicFile(file)) {
-            setStatusMessage('Converting HEIC image...');
-            try {
-                processBlob = await convertHeicToJpeg(file);
-                mimeType = 'image/jpeg';
-                setStatusMessage('');
-            } catch (err) {
-                logger.error('HEIC conversion failed:', err);
-                setStatusMessage(err.message);
-                return;
-            }
-        }
-
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            onSetupComplete({
-                action: "analyze-file",
-                fileData: reader.result,
-                mimeType
-            });
-        };
-        reader.readAsDataURL(processBlob);
     }
 
     const handleFileUploadSelector = (e) => {

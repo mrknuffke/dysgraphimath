@@ -1,17 +1,9 @@
-import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
+import { askAI, filePart, withoutFences } from "./geminiProxy";
+import { UserError, messageFor } from '../utils/userError';
 import { logger } from '../utils/logger';
 
-// API key is handled server-side via /api/gemini proxy
-const genAI = new GoogleGenerativeAI("proxy");
-const model = genAI.getGenerativeModel();
-
+/** @throws {UserError} when the AI can't make one */
 export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
-    // If no API key or init failed, return fallback immediately
-    if (!model) {
-        logger.warn("Gemini model not initialized. Using fallback.");
-        return getFallbackProblem(topic);
-    }
-
     // Improve prompt engineering to trigger visual mode
     const isVisualRequest = topic.toLowerCase().includes('visual') || topic.toLowerCase().includes('geometry') || topic.toLowerCase().includes('shape');
 
@@ -77,14 +69,7 @@ export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
     `;
 
     try {
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
-        const text = response.text();
-
-        // Clean up potential markdown code blocks (```json ... ```)
-        const cleanedText = text.replace(/```json/g, "").replace(/```/g, "").trim();
-
-        const problem = JSON.parse(cleanedText);
+        const problem = JSON.parse(withoutFences(await askAI(prompt)));
 
         // Parse topic string to extract course and subtopic for better reference matching
         let parsedTopic = topic;
@@ -123,41 +108,8 @@ export const generateMathProblem = async (topic, gradeLevel = "8th Grade") => {
 
     } catch (error) {
         logger.error("Gemini Gen Error:", error);
-        return getFallbackProblem(topic);
+        throw new UserError(messageFor(error, "The AI's problem didn't come out right. Try again."));
     }
-};
-
-const getFallbackProblem = (topic) => {
-    const isVisual = topic.toLowerCase().includes('visual') || topic.toLowerCase().includes('geometry');
-
-    if (isVisual) {
-        return {
-            id: `fallback-vis-${Date.now()}`,
-            type: "visual",
-            operationType: "solve",
-            problemText: "Plot a point at (4, 4).",
-            initialEquation: "Plot Point",
-            topic: topic || "Geometry",
-            subtopic: "Practice Problem",
-            difficulty: "intro",
-            hints: ["Use the Point tool", "Click on (4,4)"],
-            visualData: { points: [], lines: [], shapes: [] },
-            solutionData: [{ x: 4, y: 4 }]
-        };
-    }
-
-    return {
-        id: `fallback-${Date.now()}`,
-        type: "equation",
-        operationType: "solve",
-        topic: topic || "Algebra",
-        subtopic: "Practice Problem",
-        problemText: `Solve for x:`,
-        initialEquation: "2x + 10 = 20",
-        solution: 5,
-        solutionType: "number",
-        hints: ["Subtract 10 from both sides", "Divide both sides by 2"]
-    };
 };
 
 /**
@@ -168,10 +120,6 @@ const getFallbackProblem = (topic) => {
  * @returns {Promise<string>} Coaching guidance text
  */
 export const coachStudent = async (problem, steps, currentEquation) => {
-    if (!model) {
-        return getFallbackCoaching(problem);
-    }
-
     const stepsText = steps.length > 0
         ? steps.map((s, i) => `Step ${i + 1}: ${s.equation} (${s.description})`).join('\n')
         : 'No steps taken yet.';
@@ -195,9 +143,7 @@ INSTRUCTIONS:
 - Use plain text, no markdown formatting.`;
 
     try {
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
-        return response.text().trim();
+        return (await askAI(prompt)).trim();
     } catch (error) {
         logger.error("Coaching Error:", error);
         return getFallbackCoaching(problem);
@@ -224,16 +170,6 @@ const getFallbackCoaching = (problem) => {
  * @returns {Promise<Object>} Structured problem state
  */
 export const classifyProblem = async (input, imageContext = null) => {
-    if (!model) {
-        logger.warn("Gemini Not Initialized - Returning Fallback Classification");
-        return {
-            problemType: "linear_equation",
-            initialState: { equation: input },
-            displayConfig: { mode: "algebraic_steps" },
-            metadata: { variable: "x", topic: "Manual Entry" }
-        };
-    }
-
     const prompt = `
     Analyze this math problem input and return a STRUCTURED JSON object for a stepwise math solver.
 
@@ -272,10 +208,7 @@ export const classifyProblem = async (input, imageContext = null) => {
     `;
 
     try {
-        const result = await model.generateContent(prompt);
-        const text = result.response.text();
-        const json = text.replace(/```json/g, "").replace(/```/g, "").trim();
-        return JSON.parse(json);
+        return JSON.parse(withoutFences(await askAI(prompt)));
     } catch (e) {
         logger.error("Classification Error:", e);
         // Fallback for linear equation
@@ -294,18 +227,9 @@ export const classifyProblem = async (input, imageContext = null) => {
  * @param {string} command - The user's command (e.g. "divide by 2")
  * @param {string} problemType - The problem type
  * @returns {Promise<Object>} The result of the step
+ * @throws {UserError} when the AI can't be reached
  */
 export const executeMathStep = async (currentState, command, problemType) => {
-    if (!model) {
-        logger.warn("Gemini Not Initialized - Cannot execute step via AI");
-        // We could implement a rule-based fallback inside here too, or relying on pure React logic
-        return {
-            newState: currentState,
-            explanation: "AI Offline",
-            isValid: false
-        };
-    }
-
     const stateStr = JSON.stringify(currentState);
 
     const prompt = `
@@ -335,34 +259,12 @@ export const executeMathStep = async (currentState, command, problemType) => {
     }
     `;
 
+    const answer = await askAI(prompt);
     try {
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
-        const text = response.text();
-
-        // Log raw response for debugging - disabled for prod
-        // logger.log("Gemini Raw Response:", text);
-
-        const json = text.replace(/```json/g, "").replace(/```/g, "").trim();
-
-        try {
-            return JSON.parse(json);
-        } catch (jsonError) {
-            logger.error("JSON Parse Error:", jsonError, "Raw:", text);
-            return {
-                newState: currentState,
-                explanation: "AI response was not valid JSON. Please try again.",
-                isValid: false
-            };
-        }
-    } catch (e) {
-        logger.error("Execution Error (API/Network):", e);
-        return {
-            newState: currentState,
-            explanation: "Connection or API error. Please try again.",
-            unavailable: true,
-            isValid: false
-        };
+        return JSON.parse(withoutFences(answer));
+    } catch (error) {
+        logger.error("The AI's step was not valid JSON:", error, answer);
+        return { isValid: false };
     }
 };
 
@@ -371,13 +273,11 @@ export const executeMathStep = async (currentState, command, problemType) => {
  * Unlike extractEquation (which pulls out individual equations for solving),
  * this preserves the full layout: notes, diagrams, labels, work shown.
  *
- * @param {string} base64Data - Clean base64 image data (no data: prefix)
- * @param {string} mimeType - The MIME type (image/png, image/jpeg, application/pdf)
+ * @param {string} dataUrl - From prepareFile()
  * @returns {Promise<string>} The cleaned-up text representation of the page
+ * @throws {UserError}
  */
-export const cleanupHandwriting = async (base64Data, mimeType = 'image/png') => {
-    if (!model) throw new Error('Gemini not initialized. Check your API key.');
-
+export const cleanupHandwriting = async (dataUrl) => {
     const prompt = `You are a handwriting-to-text converter for a student with dysgraphia (a condition affecting handwriting legibility).
 Analyze this image of handwritten student work and produce a clean, readable digital version.
 
@@ -397,24 +297,11 @@ Rules:
 10. Use plain text only - no markdown headers, no bold, no bullet formatting beyond what the student wrote.
 11. Be maximally generous in interpretation - messy handwriting is expected. Make your best guess for every mark rather than omitting anything.
 12. If a word or symbol is truly unreadable, write [unclear] rather than skipping it.
+13. NEVER correct, finish or simplify the math. If an answer or a step is wrong, copy it exactly as written. Context only decides which symbol a messy mark is.
 
 Output ONLY the cleaned text. No preamble, no explanation, no commentary.`;
 
-    const filePart = {
-        inlineData: {
-            data: base64Data,
-            mimeType: mimeType,
-        },
-    };
-
-    try {
-        const result = await model.generateContent([prompt, filePart]);
-        const response = result.response;
-        return response.text().trim();
-    } catch (error) {
-        logger.error('Cleanup Error:', error);
-        throw new Error('Failed to clean up handwriting. Please try again.');
-    }
+    return withoutFences(await askAI([prompt, filePart(dataUrl)]));
 };
 
 /**
@@ -425,10 +312,9 @@ Output ONLY the cleaned text. No preamble, no explanation, no commentary.`;
  * @param {string} selectedText   - The highlighted substring the student wants to fix
  * @param {string} instruction    - The student's correction (typed or transcribed)
  * @returns {Promise<{ correctedSelection: string }>}
+ * @throws {UserError}
  */
 export const applyCleanupCorrection = async (fullText, selectedText, instruction) => {
-    if (!model) throw new Error('Gemini not initialized.');
-
     const prompt = `A student is reviewing their OCR-cleaned handwritten work and wants to correct a specific section.
 
 Full document (for context only — do NOT modify it):
@@ -445,12 +331,5 @@ Student's correction instruction: "${instruction}"
 
 Apply the correction to the selected text ONLY. Return ONLY the corrected replacement for the selected portion — no extra commentary, no explanation, no surrounding text from the document.`;
 
-    try {
-        const result = await model.generateContent(prompt);
-        const correctedSelection = result.response.text().trim();
-        return { correctedSelection };
-    } catch (error) {
-        logger.error('Cleanup correction error:', error);
-        throw new Error('Could not apply correction. Please try again.');
-    }
+    return { correctedSelection: (await askAI(prompt)).trim() };
 };

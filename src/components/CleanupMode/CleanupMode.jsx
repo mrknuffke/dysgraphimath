@@ -1,9 +1,11 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
-import { Upload, Copy, FileDown, Loader2, AlertCircle, Mic, Camera, Wand2, Check, X, Layers, Trash2 } from 'lucide-react';
+import { useState, useRef, useCallback } from 'react';
+import { Upload, Copy, FileDown, Loader2, AlertCircle, Mic, Camera, Wand2, Check, X, Layers, Trash2, RefreshCw } from 'lucide-react';
 import { cleanupHandwriting, applyCleanupCorrection } from '../../services/geminiService';
 import { generateCleanupPDF, generateCleanupBatchPDF } from '../../utils/pdfGenerator';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
-import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
+import { transcribeSpeech } from '../../services/speech';
+import { prepareFile } from '../../utils/prepareFile';
+import { messageFor } from '../../utils/userError';
 import { useToast } from '../../context/ToastContext';
 import ExportOptionsModal from '../ExportOptions/ExportOptionsModal';
 import WebcamCapture from '../WebcamCapture/WebcamCapture';
@@ -44,53 +46,32 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
       return;
     }
 
-    const MAX_MB = 20;
-    if (file.size > MAX_MB * 1024 * 1024) {
-      setError(`File too large (max ${MAX_MB}MB). Please compress or crop your image.`);
+    setPhase('processing');
+    let dataUrl;
+    try {
+      dataUrl = await prepareFile(file);
+    } catch (err) {
+      logger.error('Could not open file:', err);
+      setError(messageFor(err, "I couldn't open that file. Try another one."));
+      setPhase('upload');
       return;
     }
-
-
-    let processBlob = file;
-    let mimeType = file.type || 'image/jpeg';
-
-    if (isHeicFile(file)) {
-      setPhase('processing');
-      try {
-        processBlob = await convertHeicToJpeg(file);
-        mimeType = 'image/jpeg';
-      } catch (err) {
-        logger.error('HEIC conversion failed:', err);
-        setError(err.message);
-        setPhase('upload');
-        return;
-      }
-    }
-
-    const displayUrl = URL.createObjectURL(processBlob);
-    setOriginalImage(displayUrl);
-
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const dataUrl = reader.result; // keep full data URL for PDF
-      const base64 = dataUrl.replace(/^data:.+;base64,/, '');
-      setImageDataUrl(dataUrl);
-      processCleanup(base64, mimeType);
-    };
-    reader.readAsDataURL(processBlob);
+    setOriginalImage(dataUrl);
+    setImageDataUrl(dataUrl.startsWith('data:image') ? dataUrl : null); // shown in the exported PDF
+    processCleanup(dataUrl);
   };
 
-  const processCleanup = async (base64, mimeType) => {
+  const processCleanup = async (dataUrl) => {
     setPhase('processing');
+    setError(null);
     try {
-      const result = await cleanupHandwriting(base64, mimeType);
-      setCleanedText(result);
-      setPhase('review');
+      setCleanedText(await cleanupHandwriting(dataUrl));
     } catch (err) {
-      setError(err.message || 'OCR failed. You can manually type your work below instead.');
-      setPhase('review');
+      logger.error('Cleanup failed:', err);
+      setError(messageFor(err, "I couldn't read that page."));
       setCleanedText('');
     }
+    setPhase('review');
   };
 
   const handleDrag = (e) => {
@@ -145,18 +126,7 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
     handleNewUpload();
   };
 
-  useEffect(() => {
-    return () => {
-      if (originalImage && originalImage.startsWith('blob:')) {
-        URL.revokeObjectURL(originalImage);
-      }
-    };
-  }, [originalImage]);
-
   const handleNewUpload = () => {
-    if (originalImage && originalImage.startsWith('blob:')) {
-      URL.revokeObjectURL(originalImage);
-    }
     setPhase('upload');
     setOriginalImage(null);
     setImageDataUrl(null);
@@ -204,7 +174,7 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
       setCleanedText(newText);
       clearSelection();
     } catch (err) {
-      setError(err.message || 'Correction failed. Please try again.');
+      setError(messageFor(err, "I couldn't make that change. Try again."));
     } finally {
       setIsApplyingCorrection(false);
     }
@@ -216,25 +186,16 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
     if (correctionRecording) {
       setCorrectionRecording(false);
       const blob = await stopRecording();
-      if (blob && blob.size > 0) {
-        setIsApplyingCorrection(true);
-        try {
-          const { transcribeAudio } = await import('../../services/operationParser');
-          const result = await transcribeAudio(blob);
-          if (result.error) {
-            setError('Transcription error: ' + result.error);
-            setIsApplyingCorrection(false);
-          } else if (result.text) {
-            await applyCorrection(result.text);
-          }
-        } catch (err) {
-          setError('Transcription error: ' + err.message);
-          setIsApplyingCorrection(false);
-        }
+      setIsApplyingCorrection(true);
+      try {
+        await applyCorrection(await transcribeSpeech(blob));
+      } catch (err) {
+        logger.error(err);
+        setError(messageFor(err, "I couldn't use that recording. Try again."));
+        setIsApplyingCorrection(false);
       }
     } else {
-      setCorrectionRecording(true);
-      await startRecording();
+      setCorrectionRecording(await startRecording());
     }
   };
 
@@ -243,43 +204,22 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
   const handleMicClick = async () => {
     if (isRecording) {
       const blob = await stopRecording();
-      if (blob && blob.size > 0) {
-        setIsTranscribing(true);
-        try {
-          const { transcribeAudio, isAIReady } = await import('../../services/intentParser');
-          if (!isAIReady()) {
-            setError('Speech transcription not available without API key.');
-            setIsTranscribing(false);
-            return;
-          }
-          const result = await transcribeAudio(blob);
-          if (result.error) {
-            setError('Transcription error: ' + result.error);
-          } else if (result.text) {
-            const textarea = textareaRef.current;
-            if (textarea) {
-              const start = textarea.selectionStart;
-              const end = textarea.selectionEnd;
-              const before = cleanedText.substring(0, start);
-              const after = cleanedText.substring(end);
-              const newText = before + result.text + after;
-              setCleanedText(newText);
-              requestAnimationFrame(() => {
-                textarea.selectionStart = textarea.selectionEnd = start + result.text.length;
-                textarea.focus();
-              });
-            } else {
-              setCleanedText(prev => prev + ' ' + result.text);
-            }
-          } else {
-            setError('Could not understand audio. Try speaking clearly.');
-          }
-        } catch (err) {
-          logger.error(err);
-          setError('Transcription error: ' + err.message);
-        } finally {
-          setIsTranscribing(false);
-        }
+      setIsTranscribing(true);
+      try {
+        const text = await transcribeSpeech(blob);
+        const textarea = textareaRef.current;
+        const start = textarea?.selectionStart ?? cleanedText.length;
+        const end = textarea?.selectionEnd ?? cleanedText.length;
+        setCleanedText(cleanedText.slice(0, start) + text + cleanedText.slice(end));
+        requestAnimationFrame(() => {
+          textarea?.focus();
+          textarea?.setSelectionRange(start + text.length, start + text.length);
+        });
+      } catch (err) {
+        logger.error(err);
+        setError(messageFor(err, "I couldn't use that recording. Try again."));
+      } finally {
+        setIsTranscribing(false);
       }
     } else {
       await startRecording();
@@ -308,6 +248,14 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
       cameraInputRef.current?.click();
     }
   };
+
+  const exportWindow = showExportOptions && (
+    <ExportOptionsModal
+      studentName={studentName}
+      onDownload={handleExportConfirm}
+      onClose={() => setShowExportOptions(null)}
+    />
+  );
 
   if (phase === 'upload') {
     return (
@@ -378,6 +326,7 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
               <span>{error}</span>
             </div>
           )}
+          {exportWindow}
         </div>
       </div>
     );
@@ -433,7 +382,7 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
         <div className="cleanup-panel cleanup-original">
           <h3>Your Original</h3>
           <div className="cleanup-image-container">
-            <img src={originalImage} alt="Original work" />
+            {imageDataUrl ? <img src={imageDataUrl} alt="Original work" /> : <p>Your PDF</p>}
           </div>
         </div>
 
@@ -539,16 +488,16 @@ const CleanupMode = ({ studentName = '', isOnline = true }) => {
         <div className="cleanup-error">
           <AlertCircle size={16} />
           <span>{error}</span>
+          {!cleanedText && (
+            <button className="cleanup-action-btn secondary" onClick={() => processCleanup(originalImage)}>
+              <RefreshCw size={16} />
+              Try again
+            </button>
+          )}
         </div>
       )}
 
-      {showExportOptions && (
-        <ExportOptionsModal
-          studentName={studentName}
-          onExport={handleExportConfirm}
-          onCancel={() => setShowExportOptions(null)}
-        />
-      )}
+      {exportWindow}
 
       {showWebcam && (
         <WebcamCapture

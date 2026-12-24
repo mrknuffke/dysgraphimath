@@ -1,24 +1,9 @@
-import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
+import { askAI, withoutFences } from "./geminiProxy";
 import { imCurriculum } from "./problemGenerator";
 import { logger } from '../utils/logger';
 
-let genAI;
-let model;
-
-try {
-    genAI = new GoogleGenerativeAI("dummy-key");
-    model = genAI.getGenerativeModel();
-} catch (e) {
-    logger.error("Error initializing AI:", e);
-}
-
-export const isAIReady = () => !!model;
-
 export async function parseSessionIntent(userText) {
     try {
-        if (!model) return null;
-        // const model = genAI.getGenerativeModel({ model: "gemini-pro" }); // Removed local decl
-
         const curriculumJSON = JSON.stringify(imCurriculum, null, 2);
 
         const prompt = `
@@ -58,54 +43,10 @@ export async function parseSessionIntent(userText) {
         Return ONLY valid JSON. Do not include markdown formatting.
         `;
 
-        const result = await model.generateContent(prompt);
-        const response = result.response;
-        const text = response.text();
-
-        // Clean markdown if present
-        const jsonStr = text.replace(/```json/g, "").replace(/```/g, "").trim();
-
-        return JSON.parse(jsonStr);
+        return JSON.parse(withoutFences(await askAI(prompt)));
 
     } catch (error) {
         logger.error("Error parsing intent:", error);
         return null;
     }
-}
-
-export async function transcribeAudio(audioBlob) {
-    if (!model) return { error: "AI Model not initialized" };
-
-    try {
-        const audioData = await blobToBase64(audioBlob);
-        const mimeType = audioBlob.type || 'audio/webm';
-        logger.log("Transcribing audio with mimeType:", mimeType);
-
-        const result = await model.generateContent([
-            { text: "Transcribe the user's speech exactly. Return ONLY the transcribed text." },
-            {
-                inlineData: {
-                    mimeType: mimeType,
-                    data: audioData
-                }
-            }
-        ]);
-        const text = result.response.text().trim();
-        return { text };
-    } catch (error) {
-        logger.error("Transcription error:", error);
-        return { error: error.message || "Unknown transcription error" };
-    }
-}
-
-function blobToBase64(blob) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            const base64 = reader.result.split(',')[1];
-            resolve(base64);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-    });
 }

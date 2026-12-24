@@ -125,12 +125,40 @@ Comprehensive walkthrough checklist for verifying all features work correctly. T
 - [ ] "divide by 0" and, on `2x = 5x`, "divide by x" - explained, nothing added
 - [ ] `-2x < 6`, "divide by -2" - gives `x > -3`
 
+### Family passcode and AI errors (v3.20.0)
+
+- [ ] First AI use on a device asks for the passcode. A wrong one is refused, the right one finishes the same request
+- [ ] Reload and use the AI again: not asked
+- [ ] "Not now" explains that the AI needs the passcode, and keeps what was typed
+- [ ] Passcode works with different capitals, spaces and dashes
+- [ ] With `FAMILY_PASSCODE` missing in Vercel, the AI says so and the rest of the app works
+- [ ] Turn off the network: the message mentions the internet
+
+### Writing by hand (v3.20.0)
+
+- [ ] Draw, write a line with a decimal point, "Read it" - the point stays on the pad and in what was read
+- [ ] "Add line" puts it on the page and clears the pad. "Fix it" moves it to the line box
+- [ ] Write a wrong line, like `2x = 11` under `2x + 5 = 15` - it is read as written, not corrected
+- [ ] Write two lines, then "Add 2 lines"
+- [ ] iPad with a pencil: rest a hand on the pad while writing - no stray marks
+- [ ] iPad: write quickly - no strokes go missing
+- [ ] Setup, "Draw It" - the writing pad is in front and the problem can be started
+
+### Files (v3.20.0)
+
+- [ ] Full-size phone photo, taken sideways, on the deployed site: accepted and upright in Clean Up, Grid and setup
+- [ ] iPhone HEIC photo: accepted, or explains what to do
+- [ ] Export PDF works in Clean Up (page and batch), Grid (blank and worksheet) and Solve. Photos are not stretched
+- [ ] Clean Up and Think Out Loud: after an AI error, "Try again" works without redoing the photo or recording
+
 ### Voice Command System (v3.8.0)
 
 **Architecture Verification:**
 - [ ] Voice commands use the same execution pipeline as text commands
-- [ ] Toast appears showing "I heard: {transcript}" after each voice command
-- [ ] Voice commands execute immediately (no confirmation modal)
+- [ ] What was heard waits in the line box with a preview. Enter or the arrow button runs it
+- [ ] Say a wrong line, like "two x equals eleven" - it is written exactly as said
+- [ ] Say "twenty five" - it becomes 25
+- [ ] Record silence - it says no words were heard
 - [ ] Failed voice commands can be undone with Ctrl+Z or Undo button
 
 **Basic Operations via Voice:**

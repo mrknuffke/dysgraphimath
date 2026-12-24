@@ -1,20 +1,21 @@
+/* Looks like the notebook page: ink is the text color, on ruled paper. */
 .drawing-canvas-container {
     position: relative;
-    background-color: #1a1a1a;
-    /* Dark background default */
-    border-radius: 12px;
+    width: 100%;
     overflow: hidden;
-    touch-action: none;
-    /* Prevent scrolling while drawing */
-    cursor: crosshair;
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: repeating-linear-gradient(var(--bg-primary) 0 89px, var(--border-color) 89px 90px);
+    color: var(--text-primary);
 }
 
 .drawing-canvas-container canvas {
     display: block;
     width: 100%;
     height: 100%;
+    cursor: crosshair;
     touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
 }

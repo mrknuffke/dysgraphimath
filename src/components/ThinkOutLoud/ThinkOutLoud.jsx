@@ -2,6 +2,8 @@ import React, { useState, useRef } from 'react';
 import { Mic, Square, Copy, RefreshCw, Download, Check, ArrowLeft, Loader, Plus, FileText } from 'lucide-react';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
 import { organizeThinkOutLoud } from '../../services/geminiThinkOutLoud';
+import { transcribeSpeech } from '../../services/speech';
+import { messageFor } from '../../utils/userError';
 import { useToast } from '../../context/ToastContext';
 import jsPDF from 'jspdf';
 import './ThinkOutLoud.css';
@@ -29,6 +31,8 @@ const ThinkOutLoud = ({ studentName, isOnline }) => {
     const [problems, setProblems] = useState([createEmptyProblem()]);
     const [activeIndex, setActiveIndex] = useState(0);
     const [copied, setCopied] = useState(false);
+    // A recording that couldn't be read, kept so nothing has to be said twice.
+    const [unread, setUnread] = useState(null); // { blob, problemId }
 
     const { startRecording, stopRecording } = useAudioRecorder();
     const toast = useToast();
@@ -57,42 +61,16 @@ const ThinkOutLoud = ({ studentName, isOnline }) => {
     };
 
     const handleBeginRecording = async () => {
-        updateActive({ phase: PHASES.RECORDING });
-        await startRecording();
+        if (await startRecording()) updateActive({ phase: PHASES.RECORDING });
     };
 
-    const handleStopRecording = async () => {
+    const handleStopRecording = async () => organize(await stopRecording());
+
+    const organize = async (blob) => {
+        setUnread(null);
         updateActive({ phase: PHASES.PROCESSING });
-        const blob = await stopRecording();
-
-        if (!blob || blob.size === 0) {
-            toast.error('No audio recorded. Please try again.');
-            updateActive({ phase: organizedText ? PHASES.DONE : PHASES.IDLE });
-            return;
-        }
-
         try {
-            const { transcribeAudio, isAIReady } = await import('../../services/intentParser');
-
-            if (!isAIReady() || !isOnline) {
-                toast.warning('AI unavailable — showing raw transcript only.');
-                const unavailMsg = '(Audio captured but transcription unavailable)';
-                updateActive({
-                    rawTranscript: rawTranscript ? rawTranscript + '\n\n' + unavailMsg : unavailMsg,
-                    organizedText: organizedText ? organizedText + '\n\n' + unavailMsg : unavailMsg,
-                    editedText: editedText ? editedText + '\n\n' + unavailMsg : unavailMsg,
-                    phase: PHASES.DONE
-                });
-                return;
-            }
-
-            const { text: raw } = await transcribeAudio(blob);
-
-            if (!raw || raw.trim().length === 0) {
-                toast.warning('No speech detected. Try again.');
-                updateActive({ phase: organizedText ? PHASES.DONE : PHASES.IDLE });
-                return;
-            }
+            const raw = await transcribeSpeech(blob);
 
             const newRaw = rawTranscript ? rawTranscript + '\n\n' + raw : raw;
             updateActive({ rawTranscript: newRaw });
@@ -106,7 +84,8 @@ const ThinkOutLoud = ({ studentName, isOnline }) => {
             });
         } catch (err) {
             logger.error('Think Out Loud error:', err);
-            toast.error('Something went wrong. Please try again.');
+            toast.error(messageFor(err, "I couldn't use that recording. Try again."), 6000);
+            if (!['no_sound', 'too_big'].includes(err.code)) setUnread({ blob, problemId: activeProblem.id });
             updateActive({ phase: organizedText ? PHASES.DONE : PHASES.IDLE });
         }
     };
@@ -213,6 +192,15 @@ const ThinkOutLoud = ({ studentName, isOnline }) => {
                     ))}
                     <button className="tol-tab-btn new-prob-btn" onClick={handleAddNewProblem} title="Add New Problem">
                         <Plus size={16} />
+                    </button>
+                </div>
+            )}
+
+            {unread?.problemId === activeProblem.id && phase !== PHASES.RECORDING && phase !== PHASES.PROCESSING && (
+                <div className="tol-unread" role="status">
+                    <span>Your last recording is saved, but it hasn&apos;t been written down yet.</span>
+                    <button className="primary-btn" onClick={() => organize(unread.blob)}>
+                        <RefreshCw size={16} /> Try it again
                     </button>
                 </div>
             )}

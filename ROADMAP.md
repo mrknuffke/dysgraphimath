@@ -11,6 +11,7 @@
 - **Soft Premium Bento Visual Design**: System-wide modern visual aesthetic featuring soft 12px rounded cards, thin borders, elegant ambient glows (amethyst and rose details), high-performance dark/light slate backgrounds, and custom Outfit & Plus Jakarta Sans typography.
 - **Vulnerability-Free Dependencies**: Automated security auditing resulting in **0 library vulnerabilities** (down from 19, patching critical, high, and moderate risks).
 - **Secure Fallback XSS Rendering**: Secured the KaTeX rendering fallback route via automated HTML escaping.
+- **Family Passcode**: The AI endpoint only answers devices that have entered the passcode ✓ **v3.20.0**
 - **Zero-Exposure Credential Architecture**: Encapsulated Gemini API secrets completely using local Vite middleware dev proxies and secure production serverless functions.
 - **Home Navigation & Support Shortcuts**: Bottom bar icons providing direct, user-friendly links to GitHub repositories, Creative Commons license parameters, direct bug reports/feedback (davidknuffke.com/contact), and Coffee support (ko-fi.com/davidknuffke).
 
@@ -27,6 +28,7 @@
 ### Mode 2: Solve Step-by-Step
 - **Student-Written Lines**: Students type, say or draw their own next line; lines that don't follow are marked for checking ✓ **v3.18.0**
 - **Notebook Layout**: Aligned lines, live preview, copy down, math keypad, typeset printing, optional check-when-asked ✓ **v3.19.0**
+- **Handwriting and Voice**: What was read or heard is shown before it goes on the page, mistakes included; the pad ignores a resting hand ✓ **v3.20.0**
 - **Stepwise Solver**: Local exact-math engine carries out named steps, with AI for phrasings it doesn't know
 - **Multi-Modal Input**: Unified Command Bar for Voice, Text, Drawing, and Photo input
 - **Multi-Problem Sessions**: Queue management for batch-processing assignments with back/forward navigation
@@ -105,7 +107,6 @@
 ## Upcoming Features
 
 ### High Priority
-- **[Security] Passcode for the AI endpoint**: `/api/gemini` is open to anyone who finds the URL
 - **[Cleanup] Unreachable code**: `problemGenerator.js` courses and unused components (now including `CompletionModal`)
 
 ### Medium Priority

@@ -50,6 +50,13 @@ const getPDFCustomSettings = () => {
     return settings;
 };
 
+/** Draws an image as large as fits in the box, without stretching it. */
+const addFittedImage = (doc, dataUrl, x, y, maxW, maxH) => {
+    const { width, height } = doc.getImageProperties(dataUrl);
+    const scale = Math.min(maxW / width, maxH / height);
+    doc.addImage(dataUrl, x, y, width * scale, height * scale, undefined, 'FAST');
+};
+
 export const generateCleanupPDF = (cleanedText, studentName = '', topic = '', imageDataUrl = null) => {
     const { pdfFontFamily, themeRGB } = getPDFCustomSettings();
 
@@ -103,7 +110,7 @@ export const generateCleanupPDF = (cleanedText, studentName = '', topic = '', im
 
         // Left: image
         try {
-            doc.addImage(imageDataUrl, margin, headerY, imgColW, contentH, undefined, 'FAST');
+            addFittedImage(doc, imageDataUrl, margin, headerY, imgColW, contentH);
         } catch (e) {
             // If image fails, just leave the column blank with a label
             doc.setFontSize(9);
@@ -226,7 +233,7 @@ export const generateCleanupBatchPDF = (pages, studentName = '', topic = '') => 
 
             // Left: image
             try {
-                doc.addImage(imageDataUrl, margin, headerY, imgColW, contentH, undefined, 'FAST');
+                addFittedImage(doc, imageDataUrl, margin, headerY, imgColW, contentH);
             } catch (e) {
                 // If image fails, just leave the column blank with a label
                 doc.setFontSize(9);

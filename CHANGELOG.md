@@ -1,5 +1,35 @@
 # Changelog
 
+## [3.20.0] - 2026-12-24
+
+### Private AI, and handwriting and voice you can trust
+
+#### Before you deploy
+- Set `FAMILY_PASSCODE` in Vercel (at least 8 letters or numbers), then redeploy. The AI stays off until it is set. See `deployment.md`.
+
+#### Added
+- **Family passcode:** `/api/gemini` was open to anyone who found the address. It now needs a passcode, typed once per device. Capitals, spaces and punctuation don't matter. Ten wrong tries lock that address out for ten minutes.
+- **"I read" step for drawing:** what the AI read is shown before it goes on the page, with "Add line" and "Fix it". Several lines can be added at once.
+- **Try again** buttons in Clean Up and Think Out Loud, so a failed page or recording doesn't have to be redone.
+- AI errors say what happened: busy, too slow, too big, no internet, key refused, or not set up.
+- A second try when Google is briefly overloaded.
+
+#### Changed
+- Spoken lines wait in the line box with a preview. A misheard line is no longer marked as the student's mistake.
+- The AI is told to copy mistakes exactly when it reads handwriting or listens. The old wording invited it to fix them.
+- The writing pad looks like ruled paper, and a resting hand leaves no marks once a pencil is used.
+- Photos of any size work. They are turned upright and shrunk before upload.
+
+#### Fixed
+- Photos over about 3 MB failed once deployed, because Vercel refuses large requests.
+- Decimal points and other dots disappeared from the writing pad.
+- iPad recordings were sent under a type Google doesn't list.
+- "twenty five" was heard as "20 5".
+- "Draw It", and scans with one problem, opened behind the setup window and couldn't be finished.
+- "Export PDF" in Clean Up and Grid Paper did nothing (broken in 3.19.0).
+- "Export Compiled Batch" did nothing from the upload screen.
+- Photos in exported PDFs were stretched.
+
 ## [3.19.0] - 2026-12-24
 
 ### Solve is now a notebook

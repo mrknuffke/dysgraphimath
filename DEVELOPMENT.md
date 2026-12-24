@@ -61,11 +61,17 @@ To protect credentials, DysgraphiMath implements a **zero-exposure key architect
 1. **Local Dev Proxy:** During local development (`npm run dev`), the custom Vite plugin `geminiDevProxy` (defined in `vite.config.js`) serves a secure local middleware on `/api/gemini`. It reads the `GEMINI_API_KEY` from your local `.env` file and queries Google APIs. The client browser never receives the key.
 2. **Serverless API Proxy:** In production, requests to `/api/gemini` are handled securely by Vercel serverless functions in `api/gemini.js` which inject the variable server-side.
 
+**Passcode and limits (`api/_gemini.js`):** every request carries the family passcode, compared with `FAMILY_PASSCODE`. With no passcode set, or one under 8 letters and numbers, the endpoint refuses everyone. Ten wrong tries lock an address for ten minutes, and 30 requests a minute is the ceiling. Both counts live in memory, so each running copy of the function keeps its own. They slow down guessing and loops; the passcode is what keeps strangers out. Locally the passcode is only checked if `.env` sets one.
+
+**Size:** Vercel refuses request bodies over 4.5 MB. `prepareFile()` re-encodes every image as an upright JPEG under that, and `useAudioRecorder` records at 32 kbps.
+
 Ensure `.env` contains:
 ```env
 GEMINI_API_KEY=your_api_key_here
 # Optional: pin a model instead of using gemini-flash-latest
 # GEMINI_MODEL=
+# Optional here, required in Vercel
+# FAMILY_PASSCODE=
 ```
 
 ## Application Architecture
@@ -147,7 +153,7 @@ Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live referen
 - **`ThinkOutLoud`** — Multi-phase voice scratchpad: idle → problem context prompt → recording (pulsing mic) → AI processing → editable transcript
 - Manages an array of `sessionProblems` to support solving multiple problems in one sitting, with tab navigation between them
 - Cumulative transcripts are rendered below inputs during recording to maintain continuity
-- Uses `useAudioRecorder()` hook + `transcribeAudio()` from `intentParser.js` for STT
+- Uses `useAudioRecorder()` hook + `transcribeSpeech()` from `speech.js` for STT
 - Uses `organizeThinkOutLoud()` from `geminiThinkOutLoud.js` to clean/structure transcript without solving. Instructed strictly to omit filler words.
 - Export: clipboard copy, or download compiled transcripts as `.txt` or paginated `.pdf` (via `jsPDF`)
 - Accent color: `#7c3aed` (purple) throughout component and ModeSelector card
@@ -183,8 +189,9 @@ Uses a `queueRef` (internal to `useSolverState` hook) to maintain a live referen
 - `VALID_OPERATIONS` is the canonical list of operations.
 - `equationSolver.test.js` checks that no operation changes an equation's solutions. Add new operations to it.
 
-### `operationParser.js`
-- `transcribeAudio(audioBlob)` converts speech to text, then normalizes math words.
+### `speech.js`
+- `transcribeSpeech(recording)` returns what was said, with math in symbols. Safari's `audio/mp4` is sent as `audio/m4a`, the name Google lists.
+- In Solve the text waits in the line box. Submitting it runs `handleCommand()`.
 - `handleCommand()` in `useSolverState` handles voice and text the same way:
   1. A named step, done by the local engine.
   2. The student's own next line, added as written and marked if it doesn't follow.

@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { getTutorResponse } from '../../services/geminiTutor';
+import { transcribeSpeech } from '../../services/speech';
+import { messageFor } from '../../utils/userError';
 import { getNextHint, resetHints } from '../../services/hintSystem';
 import { Mic, Send, Lightbulb } from 'lucide-react';
 import { useAudioRecorder } from '../../utils/useAudioRecorder';
@@ -88,26 +90,14 @@ const TutorModal = ({ problem, steps, currentEquation, onClose, initialQuery }) 
     const handleMicClick = async () => {
         if (isRecording) {
             const blob = await stopRecording();
-            if (blob && blob.size > 0) {
-                setIsTranscribing(true);
-                try {
-                    const { transcribeAudio, isAIReady } = await import('../../services/intentParser');
-
-                    if (!isAIReady()) {
-                        setMessages(prev => [...prev, { role: "assistant", content: "Voice recognition unavailable (missing API key)." }]);
-                        return;
-                    }
-
-                    const result = await transcribeAudio(blob);
-                    if (result.text) {
-                        setInput(result.text);
-                        // Optional: auto-send
-                    }
-                } catch (err) {
-                    logger.error(err);
-                } finally {
-                    setIsTranscribing(false);
-                }
+            setIsTranscribing(true);
+            try {
+                setInput(await transcribeSpeech(blob));
+            } catch (err) {
+                logger.error(err);
+                setMessages(prev => [...prev, { role: "assistant", content: messageFor(err, "I couldn't use that recording. Try again.") }]);
+            } finally {
+                setIsTranscribing(false);
             }
         } else {
             await startRecording();

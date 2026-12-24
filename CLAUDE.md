@@ -8,7 +8,7 @@ npm run dev        # Start dev server (Vite, usually http://localhost:5173)
 npm run build      # Production build — run this to verify before committing
 ```
 
-Requires a `.env` file with `GEMINI_API_KEY=...` for AI features to work. The key is **not** exposed client-side -- it is used server-side via a Vercel serverless function (`api/gemini.js`), and locally via a Vite dev proxy plugin.
+Requires a `.env` file with `GEMINI_API_KEY=...` for AI features to work. The deployed site also needs `FAMILY_PASSCODE`. The key is **not** exposed client-side -- it is used server-side via a Vercel serverless function (`api/gemini.js`), and locally via a Vite dev proxy plugin.
 
 ## What This Project Is
 
@@ -17,6 +17,8 @@ DysgraphiMath is a React 19 + Vite single-page app that helps students with dysg
 ## Critical Rules
 
 - **Gemini model:** Set in one place, `api/_gemini.js`. The default is the `gemini-flash-latest` alias; `GEMINI_MODEL` in the environment pins a specific one. Never hard-code a dated model name: Google shut down `gemini-2.0-flash` on June 1, 2026 and every AI feature stopped.
+- **The AI endpoint stays locked:** `/api/gemini` answers nobody without `FAMILY_PASSCODE`, and refuses everyone if it isn't set. Don't add an API route that skips the check.
+- **Never let the AI fix a student's math:** Prompts that read handwriting or speech must say to copy mistakes exactly. Show the student what was read or heard before it can be marked wrong.
 - **Never refuse a student's line:** Whatever they write goes on the page. If `checkLine()` returns `mismatch`, mark it. If it returns `unknown`, say nothing.
 - **No emoji in UI:** Use `lucide-react` icons for all UI elements. Never use raw emoji characters.
 - **No router:** This is a single-page conditional render app. Don't add react-router.
@@ -27,7 +29,7 @@ DysgraphiMath is a React 19 + Vite single-page app that helps students with dysg
 
 ```
 api/
-├── _gemini.js               # Shared request handler + model name (used by gemini.js and the Vite dev proxy). Vercel deploys every other file in api/, so keep tests out
+├── _gemini.js               # Shared request handler: passcode, limits, retries, model name (used by gemini.js and the Vite dev proxy). Vercel deploys every other file in api/, so keep tests out
 └── gemini.js                # Vercel serverless function -- proxies Gemini API calls server-side
 src/
 ├── App.jsx                  # Main component: app-level state, mode routing, thin render shell
@@ -49,6 +51,8 @@ src/
 │   ├── CompletionModal/     # Unused since 3.19
 │   ├── SettingsModal/       # Mode 2: visual accessibility settings
 │   ├── AboutModal/          # Shared: about page with per-mode user guides
+│   ├── PasscodeModal/       # Shared: asks for the family passcode when the AI needs it
+│   ├── ExportOptions/       # Shared: name and title before printing or saving, used by Solve, Clean Up and Grid
 │   ├── DesmosPanel/         # Shared: side-by-side Desmos calculator (scientific + graphing)
 │   └── ErrorBoundary/       # Shared: React error boundary
 ├── math/                    # Local math engine, no dependencies, exact fractions
@@ -60,16 +64,19 @@ src/
 │   ├── latex.js             # Student notation -> LaTeX
 │   └── problem.js           # Typed/scanned text -> problem objects
 ├── services/
-│   ├── geminiProxy.js       # Client-side adapter: calls /api/gemini instead of Google SDK
-│   ├── geminiService.js     # All Gemini API calls (solver, OCR, coaching) via proxy
+│   ├── geminiProxy.js       # askAI(): the only caller of /api/gemini. Asks for the passcode, words the errors
+│   ├── ocrService.js        # readProblems(), readHandwriting()
+│   ├── speech.js            # transcribeSpeech(), used by every microphone button
+│   ├── geminiService.js     # AI steps, problem writing, Clean Up, coaching
 │   ├── equationSolver.js    # Named steps ("subtract 5") on top of src/math
 │   ├── SessionManager.js    # Session PDF generation (2-column A4 layout)
 │   ├── geminiTutor.js       # Conversational tutor (via proxy)
-│   ├── intentParser.js      # NL intent parsing + audio transcription (via proxy)
-│   ├── operationParser.js   # Voice command parsing (via proxy)
+│   ├── intentParser.js      # NL intent parsing (unused since 3.20)
 │   └── problemGenerator.js  # Problem generation
 ├── utils/
 │   ├── useSolverState.js    # Custom hook: all solver state + handlers (v3.9.1+)
+│   ├── prepareFile.js       # Any photo or PDF -> a data URL small enough to upload
+│   ├── userError.js         # UserError: errors worded for the student. messageFor(error, fallback)
 │   ├── mathInput.js         # Keypad typing, reading a typed line, splitting at the equals sign
 │   ├── commandParser.ts     # Shared text-to-operation regex parser (v3.9.1+)
 │   └── pdfGenerator.js      # All other PDF generators (cleanup, grid, worksheet)
@@ -113,9 +120,9 @@ src/
 
 **PDF generation** uses jsPDF with manual pagination. The session report in `SessionManager.js` uses a 2-column layout that tracks `yLeft`/`yRight` positions independently.
 
-**Gemini API proxy:** The API key is never exposed client-side. All Gemini calls go through `geminiProxy.js` which POSTs to `/api/gemini`. In production, Vercel serves the serverless function at `api/gemini.js`. In local dev, a Vite plugin in `vite.config.js` intercepts `/api/gemini` and calls the SDK directly using `GEMINI_API_KEY` from `.env`.
+**Gemini API proxy:** The API key is never exposed client-side. All Gemini calls go through `askAI()` in `geminiProxy.js`, which POSTs to `/api/gemini` and throws `UserError`s that can be shown as is (`messageFor()`). The server sends back `{ text }` or `{ code }`. Vercel refuses requests over 4.5 MB, so files go through `prepareFile()` first. In production, Vercel serves the serverless function at `api/gemini.js`. In local dev, a Vite plugin in `vite.config.js` intercepts `/api/gemini` and calls the SDK directly using `GEMINI_API_KEY` from `.env`.
 
-**Voice command architecture:** Voice commands use the same pipeline as text input. Audio is transcribed via `transcribeAudio()` in `operationParser.js`, then passed to `handleCommand()`, which tries in order: a named step (`commandParser.ts` -> `equationSolver.js`), the student's own next line (`parseLine` -> `checkLine`), then Gemini's `executeMathStep()`. AI results are checked locally and dropped if they don't follow from the current line.
+**Voice command architecture:** Voice commands use the same pipeline as text input. Audio is transcribed via `transcribeSpeech()` in `speech.js` and waits in the line box. Submitting it calls `handleCommand()`, which tries in order: a named step (`commandParser.ts` -> `equationSolver.js`), the student's own next line (`parseLine` -> `checkLine`), then Gemini's `executeMathStep()`. AI results are checked locally and dropped if they don't follow from the current line.
 
 ## Before Committing
 

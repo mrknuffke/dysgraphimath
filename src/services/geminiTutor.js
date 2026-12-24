@@ -1,20 +1,9 @@
-import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
+import { askAI } from "./geminiProxy";
+import { messageFor } from '../utils/userError';
 import { logger } from '../utils/logger';
 
-let genAI = null;
-
-try {
-    genAI = new GoogleGenerativeAI("dummy-key");
-} catch (e) {
-    logger.error("Error initializing AI:", e);
-}
-
 export const getTutorResponse = async (problem, steps, currentEquation, userMessage) => {
-    if (!genAI) return "I'm sorry, my brain connection is missing (API Key).";
-
     try {
-        const model = genAI.getGenerativeModel();
-
         // Construct Context
         const context = `
     You are a friendly, patient, and encouraging AI Math Tutor for "DysgraphiMath".
@@ -45,11 +34,9 @@ export const getTutorResponse = async (problem, steps, currentEquation, userMess
     7. The goal is ALWAYS to help the student take the next step themselves — not to do it for them.
     `;
 
-        const result = await model.generateContent(context);
-        const response = result.response;
-        return response.text();
+        return (await askAI(context)).trim();
     } catch (error) {
         logger.error("Tutor Error:", error);
-        return "I'm having a bit of trouble thinking right now. Can you try asking again?";
+        return messageFor(error, "I'm having trouble right now. Can you ask again?");
     }
 };

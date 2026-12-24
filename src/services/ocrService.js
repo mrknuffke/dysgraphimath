@@ -1,54 +1,44 @@
-import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
-import { logger } from '../utils/logger';
+import { askAI, filePart, withoutFences } from './geminiProxy';
+import { UserError } from '../utils/userError';
 
-// API Key handled server-side
-const genAI = new GoogleGenerativeAI("dummy-key");
+const PROBLEMS_PROMPT = `Copy the math problems from this file.
 
-/**
- * Extracts a mathematical equation from an image or PDF using Gemini Vision.
- * @param {string} fileBase64 - The base64 text of the file (clean, without data prefix).
- * @param {string} mimeType - The mime type of the file (image/png, image/jpeg, application/pdf).
- * @returns {Promise<string>} - The extracted equation as a string.
- */
-export const extractEquation = async (fileBase64, mimeType = "image/png") => {
-    if (!genAI) throw new Error("Missing API Key");
+- One problem per line. Copy all of them, in order.
+- Use ^ for exponents, * for multiplication and / for division.
+- Copy word problems in full, on one line.
+- If there is an instruction such as "simplify" or "factor", put it in front of the expression.
+- Leave out numbering such as "1." or "a)" and anything that isn't a problem.
+- The handwriting may be messy. Use the rest of the problem to tell look-alike marks apart (1 and l, 0 and O, 5 and S).
+- Do not solve anything.
+- If there are no problems, answer with the single word NOTHING.
 
-    // Clean base64 just in case, though caller should handle it
-    const cleanBase64 = fileBase64.replace(/^data:.+;base64,/, "");
+Answer with the problems only.`;
 
-    const model = genAI.getGenerativeModel();
+const linePrompt = (previousLine) => `This is a photo of handwritten math by a student whose handwriting is hard to read. Write down what they wrote.
 
-    const prompt = `
-    Analyze this file and extract mathematical content.
-    Rules:
-    1. Return ALL distinct mathematical equations or problems found in the image.
-    2. Separate each equation/problem with a newline character.
-    3. Format equations for standard math parsers (use "*" for multiplication, "/" for division).
-    4. For word problems: extract the FULL word problem text, not just the equation. Preserve the narrative context.
-    5. For instructions like "simplify", "evaluate", "determine", "factor" -- include that instruction with the expression.
-    6. Correct any obvious OCR/handwriting errors (l -> 1, O -> 0).
-    7. Do not include numbering (like "1.", "a)") or other non-mathematical text.
-    8. If a problem contains both a word problem description AND an equation, output the complete text on a single line.
-    9. Be generous with interpretation of messy handwriting -- resolve ambiguous symbols by mathematical context.
-    `;
+- Copy it exactly, even if the math is wrong. Do not correct it, simplify it, solve it or add to it. If they made a mistake, they need to see it.
+- Use ^ for exponents, * for multiplication, / for fractions, sqrt() for roots, <= and >= for inequalities, and "or" between two answers.
+- If they wrote several lines, put each on its own line.
+- Leave out anything crossed out.
+${previousLine && previousLine !== '?' ? `- The line above it on their page is: ${previousLine}
+  Use that only to tell look-alike marks apart, such as which letter they are using. It does not tell you what the new line should say.
+` : ''}- If you can't read any of it, answer with the single word NOTHING.
 
-    const filePart = {
-        inlineData: {
-            data: cleanBase64,
-            mimeType: mimeType,
-        },
-    };
+Answer with the math only.`;
 
-    try {
-        const result = await model.generateContent([prompt, filePart]);
-        const response = result.response;
-        const text = response.text().trim();
-        return text;
-    } catch (error) {
-        logger.error("OCR Error:", error);
-        throw new Error("Failed to extract equation from file.");
-    }
-};
+async function readLines(prompt, dataUrl, nothingFound) {
+    const text = withoutFences(await askAI([prompt, filePart(dataUrl)])).replaceAll('$', '');
+    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length || /^nothing\.?$/i.test(text.trim())) throw new UserError(nothingFound, 'nothing_found');
+    return lines;
+}
 
-// Deprecated alias for backward compatibility until refactored
-export const extractEquationFromImage = (base64) => extractEquation(base64, "image/png");
+/** Copies problems from a photo or PDF, one per line. @throws {UserError} */
+export async function readProblems(dataUrl) {
+    return (await readLines(PROBLEMS_PROMPT, dataUrl, "I couldn't find any math in that. Try a closer, brighter photo.")).join('\n');
+}
+
+/** Reads the student's own handwriting. @returns {Promise<string[]>} the lines, mistakes included @throws {UserError} */
+export function readHandwriting(dataUrl, previousLine) {
+    return readLines(linePrompt(previousLine), dataUrl, "I couldn't read that. Try writing it bigger.");
+}

@@ -58,7 +58,7 @@ Input formats are ways students can enter problems (text, voice, draw, file uplo
 
 2. **Add processing logic**
    - For file types: update `handleFile()` in both `SessionSetupModal.jsx` and `CleanupMode.jsx`
-   - For new media: add a service function (like `transcribeAudio` in `intentParser.js`)
+   - For new media: add a service function (like `transcribeSpeech` in `speech.js`)
 
 3. **Ensure HEIC/format conversion** if dealing with images
    - The HEIC conversion pattern is in `handleFile()` -- follow the same pattern
@@ -310,7 +310,7 @@ These rules are enforced in:
 - `src/math/terms.js`: How terms, fractions and signs are written
 - `src/services/equationSolver.js`: Each operation's description and equation transformation
 - `src/services/geminiService.js`: AI step execution prompts should follow these guidelines
-- `src/services/intentParser.js`: Voice command interpretation should align with expected output
+- `src/services/speech.js`: Voice transcription should align with expected output
 
 ### Examples
 

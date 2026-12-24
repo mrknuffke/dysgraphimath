@@ -19,7 +19,7 @@ import { executeOperation, StepError } from '../services/equationSolver';
 import { checkLine, isFinished, isAnswerForm } from '../math/check';
 import { parseLine, variablesOf } from '../math/parse';
 import { buildProblem, buildProblems, isWordProblem, readProblem } from '../math/problem';
-import { transcribeAudio } from '../services/operationParser';
+import { transcribeSpeech } from '../services/speech';
 import { generateProblem } from '../services/problemGenerator';
 import { generateSessionPDF } from '../services/SessionManager';
 
@@ -27,7 +27,8 @@ import { useSessionPersistence } from './useSessionPersistence';
 import { loadSession, clearSession, hasActiveSession } from './sessionStorage';
 import { parseCommandToOperation, spokenToMath } from './commandParser';
 import { readWrittenLine } from './mathInput';
-import { extractEquation } from '../services/ocrService';
+import { readProblems } from '../services/ocrService';
+import { messageFor } from './userError';
 import { logger } from './logger';
 
 export function useSolverState({ toast, isOnline, isRecording, startRecording, stopRecording }) {
@@ -337,16 +338,21 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
         }
     }
 
-    /** A drawn step, already turned into text by OCR. Returns false if it isn't math. */
-    const handleDrawSolve = (text) => {
-        if (currentEquation !== '?' && !parseLine(text)) {
-            toast.warning(`I read "${text}", which I can't use as a line of math. Try drawing it again.`, 6000);
-            return false;
-        }
-        handleCommand(text);
-        setShowDrawSolveModal(false);
-        return true;
-    };
+    /** Handwritten lines the student has confirmed. Like typed ones, they always go on the page. */
+    function addHandwrittenLines(lines) {
+        let before = currentEquation;
+        const added = lines.map(text => {
+            const isSetup = before === '?';
+            const equation = (!isSetup && readWrittenLine(text, before, currentProblem.variable)) || text;
+            const step = isSetup
+                ? { equation, description: 'Set up equation', operation: 'setup' }
+                : { equation, description: 'My next line', operation: 'line', check: checkLine(before, equation) };
+            before = equation;
+            return { timestamp: Date.now(), ...step };
+        });
+        setRedoStack([]);
+        commitSteps([...steps, ...added]);
+    }
 
     // ── Text / Voice command handler ──────────────────────────────────────────
 
@@ -396,9 +402,7 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
             const result = await executeMathStep({ equation: currentEquation }, text, currentProblem?.type || 'linear_equation');
             const equation = result.newState?.equation ?? result.newState;
 
-            if (result.unavailable) {
-                toast.info("I didn't recognize that, and the AI helper isn't available. Try typing the whole next line instead.", 6000);
-            } else if (!result.isValid || !equation) {
+            if (!result.isValid || !equation) {
                 toast.info("I didn't understand that step. Try rewording it, or type the whole next line.", 6000);
             } else if (checkLine(currentEquation, equation).status === 'mismatch') {
                 toast.warning("The AI's version of that step didn't check out, so I left your work alone. Try typing the next line.", 7000);
@@ -410,7 +414,7 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
             }
         } catch (error) {
             logger.error('Command Error:', error);
-            toast.error('Something went wrong with that step. Your work is still here.');
+            toast.info(`I need the AI for that step. ${messageFor(error, "It isn't working right now.")} You can type the whole next line instead.`, 8000);
         } finally {
             setIsProcessing(false);
         }
@@ -423,24 +427,16 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
             const audioBlob = await stopRecording();
             if (audioBlob) {
                 try {
-                    const transcription = await transcribeAudio(audioBlob);
-                    if (transcription.error || !transcription.text) {
-                        toast.error(transcription.error || 'Could not transcribe audio.');
-                        setIsProcessing(false);
-                        return;
-                    }
-                    toast.info(`I heard: "${transcription.text}"`, 2000);
-                    // What was heard goes in the box to be fixed if it wasn't understood.
-                    if (!(await handleCommand(transcription.text))) setDraft(transcription.text);
+                    // It waits in the box with a preview, so a misheard line never gets marked as the student's mistake.
+                    setDraft(await transcribeSpeech(audioBlob));
                 } catch (error) {
                     logger.error('Voice command error:', error);
-                    toast.error('Error processing voice command.');
+                    toast.error(messageFor(error, "I couldn't use that recording. Try again."), 6000);
                 }
             }
             setIsProcessing(false);
         } else {
-            const started = await startRecording();
-            if (!started) toast.error('Could not access microphone.');
+            await startRecording(); // explains itself if the microphone is blocked
         }
     }
 
@@ -459,7 +455,7 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
         if (intent.action === 'analyze-file') {
             setIsProcessing(true);
             try {
-                const problems = buildProblems(await extractEquation(intent.fileData, intent.mimeType));
+                const problems = buildProblems(await readProblems(intent.fileData));
                 if (problems.length > 1) openProblems(problems);
                 else {
                     // One result is easy to misread, so let the student check it first.
@@ -469,7 +465,7 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
                 }
             } catch (error) {
                 logger.error('File analysis error:', error);
-                toast.error("I couldn't read that file. You can type the problem instead.");
+                toast.error(`${messageFor(error, "I couldn't read that file.")} You can also type the problem.`, 7000);
                 setInitialCustomValue('');
                 setInitialCustomMode('type');
                 setShowCustomProblem(true);
@@ -490,16 +486,10 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
             setIsProcessing(true);
             try {
                 const { generateMathProblem } = await import('../services/geminiService');
-                const problem = await generateMathProblem(query);
-                if (problem.id?.startsWith('fallback-')) {
-                    toast.error("I couldn't reach the AI to make a problem. You can type one in instead, like 2x + 5 = 15.", 7000);
-                    setShowSessionSetup(true);
-                } else {
-                    openProblems([problem]);
-                }
+                openProblems([await generateMathProblem(query)]);
             } catch (err) {
                 logger.error('AI Gen Error:', err);
-                toast.error('Could not make a problem. Please try again.');
+                toast.error(`${messageFor(err, "I couldn't make a problem.")} You can also type one in, like 2x + 5 = 15.`, 7000);
                 setShowSessionSetup(true);
             } finally {
                 setIsProcessing(false);
@@ -531,7 +521,7 @@ export function useSolverState({ toast, isOnline, isRecording, startRecording, s
         openProblems, sessionWork, downloadReport, startNewSession,
         draft, setDraft, submitDraft, editing, startEditing, stopEditing,
         handleSetupComplete, handleCommand, handleVoiceStep,
-        handleManualOperation, handleDrawSolve, editStep,
+        handleManualOperation, addHandwrittenLines, editStep,
         undoLastStep, redoStep,
         handleNextProblem, handlePrevProblem,
         handleManualComplete, canMarkDone,

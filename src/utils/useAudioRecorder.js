@@ -18,7 +18,8 @@ export function useAudioRecorder() {
                 'audio/wav',
             ].find(type => MediaRecorder.isTypeSupported(type));
 
-            const options = mimeType ? { mimeType } : {};
+            // Plenty for speech, and keeps a ten-minute recording small enough to send.
+            const options = { audioBitsPerSecond: 32000, ...(mimeType && { mimeType }) };
             mediaRecorderRef.current = new MediaRecorder(stream, options);
             chunksRef.current = [];
 
@@ -33,7 +34,7 @@ export function useAudioRecorder() {
             return true;
         } catch (err) {
             logger.error("Error accessing microphone:", err);
-            alert("Could not access microphone. Please ensure permission is granted.");
+            alert("I can't use the microphone. Allow it for this site in your browser's settings, then try again.");
             return false;
         }
     };

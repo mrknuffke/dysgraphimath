@@ -1,6 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { Camera, Bot, PenTool, Type, Trash2, RotateCcw } from 'lucide-react';
-import { extractEquationFromImage } from '../../services/ocrService';
+import { readProblems } from '../../services/ocrService';
+import { prepareFile } from '../../utils/prepareFile';
+import { messageFor } from '../../utils/userError';
 import DrawingCanvas from '../DrawingCanvas/DrawingCanvas';
 import WebcamCapture from '../WebcamCapture/WebcamCapture';
 import { useToast } from '../../context/ToastContext';
@@ -47,39 +49,23 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
         }
     };
 
-    const processFile = (file) => {
-        if (!file.type.startsWith('image/')) {
-            toast.error("Please upload an image file.");
-            return;
-        }
-
-        const MAX_MB = 20;
-        if (file.size > MAX_MB * 1024 * 1024) {
-            toast.error(`File too large (max ${MAX_MB}MB). Please compress or crop your image.`);
-            return;
-        }
-
+    /** Reads a problem from an image into the text box, where it can be checked. */
+    const readInto = async (getDataUrl) => {
         setIsProcessing(true);
         try {
-            const reader = new FileReader();
-            reader.onloadend = async () => {
-                try {
-                    setInput(await extractEquationFromImage(reader.result));
-                    setMode('type');
-                    toast.success("Image scanned. Check that I read it correctly.");
-                } catch (error) {
-                    logger.error(error);
-                    toast.error("I couldn't read that image. You can type the problem instead.");
-                } finally {
-                    setIsProcessing(false);
-                }
-            };
-            reader.readAsDataURL(file);
+            setInput(await readProblems(await getDataUrl()));
+            setMode('type');
+            toast.success("Check that I read it correctly.");
         } catch (error) {
             logger.error(error);
-            toast.error("Failed to scan image. Please try again.");
+            toast.error(messageFor(error, "I couldn't read that. You can type the problem instead."), 6000);
+        } finally {
             setIsProcessing(false);
         }
+    };
+
+    const processFile = (file) => {
+        readInto(() => prepareFile(file));
         setFileInputKey(prev => prev + 1);
     };
 
@@ -89,28 +75,9 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
         processFile(file);
     };
 
-    const handleRecognizeDrawing = async () => {
-        if (!canvasRef.current) return;
-        setIsProcessing(true);
-        try {
-            const base64Data = canvasRef.current.getDataUrl();
-            const equation = await extractEquationFromImage(base64Data);
-
-            if (!equation || equation.length === 0) {
-                toast.warning("OCR returned empty result. Please try writing larger or clearer.");
-                setIsProcessing(false);
-                return;
-            }
-
-            setInput(equation);
-            setMode('type');
-            toast.success("Handwriting recognized!");
-        } catch (error) {
-            logger.error("Recognition Error:", error);
-            toast.error("Could not recognize handwriting. Please try again.");
-        } finally {
-            setIsProcessing(false);
-        }
+    const handleRecognizeDrawing = () => {
+        if (canvasRef.current.isEmpty()) toast.info('Write your problem first.');
+        else readInto(() => canvasRef.current.getDataUrl());
     };
 
     const handleSubmit = () => {
@@ -213,7 +180,6 @@ const CustomProblemModal = ({ onSubmit, onClose, initialValue = "", initialMode 
                             <DrawingCanvas
                                 ref={canvasRef}
                                 height="200px"
-                                strokeColor="white"
                             />
                             <div className="draw-controls">
                                 <button className="icon-btn" onClick={() => canvasRef.current?.undo()} title="Undo">

@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react';
 import { Download, Upload, Loader2, AlertCircle, Grid3X3, Circle, Camera, Plus } from 'lucide-react';
 import { generateGridPaperPDF, generateWorksheetPDF } from '../../utils/pdfGenerator';
-import { extractEquation } from '../../services/ocrService';
-import { isHeicFile, convertHeicToJpeg } from '../../utils/heicConverter';
+import { readProblems } from '../../services/ocrService';
+import { prepareFile } from '../../utils/prepareFile';
+import { messageFor } from '../../utils/userError';
 import ExportOptionsModal from '../ExportOptions/ExportOptionsModal';
 import WebcamCapture from '../WebcamCapture/WebcamCapture';
 import { useToast } from '../../context/ToastContext';
@@ -50,51 +51,10 @@ const GridMode = ({ studentName, isOnline = true }) => {
       return;
     }
 
-    const MAX_MB = 20;
-    if (file.size > MAX_MB * 1024 * 1024) {
-      setError(`File too large (max ${MAX_MB}MB). Please compress or crop your image.`);
-      return;
-    }
-
     setIsProcessing(true);
 
     try {
-      let processBlob = file;
-      let mimeType = file.type || 'image/jpeg';
-      if (isHeicFile(file)) {
-        try {
-          processBlob = await convertHeicToJpeg(file);
-          mimeType = 'image/jpeg';
-        } catch (err) {
-          logger.error('HEIC conversion failed:', err);
-          setError(err.message);
-          setIsProcessing(false);
-          return;
-        }
-      }
-
-      const reader = new FileReader();
-      const dataUrl = await new Promise((resolve, reject) => {
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(processBlob);
-      });
-
-      const base64 = dataUrl.replace(/^data:.+;base64,/, '');
-      const extracted = await extractEquation(base64, mimeType);
-
-      if (!extracted) {
-        setError('Could not find any problems in that file. Try a clearer image.');
-        setIsProcessing(false);
-        return;
-      }
-
-      const problems = extracted.split('\n').map(p => p.trim()).filter(Boolean);
-      if (problems.length === 0) {
-        setError('No problems found. Try a different image.');
-        setIsProcessing(false);
-        return;
-      }
+      const problems = (await readProblems(await prepareFile(file))).split('\n');
 
       setWorksheetProblems(prev => {
         if (prev) {
@@ -106,8 +66,8 @@ const GridMode = ({ studentName, isOnline = true }) => {
         }
       });
     } catch (err) {
-      setError(err.message || 'Failed to process file.');
-      toast.error('Failed to extract problems.');
+      logger.error('Worksheet file failed:', err);
+      setError(messageFor(err, "I couldn't read that file. Try another one."));
     }
     setIsProcessing(false);
   };
@@ -339,8 +299,8 @@ const GridMode = ({ studentName, isOnline = true }) => {
       {showExportOptions && (
         <ExportOptionsModal
           studentName={studentName}
-          onExport={handleExportConfirm}
-          onCancel={() => setShowExportOptions(null)}
+          onDownload={handleExportConfirm}
+          onClose={() => setShowExportOptions(null)}
         />
       )}
 

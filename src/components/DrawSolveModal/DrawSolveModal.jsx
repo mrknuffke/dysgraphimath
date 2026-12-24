@@ -1,73 +1,81 @@
 import React, { useRef, useState } from 'react';
-import { Bot, RotateCcw, Trash2, X } from 'lucide-react';
+import { Check, Loader2, Pencil, ScanText, Trash2, Undo2, X } from 'lucide-react';
 import DrawingCanvas from '../DrawingCanvas/DrawingCanvas';
-import { extractEquationFromImage } from '../../services/ocrService';
+import { readHandwriting } from '../../services/ocrService';
 import KatexEquation from '../EquationDisplay/KatexEquation';
 import { useToast } from '../../context/ToastContext';
-import './DrawSolveModal.css';
+import { messageFor } from '../../utils/userError';
 import { logger } from '../../utils/logger';
+import './DrawSolveModal.css';
 
-const DrawSolveModal = ({ isOpen, onClose, onSolve, currentEquation }) => {
+/**
+ * Write the next line by hand. What the AI read is shown first, so a misread
+ * line never gets marked as the student's mistake.
+ */
+const DrawSolveModal = ({ onClose, onAdd, onFix, currentEquation }) => {
     const canvasRef = useRef(null);
-    const [isProcessing, setIsProcessing] = useState(false);
+    const [isReading, setIsReading] = useState(false);
+    const [lines, setLines] = useState(null); // what was read, waiting for a yes
     const toast = useToast();
 
-    if (!isOpen) return null;
-
-    const handleRecognize = async () => {
-        if (!canvasRef.current) return;
-        setIsProcessing(true);
-        try {
-            const base64Data = canvasRef.current.getDataUrl();
-            const equation = await extractEquationFromImage(base64Data);
-
-            if (!equation) {
-                toast.warning("Could not recognize. Try writing clearly.");
-                setIsProcessing(false);
-                return;
-            }
-
-            if (onSolve(equation)) canvasRef.current?.clear();
-        } catch (error) {
-            logger.error("Draw Solve Error:", error);
-            toast.error("Error recognizing handwriting.");
-        } finally {
-            setIsProcessing(false);
+    const read = async () => {
+        if (canvasRef.current.isEmpty()) {
+            toast.info('Write your next line first.');
+            return;
         }
+        setIsReading(true);
+        try {
+            setLines(await readHandwriting(canvasRef.current.getDataUrl(), currentEquation));
+        } catch (error) {
+            logger.error('Could not read handwriting:', error);
+            toast.error(messageFor(error, "I couldn't read that. Try again."), 6000);
+        } finally {
+            setIsReading(false);
+        }
+    };
+
+    const add = () => {
+        onAdd(lines);
+        canvasRef.current.clear();
     };
 
     return (
         <div className="draw-solve-overlay">
-            <div className="draw-solve-modal">
+            <div className="draw-solve-modal" role="dialog" aria-label="Write your next line">
                 <div className="draw-solve-header">
-                    <div className="current-context">
-                        <label>Current Equation:</label>
-                        <div className="equation-display"><KatexEquation equation={currentEquation} highlight={false} /></div>
+                    <div className="draw-solve-last">
+                        <span>{currentEquation === '?' ? 'Write an equation' : 'Last line'}</span>
+                        {currentEquation !== '?' && <KatexEquation equation={currentEquation} highlight={false} />}
                     </div>
-                    <button className="close-btn" onClick={onClose}><X size={16} /> Close</button>
+                    <button type="button" className="draw-btn" onClick={onClose} title="Close" aria-label="Close"><X size={20} /></button>
                 </div>
 
-                <div className="draw-solve-body">
-                    <div className="canvas-wrapper">
-                        <DrawingCanvas
-                            ref={canvasRef}
-                            height="100%"
-                            strokeColor="white"
-                        />
-                    </div>
+                <div className="draw-solve-pad">
+                    <DrawingCanvas ref={canvasRef} height="100%" onChange={() => setLines(null)} disabled={isReading} />
+                </div>
 
-                    <div className="draw-solve-controls">
-                        <button className="control-btn" onClick={() => canvasRef.current?.undo()} title="Undo">
-                            <RotateCcw size={20} />
-                        </button>
-                        <button className="control-btn" onClick={() => canvasRef.current?.clear()} title="Clear">
-                            <Trash2 size={20} />
-                        </button>
-                        <button className="action-btn" onClick={handleRecognize} disabled={isProcessing}>
-                            {isProcessing ? <Bot size={20} className="spin" /> : <Bot size={20} />}
-                            Add this line
-                        </button>
+                {lines && (
+                    <div className="draw-solve-reading" role="status">
+                        <span>I read:</span>
+                        <div>{lines.map((line, i) => <KatexEquation key={i} equation={line} highlight={false} />)}</div>
                     </div>
+                )}
+
+                <div className="draw-solve-controls">
+                    <button type="button" className="draw-btn" onClick={() => canvasRef.current.undo()} disabled={isReading} title="Undo" aria-label="Undo"><Undo2 size={22} /></button>
+                    <button type="button" className="draw-btn" onClick={() => canvasRef.current.clear()} disabled={isReading} title="Clear" aria-label="Clear"><Trash2 size={22} /></button>
+                    {lines?.length === 1 && (
+                        <button type="button" className="draw-btn" onClick={() => onFix(lines[0])}><Pencil size={20} /> Fix it</button>
+                    )}
+                    {lines ? (
+                        <button type="button" className="draw-btn draw-main" onClick={add}>
+                            <Check size={22} /> {lines.length > 1 ? `Add ${lines.length} lines` : 'Add line'}
+                        </button>
+                    ) : (
+                        <button type="button" className="draw-btn draw-main" onClick={read} disabled={isReading}>
+                            {isReading ? <><Loader2 size={22} className="spin" /> Reading...</> : <><ScanText size={22} /> Read it</>}
+                        </button>
+                    )}
                 </div>
             </div>
         </div>

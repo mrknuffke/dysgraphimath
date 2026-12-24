@@ -35,6 +35,7 @@ import GridMode from './components/GridMode/GridMode'
 import ExportOptionsModal from './components/ExportOptions/ExportOptionsModal'
 import ReloadPrompt from './components/ReloadPrompt/ReloadPrompt'
 import OfflineIndicator from './components/OfflineIndicator/OfflineIndicator'
+import PasscodeModal from './components/PasscodeModal/PasscodeModal'
 import ResumeSessionModal from './components/ResumeSessionModal/ResumeSessionModal'
 import TutorModal from './components/Tutor/TutorModal'
 import ThinkOutLoud from './components/ThinkOutLoud/ThinkOutLoud'
@@ -162,10 +163,10 @@ function App() {
 
   // Auto-show session setup when entering solver mode (not during active AI loading)
   useEffect(() => {
-    if (activeMode === 'solver' && !solver.currentProblem && !solver.showSessionSetup && !solver.isProcessing) {
+    if (activeMode === 'solver' && !solver.currentProblem && !solver.showSessionSetup && !solver.showCustomProblem && !solver.isProcessing) {
       solver.setShowSessionSetup(true);
     }
-  }, [activeMode, solver.currentProblem, solver.showSessionSetup, solver.isProcessing, solver]);
+  }, [activeMode, solver.currentProblem, solver.showSessionSetup, solver.showCustomProblem, solver.isProcessing, solver]);
 
   const showsNotebook = !['visual', 'geometry', 'graphing'].includes(solver.currentProblem?.type)
     && !(solver.viewMode === 'graph' && canGraph(solver.currentEquation));
@@ -239,12 +240,17 @@ function App() {
             <NavButton icon={Calculator} label="Calc" className={`desmos-toggle-btn ${showDesmos ? 'active' : ''}`} onClick={() => setShowDesmos(prev => !prev)} />
           </AppHeader>
 
-          <DrawSolveModal
-            isOpen={solver.showDrawSolveModal}
-            onClose={() => solver.setShowDrawSolveModal(false)}
-            onSolve={solver.handleDrawSolve}
-            currentEquation={solver.currentEquation}
-          />
+          {solver.showDrawSolveModal && (
+            <DrawSolveModal
+              onClose={() => solver.setShowDrawSolveModal(false)}
+              onAdd={solver.addHandwrittenLines}
+              onFix={(line) => {
+                solver.setDraft(line);
+                solver.setShowDrawSolveModal(false);
+              }}
+              currentEquation={solver.currentEquation}
+            />
+          )}
 
           <div className="content-with-desmos">
           <main className={solver.currentProblem ? 'solver-main' : 'main-content-centered'}>
@@ -427,6 +433,7 @@ function App() {
       )}
 
       {printJob && <PrintSheet {...printJob} />}
+      <PasscodeModal />
       <ReloadPrompt />
       <Analytics />
     </div>

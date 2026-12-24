@@ -1,7 +1,5 @@
-import { GoogleGenerativeAIProxy as GoogleGenerativeAI } from "./geminiProxy";
+import { askAI } from "./geminiProxy";
 import { logger } from '../utils/logger';
-
-const genAI = new GoogleGenerativeAI("proxy");
 
 /**
  * Takes a raw voice transcript of a student's thinking and:
@@ -15,8 +13,6 @@ const genAI = new GoogleGenerativeAI("proxy");
  * @returns {Promise<string>} The organized, cleaned transcript
  */
 export const organizeThinkOutLoud = async (rawTranscript, problemContext = "") => {
-    const model = genAI.getGenerativeModel();
-
     const prompt = `You are a supportive assistant for a student with dysgraphia who has just spoken their mathematical thinking out loud.
 
 Your job is to ORGANIZE and CLEAN UP their spoken thoughts — NOT to solve the problem for them or add steps they didn't mention.
@@ -41,8 +37,7 @@ INSTRUCTIONS:
 Output ONLY the cleaned, organized text. No preamble or commentary.`;
 
     try {
-        const result = await model.generateContent(prompt);
-        return result.response.text().trim();
+        return (await askAI(prompt)).trim();
     } catch (error) {
         logger.error("Think Out Loud organize error:", error);
         // Fall back to the raw transcript if AI fails
